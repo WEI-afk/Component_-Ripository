@@ -888,6 +888,7 @@ $$('.slider').forEach(el => {
   }, { passive: true });
 
   setCurrent(cards[0]);
+  document.body.classList.add('reel-on');
 })();
 
 /* something is always in focus: the first card */

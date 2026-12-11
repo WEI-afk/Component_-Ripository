@@ -75,7 +75,8 @@ body.has-entered .reel{opacity:.3;filter:blur(1.5px)}
 .flat{display:none}
 .drum{margin-left:340px;max-width:900px;padding-right:32px}
 .cards{display:grid;gap:26px;margin-top:56px}
-.card:not(.is-current){opacity:.34;filter:blur(2.5px)}
+/* only once the reel is running: without script every card stays readable */
+body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 
 /* ── buttons and button group ───────────────────────────────── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 20px;border-radius:14px;font-size:16px;font-weight:600;white-space:nowrap}
