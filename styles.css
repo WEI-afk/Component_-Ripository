@@ -257,7 +257,7 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 /* ── 09 navigation: the quick-access deck ───────────────────────
    Every place is an icon box and a name. Focus is one white box that glides
    from icon to icon with the accent glowing behind it; the name it lands on
-   nudges forward. A press squeezes the box where it stands and fills the icon's own box with the accent. The place you are in keeps a
+   nudges forward. A press squeezes the box where it stands and fills it softly with the accent. The place you are in keeps a
    filled white box. Accent Color changes the focus colour of the whole site. */
 .deck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:44px;align-items:start}
 .side{position:relative;display:flex;flex-direction:column;width:320px;--ro:0px;transition:width .5s var(--heavy)}
@@ -279,9 +279,10 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .nv.is-pressed .nv__t{transform:translateX(3px);color:var(--glow)}
 .nv[aria-current="page"],.tab[aria-selected="true"]{color:var(--white)}
 .nv[aria-current="page"] .nv__box,.tab[aria-selected="true"] .nv__box{background:var(--white);color:var(--ink);box-shadow:none}
-/* held: the icon's own box fills with the accent and its icon turns dark, so what is being pressed stays readable */
-.nv.is-pressed .nv__box,.tab.is-pressed .nv__box{background:var(--glow);color:var(--ink);box-shadow:none;transition-duration:.12s,.08s,.08s,.08s}
-.side__sub .nv.is-pressed .nv__box{background:rgba(255,255,255,.22)}
+/* held: the focus box fills softly with the accent, see-through, and glows. The row being pressed rides above
+   that fill, so its icon (or its colour) stays readable in white on top instead of being covered. */
+.nv.is-pressed,.tab.is-pressed{z-index:3}
+.nv.is-pressed .nv__box,.tab.is-pressed .nv__box{background:transparent;color:var(--white);box-shadow:none;transition-duration:.12s,.08s,.08s,.08s}
 .nv[aria-pressed="false"] .nv__slot{color:var(--mute);opacity:.55}
 .nv[data-count] .nv__box::after,.tab[data-count] .nv__box::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--white);box-shadow:0 0 0 2px var(--bg);opacity:0;transition:opacity .3s}
 .tab[data-count] .nv__box::after,.side[data-collapsed="true"] .nv[data-count] .nv__box::after{opacity:1}
@@ -291,10 +292,10 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .side[data-collapsed="true"]>.nv,.side[data-collapsed="true"]>.side__subwrap>.nv{gap:0}
 .side[data-collapsed="true"] .side__head{opacity:0}
 /* the one box that glides */
-.hl{position:absolute;left:0;top:0;z-index:2;width:40px;height:40px;border-radius:8px;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 2px var(--white);filter:drop-shadow(0 0 9px var(--glow)) drop-shadow(0 0 22px color-mix(in srgb,var(--glow) 55%,transparent));transition:opacity .12s,translate .28s cubic-bezier(.3,1.3,.5,1),scale .08s}
+.hl{position:absolute;left:0;top:0;z-index:2;width:40px;height:40px;border-radius:8px;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 2px var(--white);filter:drop-shadow(0 0 9px var(--glow)) drop-shadow(0 0 22px color-mix(in srgb,var(--glow) 55%,transparent));transition:opacity .12s,translate .28s cubic-bezier(.3,1.3,.5,1),scale .08s,background .08s}
 .hl.on{opacity:1}
 .hl.is-parent{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--glow) 50%,transparent))}
-[data-zone]:has(>.is-pressed)>.hl,[data-zone]:has(>.side__subwrap>.is-pressed)>.hl{scale:.88}
+[data-zone]:has(>.is-pressed)>.hl,[data-zone]:has(>.side__subwrap>.is-pressed)>.hl{scale:.88;background:color-mix(in srgb,var(--glow) 70%,transparent)}
 /* Accent Color flies out beside its row */
 .side__subwrap{position:relative}
 .side__sub{position:absolute;left:calc(100% + 32px);bottom:0;z-index:4;width:228px;display:grid;--ro:0px;animation:sub-fly .32s var(--ease)}
