@@ -347,8 +347,10 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .linkrow .field input{font-size:14px;line-height:22px}
 
 /* ── top ────────────────────────────────────────────────────── */
-.top{padding-top:80px}
+.top{padding-top:80px;container-type:inline-size}
 .top h1,.top__title{font-size:112px;font-weight:600;letter-spacing:-.045em;line-height:.92}
+/* a page title longer than the column shrinks to stay on one line */
+.top__title{font-size:min(112px,11.6cqi);white-space:nowrap}
 .top__lede{max-width:42ch;margin-top:26px;font-size:21px;line-height:1.45;color:var(--mute)}
 .top__lede b{color:var(--fg);font-weight:500}
 
@@ -418,7 +420,8 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
   .drum{margin-left:0;max-width:none;padding:0 16px}
   .card{padding:22px}
   .top{padding-top:40px}
-  .top h1,.top__title{font-size:54px}
+  .top h1{font-size:54px}
+  .top__title{font-size:min(54px,11.6cqi)}
   body{padding-top:52px}
   .flat{top:52px}
   .pages{left:50%;right:auto;top:10px;transform:translateX(-50%);white-space:nowrap}

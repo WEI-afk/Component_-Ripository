@@ -117,6 +117,9 @@ const Pad = (() => {
   }
   const source = text => { if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
 
+  /* the first card of a page sits under the page's title: while it has the focus the page rests at its very top, so the title stays in view */
+  const heads = el => { if (!isCard(el)) return false; const page = el.closest('.page'); return !!page && $('[data-card]', page) === el && el.getBoundingClientRect().top + scrollY < innerHeight - 220; };
+
   function focus(el, opt = {}) {
     if (!el) return;
     if (el !== cur) {
@@ -142,7 +145,8 @@ const Pad = (() => {
     if (opt.scroll) {
       movedAt = performance.now();
       const r = el.getBoundingClientRect();
-      if (r.top < 90 || r.bottom > innerHeight - 150) el.scrollIntoView({ block: r.height > innerHeight - 220 ? 'start' : 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (heads(el)) { if (scrollY > 0) scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+      else if (r.top < 90 || r.bottom > innerHeight - 150) el.scrollIntoView({ block: r.height > innerHeight - 220 ? 'start' : 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
 
@@ -181,7 +185,7 @@ const Pad = (() => {
     if (!emit(cur, 'pad:dir', { dx, dy, repeat }, true)) return;
     if (dy && isCard(cur)) {   // a card taller than the screen shows the rest of itself before the focus moves on
       const r = cur.getBoundingClientRect();
-      const over = dy > 0 ? r.bottom - (innerHeight - 150) : 32 - r.top;   // 32 is where a tall card's top comes to rest
+      const over = dy > 0 ? r.bottom - (innerHeight - 150) : heads(cur) ? scrollY : 32 - r.top;   // up: the first card scrolls back to the page top, any other to where its own top rests
       if (over > 40) { movedAt = performance.now(); scrollBy({ top: dy * Math.min(over, innerHeight * 0.6), behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
     }
     const card = isCard(cur) ? null : cardOf(cur);

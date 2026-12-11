@@ -49,7 +49,7 @@ Typing in a text field takes over the keyboard; Esc hands it back.
 
 ## Tools and technical plan
 
-- Plain HTML, CSS and JavaScript. No build step and no dependencies.
+- Starts in Figma Design, then built in plain HTML, CSS and JavaScript. No build step and no dependencies.
 - `index.html` holds both pages (the ten components, and a written page on the shared language and the tools), `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
 - Publish as a static site, for example GitHub Pages from the `main` branch root.
 
