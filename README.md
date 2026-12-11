@@ -21,7 +21,7 @@ Visual language: near-black stage (`#090A10`), one focus colour (`#8EA2FF`), whi
 
 | # | Component | Brief | What it covers |
 |---|-----------|-------|----------------|
-| 01 | Progress | Week 1 | Indeterminate and determinate; zero, progress, completed |
+| 01 | Loading | Week 1 | Indeterminate and determinate; zero, progress, completed |
 | 02 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action |
 | 03 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
 | 04 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
@@ -41,6 +41,7 @@ The page itself is driven by the controller. The ten components sit on a wheel a
 | Roll the wheel, move focus | Arrow keys | D-pad or left stick | Hover, scroll, or click a name on the wheel |
 | A: step into a card, or act | Enter or Space | A | Click or press |
 | B: undo, close, or step out of the card | Esc | B | |
+| L and R: change the page | Q and E | L and R | Click a page name at the top |
 | Shortcuts in the menu | X, Y | X, Y | |
 
 Typing in a text field takes over the keyboard; Esc hands it back.
@@ -48,7 +49,7 @@ Typing in a text field takes over the keyboard; Esc hands it back.
 ## Tools and technical plan
 
 - Plain HTML, CSS and JavaScript. No build step and no dependencies.
-- `index.html` holds all ten cards, `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
+- `index.html` holds both pages (the ten components, and a written page on the shared language and the tools), `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
 - Publish as a static site, for example GitHub Pages from the `main` branch root.
 
 ## Run it

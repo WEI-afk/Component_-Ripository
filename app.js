@@ -54,7 +54,7 @@ $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 /* ── the pad: one focus, A, B, directions ──────────────────── */
 const Pad = (() => {
   const NS = 'http://www.w3.org/2000/svg';
-  const hudA = $('[data-hud-a]'), hudB = $('[data-hud-b]'), hudBWrap = $('[data-hud-b-wrap]'), hudSrc = $('[data-hud-src]');
+  const hudA = $('[data-hud-a]'), hudAWrap = $('[data-hud-a-wrap]'), hudB = $('[data-hud-b]'), hudBWrap = $('[data-hud-b-wrap]'), hudSrc = $('[data-hud-src]');
   const working = new Set();
   let cur = null, pressed = null, repeat = 0, movedAt = 0;
   const watch = 'ResizeObserver' in window ? new ResizeObserver(() => cur && fit(cur)) : null;
@@ -102,6 +102,7 @@ const Pad = (() => {
 
   function hud() {
     if (!cur || !hudA) return;
+    hudAWrap.hidden = cur.dataset.a === '';   // a card with nothing to step into offers no A
     hudA.textContent = cur.dataset.a || 'Select';
     const b = isCard(cur) ? null : cur.closest('[data-b]');
     const label = isCard(cur) ? '' : (b && b.dataset.b) || (cardOf(cur) ? 'Back' : '');
@@ -200,6 +201,7 @@ const Pad = (() => {
     if (click && el === cur && usable(el)) el.click();
   }
   const back = () => cur && emit(cur, 'pad:back', null, true);
+  const turnPage = dir => document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } }));   // L and R
   const face = k => cur && emit(cur, 'pad:key', { key: k });
 
   /* working set drives the letterbox and the "everything else steps back" look */
@@ -276,10 +278,11 @@ const Pad = (() => {
       return;
     }
     const d = DIRS[e.key];
-    if (d) { e.preventDefault(); source('Arrow keys, Enter, Esc'); repeat = e.repeat ? repeat + 1 : 0; move(d[0], d[1]); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); source('Arrow keys, Enter, Esc'); if (!e.repeat) press('key'); }
+    if (d) { e.preventDefault(); source('Arrows, Enter, Esc, Q, E'); repeat = e.repeat ? repeat + 1 : 0; move(d[0], d[1]); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); source('Arrows, Enter, Esc, Q, E'); if (!e.repeat) press('key'); }
     else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); back(); }
     else if (/^[xy]$/i.test(e.key)) face(e.key.toUpperCase());
+    else if (/^[qe[\]]$/i.test(e.key)) { source('Arrows, Enter, Esc, Q, E'); turnPage(/^[q[]$/i.test(e.key) ? -1 : 1); }   // Q and E stand in for L and R
   });
   document.addEventListener('keyup', e => {
     if ((e.key === 'Enter' || e.key === ' ') && pressed) { e.preventDefault(); release('key', true); }
@@ -295,16 +298,18 @@ const Pad = (() => {
     const dir = on(14) || x < -0.55 ? 'l' : on(15) || x > 0.55 ? 'r' : on(12) || y < -0.55 ? 'u' : on(13) || y > 0.55 ? 'd' : '';
     if (dir !== held.key) { held = { key: dir, next: t + 380 }; repeat = 0; if (dir) step(dir); }
     else if (dir && t >= held.next) { held.next = t + 110; repeat++; step(dir); }
-    const now = { a: on(0), b: on(1), x: on(2), y: on(3) };
-    if (now.a && !was.a) { source('Gamepad: D-pad, A, B'); press('pad'); }
+    const now = { a: on(0), b: on(1), x: on(2), y: on(3), l: on(4), r: on(5) };
+    if (now.a && !was.a) { source('Gamepad: D-pad, A, B, L, R'); press('pad'); }
     if (!now.a && was.a) release('pad', true);
     if (now.b && !was.b) back();
     if (now.x && !was.x) face('X');
     if (now.y && !was.y) face('Y');
+    if (now.l && !was.l) turnPage(-1);
+    if (now.r && !was.r) turnPage(1);
     was = now;
     requestAnimationFrame(poll);
   }
-  function step(dir) { source('Gamepad: D-pad, A, B'); const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir]; move(d[0], d[1]); }
+  function step(dir) { source('Gamepad: D-pad, A, B, L, R'); const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir]; move(d[0], d[1]); }
   addEventListener('gamepadconnected', () => { if (!padOn) { padOn = true; requestAnimationFrame(poll); } });
 
   addEventListener('resize', refit);
@@ -818,11 +823,10 @@ $$('.slider').forEach(el => {
    Every card gets a place on a curved ruler at the left edge. Whichever card is
    in focus (or stepped into) sits on the middle line, and the wheel turns to
    bring it there. Scrolling the page rolls the wheel too. On a narrow screen the
-   same list lies flat across the top. */
-(() => {
-  const reel = $('[data-reel]'), flat = $('[data-flat]');
-  const cards = $$('[data-card]');
-  if (!reel || !cards.length) return;
+   same list lies flat across the top. Each page has its own. */
+function makeReel(page) {
+  const reel = $('[data-reel]', page), flat = $('[data-flat]', page);
+  const cards = $$('[data-card]', page);
   const STEP = 12, MINOR = 3;
   const names = cards.map(c => c.getAttribute('aria-label'));
   const numbers = cards.map((c, i) => String(i + 1).padStart(2, '0'));
@@ -877,7 +881,7 @@ $$('.slider').forEach(el => {
     spans.forEach((s, k) => s.classList.toggle('is-at', k === i));
     layFlat();
   }
-  document.addEventListener('pad:focus', e => setCurrent(e.target.closest('[data-card]')));
+  document.addEventListener('pad:focus', e => { if (page.contains(e.target)) setCurrent(e.target.closest('[data-card]')); });
   addEventListener('resize', layFlat);
 
   /* scrolling the page by hand rolls the wheel: the card nearest the middle takes the focus */
@@ -887,7 +891,7 @@ $$('.slider').forEach(el => {
     queued = requestAnimationFrame(() => {
       queued = 0;
       const cur = Pad.cur();
-      if (performance.now() - Pad.movedAt() < 900 || Pad.typing() || (cur && !cur.hasAttribute('data-card'))) return;
+      if (page.hidden || performance.now() - Pad.movedAt() < 900 || Pad.typing() || (cur && !cur.hasAttribute('data-card'))) return;
       const mid = innerHeight / 2;
       let best = null, bestGap = Infinity;
       cards.forEach(c => {
@@ -900,9 +904,63 @@ $$('.slider').forEach(el => {
   }, { passive: true });
 
   setCurrent(cards[0]);
-  document.body.classList.add('reel-on');
+  return { page, layFlat, current: () => cards[Math.max(0, at)] };
+}
+const reels = $$('.page').map(makeReel);
+document.body.classList.add('reel-on');
+
+/* ── pages: L and R switch between them ────────────────────────
+   Each page keeps its own wheel, its own place on the wheel and its own scroll
+   position. The new page comes in from the side you turned towards. */
+(() => {
+  const pages = reels.map(r => r.page), bar = $('[data-pages]');
+  if (pages.length < 2 || !bar) return;
+  const scrolls = pages.map(() => 0);
+  let at = Math.max(0, pages.findIndex(p => !p.hidden));
+  const cap = text => { const k = document.createElement('span'); k.className = 'key'; k.textContent = text; k.setAttribute('aria-hidden', 'true'); return k; };
+  const tabs = pages.map((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = p.dataset.name;
+    b.addEventListener('click', () => go(i));
+    return b;
+  });
+  bar.append(cap('L'), ...tabs, cap('R'));
+  const mark = () => tabs.forEach((t, k) => { if (k === at) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  function go(i, quiet) {
+    i = (i + pages.length) % pages.length;
+    if (i === at) return;
+    const dir = i > at ? 1 : -1;
+    scrolls[at] = scrollY;
+    pages.forEach((p, k) => { p.hidden = k !== i; });
+    at = i;
+    mark();
+    const page = pages[i];
+    if (!quiet) {
+      page.style.setProperty('--from', dir);
+      page.classList.remove('is-arriving'); void page.offsetWidth; page.classList.add('is-arriving');
+    }
+    scrollTo({ top: scrolls[i], behavior: 'instant' });
+    Pad.refit();
+    reels[i].layFlat();
+    Pad.focus(reels[i].current(), { dom: true, scroll: true });
+    history.replaceState(null, '', i ? `#${page.dataset.page}` : location.pathname + location.search);
+  }
+  document.addEventListener('pad:page', e => go(at + e.detail.dir));
+  mark();
+  const want = pages.findIndex(p => `#${p.dataset.page}` === location.hash);
+  if (want > 0) go(want, true);
 })();
 
-/* something is always in focus: the first card */
-Pad.focus($('[data-card]'));
+/* the written page shows the four ring states live, and lets you feel the cut */
+$$('[data-ringdemo]').forEach(el => {
+  Pad.adopt(el);
+  el.removeAttribute('tabindex');
+  const f = Number(el.dataset.fill);
+  if (f) { el.style.setProperty('--v', String(f)); $('.ring__fill', el).style.strokeDasharray = `${f * 100} ${100 - f * 100}`; }
+  Pad.fit(el);
+});
+$$('[data-try]').forEach(b => b.addEventListener('click', () => Pad.flash(b)));
+
+/* something is always in focus: the first card of the page that is showing */
+if (!Pad.cur()) Pad.focus($('.page:not([hidden]) [data-card]') || $('[data-card]'));
 })();
