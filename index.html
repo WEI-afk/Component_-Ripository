@@ -162,32 +162,29 @@
 <section class="card" id="menu" data-f data-card data-a="Enter" tabindex="0" aria-label="Menu">
   <p class="card__label"><span>06</span>Menu</p>
   <div class="menu-demo" data-menu-demo>
-    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
-      <button type="button" class="btn btn--secondary" data-f data-a="Close" data-menu-trigger aria-haspopup="menu" aria-expanded="true"><span class="ico" data-icon="rows"></span>Options</button>
+    <div class="menu-demo__bar">
+      <button type="button" class="btn btn--secondary" data-f data-a="Close" data-menu-trigger aria-haspopup="menu" aria-expanded="true">Options<span class="ico" data-icon="chev-d"></span></button>
       <p class="status" data-menu-status>Nothing chosen yet.</p>
     </div>
     <div class="menu menu--root" role="menu" aria-label="File 02 options" data-menu data-scope="soft" data-b="Close">
-      <p class="menu__label">File 02</p>
-      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Opened File 02."><span class="ico" data-icon="play"></span><span class="mi__text">Open</span></button>
-      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Renaming File 02." data-key="Y"><span class="ico" data-icon="edit"></span><span class="mi__text">Rename</span><kbd class="key">Y</kbd></button>
-      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Duplicated File 02." data-key="X"><span class="ico" data-icon="copy"></span><span class="mi__text">Duplicate</span><kbd class="key">X</kbd></button>
+      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Opened File 02."><span class="mi__text">Open</span></button>
+      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Renaming File 02." data-key="Y"><span class="mi__text">Rename</span><span class="glyph glyph--s" aria-label="Shortcut Y">Y</span></button>
+      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Duplicated File 02." data-key="X"><span class="mi__text">Duplicate</span><span class="glyph glyph--s" aria-label="Shortcut X">X</span></button>
+      <hr>
+      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="3 updates are waiting."><span class="mi__text">Updates</span><span class="badge">3</span></button>
+      <button type="button" class="mi" role="menuitemcheckbox" aria-checked="false" data-f data-a="Toggle" data-fav><span class="mi__text">Favourite</span><span class="ico mi__star" data-icon="star"></span></button>
       <div class="menu__subwrap">
-        <button type="button" class="mi" role="menuitem" data-f data-a="Open" data-sub aria-haspopup="menu" aria-expanded="false"><span class="ico" data-icon="folder"></span><span class="mi__text">Move to</span><span class="ico" data-icon="chev-r"></span></button>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Open" data-sub aria-haspopup="menu" aria-expanded="false"><span class="mi__text">Move to</span><span class="ico mi__more" data-icon="chev-r"></span></button>
         <div class="menu menu--sub" role="menu" aria-label="Move to" data-submenu data-scope="trap" data-b="Back" hidden>
-          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot A."><span class="mi__text">Slot A</span></button>
-          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot B."><span class="mi__text">Slot B</span></button>
-          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot C."><span class="mi__text">Slot C</span></button>
+          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot A."><span class="ico" data-icon="folder"></span><span class="mi__text">Slot A</span></button>
+          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot B."><span class="ico" data-icon="folder"></span><span class="mi__text">Slot B</span></button>
+          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot C."><span class="ico" data-icon="folder"></span><span class="mi__text">Slot C</span></button>
           <hr>
-          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Made a new slot."><span class="mi__text">New slot</span><span class="ico" data-icon="plus"></span></button>
+          <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Made a new slot."><span class="ico" data-icon="plus"></span><span class="mi__text">New slot</span></button>
         </div>
       </div>
       <hr>
-      <p class="menu__label">Library</p>
-      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Showing details."><span class="ico"></span><span class="mi__text">Details</span></button>
-      <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="3 updates are waiting."><span class="ico"></span><span class="mi__text">Updates</span><span class="badge">3</span></button>
-      <button type="button" class="mi" role="menuitemcheckbox" aria-checked="false" data-f data-a="Toggle" data-fav><span class="ico"></span><span class="mi__text">Favourite</span><span class="ico mi__star" data-icon="star"></span></button>
-      <hr>
-      <button type="button" class="mi mi--danger" role="menuitem" data-f data-a="Choose" data-act="Delete needs a hold. See Buttons."><span class="ico" data-icon="trash"></span><span class="mi__text">Delete</span></button>
+      <button type="button" class="mi mi--danger" role="menuitem" data-f data-a="Choose" data-act="Delete needs a hold. See Buttons."><span class="mi__text">Delete</span></button>
     </div>
   </div>
 
