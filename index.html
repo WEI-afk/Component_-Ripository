@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Focus Mode · a controller-first component collection</title>
 <meta name="description" content="Ten interface components built for a controller: one thing is in focus at a time, and its ring carries the state.">
-<link rel="stylesheet" href="styles.css?v=7">
-<script src="app.js?v=7" defer></script>
+<link rel="stylesheet" href="styles.css?v=8">
+<script src="app.js?v=8" defer></script>
 </head>
 <body>
 <i class="bar bar--top" aria-hidden="true"></i>
@@ -159,7 +159,7 @@
       <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Duplicated File 02." data-key="X"><span class="mi__text">Duplicate</span><span class="glyph glyph--s" aria-label="Shortcut X">X</span></button>
       <hr>
       <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="3 updates are waiting."><span class="mi__text">Updates</span><span class="badge">3</span></button>
-      <button type="button" class="mi" role="menuitemcheckbox" aria-checked="false" data-f data-a="Toggle" data-fav><span class="mi__text">Favourite</span><span class="ico mi__star" data-icon="star"></span></button>
+      <button type="button" class="mi" role="menuitemcheckbox" aria-checked="false" data-f data-a="Toggle" data-fav><span class="mi__text">Favorite</span><span class="ico mi__star" data-icon="star"></span></button>
       <div class="menu__subwrap">
         <button type="button" class="mi" role="menuitem" data-f data-a="Open" data-sub aria-haspopup="menu" aria-expanded="false"><span class="mi__text">Move to</span><span class="ico mi__more" data-icon="chev-r"></span></button>
         <div class="menu menu--sub" role="menu" aria-label="Move to" data-submenu data-scope="trap" data-b="Back" hidden>
@@ -187,7 +187,7 @@
       <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Redid it." aria-label="Redo"><span class="ico" data-icon="redo"></span></button>
       <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="true" aria-label="Grid view"><span class="ico" data-icon="grid"></span></button>
       <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="false" aria-label="List view"><span class="ico" data-icon="rows"></span></button>
-      <button type="button" class="tb tb--icon" data-f data-a="Toggle" data-toggle aria-pressed="false" aria-label="Favourites only"><span class="ico" data-icon="star"></span></button>
+      <button type="button" class="tb tb--icon" data-f data-a="Toggle" data-toggle aria-pressed="false" aria-label="Favorites only"><span class="ico" data-icon="star"></span></button>
     </div>
     <div class="tb-group tb-group--trail">
       <button type="button" class="tb" data-f data-a="Select" data-act="Sorted by date.">Sort</button>
@@ -201,21 +201,21 @@
 <section class="card" id="buttons" data-f data-card data-a="Enter" tabindex="0" aria-label="Buttons" data-buttons>
   <div class="btn-rows">
     <div class="btn-row">
-      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="New file, primary"><span class="ico" data-icon="plus"></span>New file</button>
-      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="Continue, primary">Continue</button>
-      <button type="button" class="btn btn--primary btn--icon" data-f data-a="Press" data-say="Play, primary" aria-label="Play"><span class="ico" data-icon="play"></span></button>
+      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="New file, primary" aria-pressed="false"><span class="ico" data-icon="plus"></span>New file</button>
+      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="Continue, primary" aria-pressed="false">Continue</button>
+      <button type="button" class="btn btn--primary btn--icon" data-f data-a="Press" data-say="Play, primary" aria-pressed="false" aria-label="Play"><span class="ico" data-icon="play" data-on="pause"></span></button>
       <button type="button" class="btn btn--primary" disabled>Continue</button>
     </div>
     <div class="btn-row">
-      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Share, secondary"><span class="ico" data-icon="share"></span>Share</button>
-      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Load, secondary">Load</button>
-      <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Press" data-say="Edit, secondary" aria-label="Edit"><span class="ico" data-icon="edit"></span></button>
+      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Share, secondary" aria-pressed="false"><span class="ico" data-icon="share"></span>Share</button>
+      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Load, secondary" aria-pressed="false">Load</button>
+      <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Press" data-say="Edit, secondary" aria-pressed="false" aria-label="Edit"><span class="ico" data-icon="edit"></span></button>
       <button type="button" class="btn btn--secondary" disabled>Load</button>
     </div>
     <div class="btn-row">
-      <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Details, tertiary"><span class="ico" data-icon="file"></span>Details</button>
-      <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Skip, tertiary">Skip</button>
-      <button type="button" class="btn btn--tertiary btn--icon" data-f data-a="Press" data-say="Favourite, tertiary" aria-label="Favourite"><span class="ico" data-icon="star"></span></button>
+      <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Details, tertiary" aria-pressed="false"><span class="ico" data-icon="file"></span>Details</button>
+      <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Skip, tertiary" aria-pressed="false">Skip</button>
+      <button type="button" class="btn btn--tertiary btn--icon" data-f data-a="Press" data-say="Favorite, tertiary" aria-pressed="false" aria-label="Favorite"><span class="ico" data-icon="star" data-on="star"></span></button>
       <button type="button" class="btn btn--tertiary" disabled>Skip</button>
     </div>
     <div class="btn-row">
@@ -234,34 +234,35 @@
 </section>
 
 <section class="card" id="navigation" data-f data-card data-a="Enter" tabindex="0" aria-label="Navigation">
-  <div class="duo">
-    <div>
-      <div class="app">
-        <nav class="side" aria-label="Sidebar" data-side data-collapsed="false">
-          <button type="button" class="nv" data-f data-a="Collapse" data-side-toggle aria-expanded="true" aria-label="Collapse the sidebar"><span class="ico" data-icon="panel"></span><span class="nv__t">Collapse</span></button>
-          <p class="side__head"><span>Library</span></p>
-          <button type="button" class="nv" data-f data-a="Go" data-dest="Home" aria-current="page"><span class="ico" data-icon="home"></span><span class="nv__t">Home</span></button>
-          <button type="button" class="nv" data-f data-a="Go" data-dest="Work"><span class="ico" data-icon="grid"><i></i></span><span class="nv__t">Work</span><span class="nv__slot badge">3</span></button>
-          <button type="button" class="nv" data-f data-a="Go" data-dest="Playground"><span class="ico" data-icon="play"></span><span class="nv__t">Playground</span><span class="nv__slot">04</span></button>
-          <p class="side__head"><span>System</span></p>
-          <button type="button" class="nv" data-f data-a="Go" data-dest="About"><span class="ico" data-icon="user"></span><span class="nv__t">About</span><span class="nv__slot ico" data-icon="external"></span></button>
-          <button type="button" class="nv" data-f data-a="Go" data-dest="Settings"><span class="ico" data-icon="sliders"></span><span class="nv__t">Settings</span></button>
-        </nav>
-        <div class="app__main"><p class="app__title" data-app-title>Home</p></div>
-      </div>
-    </div>
-    <div>
-      <div class="tabdemo">
-        <div class="tabs" role="tablist" aria-label="Tab bar">
-          <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Home" aria-selected="true"><span class="ico" data-icon="home"></span>Home</button>
-          <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Work" aria-selected="false"><span class="ico" data-icon="grid"><i></i></span>Work</button>
-          <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Playground" aria-selected="false"><span class="ico" data-icon="play"></span>Play</button>
-          <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="About" aria-selected="false"><span class="ico" data-icon="user"></span>About</button>
+  <div class="deck">
+    <nav class="side" aria-label="Sidebar" data-side data-zone data-collapsed="false">
+      <i class="hl" aria-hidden="true" data-hl></i>
+      <p class="side__head">Browse</p>
+      <button type="button" class="nv" data-f data-a="Go" data-dest="Home" aria-current="page"><span class="nv__box" data-icon="home"></span><span class="nv__t">Home</span></button>
+      <button type="button" class="nv" data-f data-a="Go" data-dest="Library"><span class="nv__box" data-icon="library"></span><span class="nv__t">Library</span><span class="nv__slot glyph" data-y>Y</span></button>
+      <button type="button" class="nv" data-f data-a="Go" data-dest="Downloads" data-count="2"><span class="nv__box" data-icon="download"></span><span class="nv__t">Downloads</span><span class="nv__slot badge">2</span></button>
+      <p class="side__head">System</p>
+      <button type="button" class="nv" data-f data-a="Turn off" data-wifi aria-pressed="true"><span class="nv__box" data-icon="globe"></span><span class="nv__t">Wi-Fi</span><span class="nv__slot ico" data-icon="wifi" data-wifi-icon></span></button>
+      <div class="side__subwrap">
+        <button type="button" class="nv" data-f data-a="Open" data-accent aria-haspopup="menu" aria-expanded="false"><span class="nv__box" data-icon="drop"></span><span class="nv__t">Accent Color</span><span class="nv__slot ico" data-icon="chev-r"></span></button>
+        <div class="side__sub" role="menu" aria-label="Accent color" data-accent-menu data-zone data-scope="trap" data-b="Back" hidden>
+          <i class="hl" aria-hidden="true" data-hl></i>
+          <button type="button" class="nv" role="menuitemradio" aria-checked="true" data-f data-a="Choose" data-color="#8EA2FF"><span class="nv__box"><i class="swatch" style="--c:#8EA2FF"></i></span><span class="nv__t">Periwinkle</span></button>
+          <button type="button" class="nv" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-color="#1A9FFF"><span class="nv__box"><i class="swatch" style="--c:#1A9FFF"></i></span><span class="nv__t">Signal Blue</span></button>
+          <button type="button" class="nv" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-color="#A06BFF"><span class="nv__box"><i class="swatch" style="--c:#A06BFF"></i></span><span class="nv__t">Violet</span></button>
+          <button type="button" class="nv" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-color="#2FD6A6"><span class="nv__box"><i class="swatch" style="--c:#2FD6A6"></i></span><span class="nv__t">Mint</span></button>
         </div>
       </div>
-    </div>
+      <button type="button" class="nv nv--fold" data-f data-a="Collapse" data-side-toggle aria-expanded="true" aria-label="Collapse the sidebar"><span class="nv__box" data-icon="panel"></span><span class="nv__t">Collapse</span></button>
+    </nav>
+    <div class="deck__main"><p class="app__title" data-app-title>Home</p></div>
   </div>
-
+  <div class="tabs" role="tablist" aria-label="Tab bar" data-zone>
+    <i class="hl" aria-hidden="true" data-hl></i>
+    <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Home" aria-selected="true"><span class="nv__box" data-icon="home"></span>Home</button>
+    <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Library" aria-selected="false"><span class="nv__box" data-icon="library"></span>Library</button>
+    <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Downloads" data-count="2" aria-selected="false"><span class="nv__box" data-icon="download"></span>Downloads</button>
+  </div>
 </section>
 
 <section class="card" id="input" data-f data-card data-a="Enter" tabindex="0" aria-label="Text input">
@@ -325,8 +326,8 @@
   </div>
 </section>
 
-<section class="card prose" id="look" data-f data-card data-a="" tabindex="0" aria-label="Colour and type">
-  <h3>Colour, type and shape</h3>
+<section class="card prose" id="look" data-f data-card data-a="" tabindex="0" aria-label="Color and type">
+  <h3>Color, type and shape</h3>
   <p>A dark stage with one light. There is a single accent and it is used only for focus. White is kept for what is done or chosen, so the brightest thing on screen is always a decision that has been made.</p>
   <ul class="swatches">
     <li style="--c:#090A10"><i></i><b>Stage</b><span>#090A10</span></li>
@@ -383,7 +384,7 @@
   <p>Three plain files, with no framework and no build step. Open index.html and it runs.</p>
   <dl class="facts">
     <div><dt>index.html</dt><dd>Both pages and the markup of every component.</dd></div>
-    <div><dt>styles.css</dt><dd>The shared language: colour, the ring, the press, the cut and the wheel.</dd></div>
+    <div><dt>styles.css</dt><dd>The shared language: color, the ring, the press, the cut and the wheel.</dd></div>
     <div><dt>app.js</dt><dd>The pad engine, which keeps one focus, moves it by direction and reads A, B, L and R, followed by each component's behaviour.</dd></div>
   </dl>
 </section>

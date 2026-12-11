@@ -15,7 +15,7 @@ Every piece is designed for a controller first: four directions and two buttons.
 3. **Two buttons.** A acts and B backs out. A press is A held down.
 4. **Staged, not decorated.** What is not in focus steps back, the frame narrows while something is in progress, and every commit lands like a cut.
 
-Visual language: near-black stage (`#090A10`), one focus colour (`#8EA2FF`), white for done and chosen, system sans with monospace for small labels, 2 px ring set 4 px outside the element.
+Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), white for done and chosen, system sans with monospace for small labels, 2 px ring set 4 px outside the element.
 
 ## Component inventory
 
@@ -27,9 +27,9 @@ Visual language: near-black stage (`#090A10`), one focus colour (`#8EA2FF`), whi
 | 04 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
 | 05 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand |
 | 06 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
-| 07 | Toolbar | Week 7 | Left, centre and right groups; icon, text, and icon with text buttons |
-| 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; button group; hold to delete |
-| 09 | Navigation | Week 9 | Sidebar that collapses to a rail; tab bar; headers; badge, icon or text slot; selected |
+| 07 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
+| 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
+| 09 | Navigation | Week 9 | Quick-access deck that folds to a rail, with a gliding focus box; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
 | 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector |
 
 The page itself is driven by the controller. The ten components sit on a wheel at the left edge, a curved ruler with one tick per component. Up and down roll the wheel, and the card on the middle line is the one in focus; the cards above and below fall soft. A (or right) steps into that card and B steps back out. Scrolling the page rolls the wheel too, and on a narrow screen the same list lies flat across the top.

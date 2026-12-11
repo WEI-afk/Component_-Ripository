@@ -47,6 +47,12 @@ const ICONS = {
   play: 'M7 4.5v15l12-7.5z',
   external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   dpad: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  library: 'M4 5h7v14H4zM13 5h7v6h-7zM13 13h7v6h-7z',
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z',
+  drop: 'M12 3c3.6 4.2 6 7.2 6 10.2a6 6 0 0 1-12 0C6 10.200 8.4 7.2 12 3z',
+  wifi: 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1',
+  'wifi-off': 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1M4 4l16 16',
+  pause: 'M8 5v14M16 5v14',
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
 $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
@@ -614,7 +620,7 @@ $$('.slider').forEach(el => {
   fav.addEventListener('click', () => {
     const on = fav.getAttribute('aria-checked') !== 'true';
     fav.setAttribute('aria-checked', String(on));
-    say(on ? 'Marked as a favourite.' : 'No longer a favourite.');
+    say(on ? 'Marked as a favorite.' : 'No longer a favorite.');
     if (on) Pad.flash(fav);
   });
   /* face-button shortcuts work while the menu has focus */
@@ -650,7 +656,19 @@ $$('.slider').forEach(el => {
   if (!root) return;
   const status = $('[data-btn-status]', root);
   const say = t => { if (status.textContent !== t) status.textContent = t; };   // for screen readers only
-  $$('[data-say]', root).forEach(b => b.addEventListener('click', () => { say(`Pressed: ${b.dataset.say}.`); Pad.flash(b); }));
+  /* a click leaves the button marked, so you can see it has been pressed: its icon becomes a check (or its
+     own "on" icon), a text-only button gains a check, and the ring stays white. Pressing again clears it. */
+  $$('[data-say]', root).forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    let ico = $('.ico', b);
+    if (ico && ico.classList.contains('ico--state') && !on) { ico.remove(); ico = null; }
+    else if (ico) ico.innerHTML = icon(on ? (ico.dataset.on || 'check') : ico.dataset.icon);
+    else if (on) { ico = document.createElement('span'); ico.className = 'ico ico--state'; ico.innerHTML = icon('check'); b.prepend(ico); }
+    Pad.done(b, on);
+    Pad.flash(b);
+    say(`${b.dataset.say}: ${on ? 'on' : 'off'}.`);
+  }));
   seg($('[data-seg="view"]', root), v => say(`View: ${v}.`));
   const del = $('[data-hold-delete]', root), label = $('[data-hold-delete-label]', root);
   let touched = false;
@@ -667,11 +685,38 @@ $$('.slider').forEach(el => {
   });
 })();
 
-/* ── 09 navigation ─────────────────────────────────────────── */
+/* ── 09 navigation: the quick-access deck ──────────────────────
+   Focus here is one box that glides between icon boxes rather than a ring on
+   each row. The place you are in keeps a filled box. Wi-Fi switches on and off,
+   Accent Color flies out beside its row and recolours the focus across the whole
+   site, Y jumps to the Library, and the same places lie flat as a tab bar. */
 (() => {
   const side = $('[data-side]');
   if (!side) return;
-  const toggle = $('[data-side-toggle]', side), dests = $$('[data-dest]'), titles = $$('[data-app-title]');
+  const card = side.closest('[data-card]');
+  const toggle = $('[data-side-toggle]', side), dests = $$('[data-dest]', card), titles = $$('[data-app-title]', card);
+  const wifi = $('[data-wifi]', side), wifiIcon = $('[data-wifi-icon]', side);
+  const accent = $('[data-accent]', side), sub = $('[data-accent-menu]', side), colors = $$('[data-color]', sub);
+  const zones = $$('[data-hl]', card).map(hl => ({ hl, box: hl.parentElement }));
+
+  /* the highlight: move the one box of this zone onto that item's icon */
+  function place(zone, item, asParent) {
+    const t = $('.nv__box', item).getBoundingClientRect(), c = zone.box.getBoundingClientRect();
+    zone.hl.style.transform = `translate(${(t.left - c.left).toFixed(1)}px,${(t.top - c.top).toFixed(1)}px)`;
+    zone.hl.classList.add('on');
+    zone.hl.classList.toggle('is-parent', !!asParent);
+  }
+  function glide(el) {
+    const mine = el && card.contains(el) && el.matches('.nv,.tab') ? el.closest('[data-zone]') : null;
+    zones.forEach(z => {
+      if (z.box === mine) place(z, el);
+      else if (z.box === side && mine === sub) place(z, accent, true);   // the row that opened the submenu keeps a quiet box
+      else z.hl.classList.remove('on', 'is-parent');
+    });
+  }
+  document.addEventListener('pad:focus', e => glide(e.target));
+  addEventListener('resize', () => glide(Pad.cur()));
+
   function go(name) {
     dests.forEach(d => {
       const on = d.dataset.dest === name;
@@ -680,13 +725,49 @@ $$('.slider').forEach(el => {
     });
     titles.forEach(t => { t.textContent = name; });
   }
-  dests.forEach(d => d.addEventListener('click', () => { go(d.dataset.dest); Pad.flash(d); }));
+  dests.forEach(d => d.addEventListener('click', () => go(d.dataset.dest)));
+
+  wifi.addEventListener('click', () => {
+    const on = wifi.getAttribute('aria-pressed') !== 'true';
+    wifi.setAttribute('aria-pressed', String(on));
+    wifi.dataset.a = on ? 'Turn off' : 'Turn on';
+    wifiIcon.innerHTML = icon(on ? 'wifi' : 'wifi-off');
+    Pad.hud();
+  });
+
+  function openSub(on, focusIn) {
+    sub.hidden = !on;
+    accent.setAttribute('aria-expanded', String(on));
+    if (on && focusIn) Pad.focus($('[aria-checked="true"]', sub) || $('[data-f]', sub), { dom: true });
+  }
+  const closeSub = e => { e.preventDefault(); e.stopPropagation(); openSub(false); Pad.focus(accent, { dom: true }); };
+  accent.addEventListener('click', () => openSub(true, true));
+  accent.addEventListener('pad:dir', e => { if (e.detail.dx > 0) { e.preventDefault(); openSub(true, true); } });
+  sub.addEventListener('pad:dir', e => { if (e.detail.dx < 0) closeSub(e); });
+  sub.addEventListener('pad:back', closeSub);
+  document.addEventListener('pad:focus', e => { if (!sub.hidden && !sub.contains(e.target) && e.target !== accent) openSub(false); });
+  colors.forEach(o => o.addEventListener('click', () => {
+    document.documentElement.style.setProperty('--glow', o.dataset.color);   // the focus colour, everywhere
+    colors.forEach(x => x.setAttribute('aria-checked', String(x === o)));
+  }));
+
+  /* Y is the Library's shortcut while you are in this card */
+  card.addEventListener('pad:key', e => {
+    if (e.detail.key !== 'Y') return;
+    const lib = $('[data-dest="Library"]', side), cap = $('[data-y]', side);
+    Pad.focus(lib, { dom: true });
+    lib.click();
+    cap.classList.add('is-on');
+    setTimeout(() => cap.classList.remove('is-on'), 220);
+  });
+
   toggle.addEventListener('click', () => {
     const collapsed = side.dataset.collapsed !== 'true';
     side.dataset.collapsed = String(collapsed);
     toggle.setAttribute('aria-expanded', String(!collapsed));
     toggle.setAttribute('aria-label', collapsed ? 'Expand the sidebar' : 'Collapse the sidebar');
     toggle.dataset.a = collapsed ? 'Expand' : 'Collapse';
+    $('.nv__t', toggle).textContent = collapsed ? 'Expand' : 'Collapse';
     Pad.hud();
   });
 })();
