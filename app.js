@@ -53,6 +53,11 @@ const ICONS = {
   wifi: 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1',
   'wifi-off': 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1M4 4l16 16',
   pause: 'M8 5v14M16 5v14',
+  'arrow-r': 'M4 12h15M13 6l6 6-6 6',
+  branch: 'M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a9 9 0 0 1-9 9',
+  gamepad: 'M7.500 7h9a5.500 5.500 0 0 1 5.500 5.500V14a3 3 0 0 1-5.600 1.500L15.500 14h-7l-.900 1.500A3 3 0 0 1 2 14v-1.500A5.500 5.500 0 0 1 7.500 7zM7.500 9.500v3M6 11h3M16 10.200v.1M18 12v.1',
+  frame: 'M4 5h16v14H4zM8 9h8v6H8z',
+  resize: 'M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7',
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
 $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
@@ -1033,7 +1038,7 @@ function makeReel(page) {
       cards.forEach(c => {
         const r = c.getBoundingClientRect();
         const gap = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
-        if (gap < bestGap) { bestGap = gap; best = c; }
+        if (gap < bestGap || (gap === bestGap && c === cur)) { bestGap = gap; best = c; }
       });
       if (best && best !== cur) Pad.focus(best);
     });
