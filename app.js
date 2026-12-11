@@ -122,6 +122,64 @@ const Pad = (() => {
   }
   const source = text => { if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
 
+  /* ── the one focus outline ──────────────────────────────────
+     Focus is a single outline that travels. It eases from the control it was on to the control it is
+     on, changing size and corner radius on the way, instead of one outline fading out while another
+     fades in. Each frame it reads where its control is now, so it also follows a control that moves:
+     a tile lifting, a row sinking under A, a pop-up flying in, the sidebar folding.
+     A navigation row is outlined round its icon, in white with the accent as a glow.
+     The rings on the controls themselves are kept for what belongs to the control rather than to the
+     focus: the running light, the filling ring, the white of done, the flash of a commit. */
+  const glider = document.createElement('i');
+  glider.className = 'glide';
+  glider.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(glider);
+  let aimAt = null, at = null, jump = true, shown = false, loop = 0, lastFrame = 0, lastWall = 0, drawn = '';
+  function aim(el, prev) {
+    const box = el.matches('.nv,.tab') ? el.querySelector('.nv__box') : null;
+    const node = box || el;
+    const off = parseFloat(getComputedStyle(el).getPropertyValue('--ro'));
+    const raw = getComputedStyle(node).borderTopLeftRadius;
+    if (prev && prev.closest('.page') !== el.closest('.page')) jump = true;   // another page: appear there, do not fly across
+    aimAt = { el, node, box: !!box, ro: box ? 0 : Number.isFinite(off) ? off : 4, pct: raw.endsWith('%') ? parseFloat(raw) / 100 : 0, rad: raw.endsWith('%') ? 0 : parseFloat(raw) || 0 };
+    glider.classList.toggle('is-box', !!box);
+    wake();
+  }
+  function frame(t) {
+    const dt = clamp(t - lastFrame, 1, 48);
+    lastFrame = t; lastWall = performance.now();
+    const a = aimAt, el = a && a.el;
+    const r = el && el === cur && a.node.isConnected && !el.classList.contains('is-busy') && !el.classList.contains('is-filling') ? a.node.getBoundingClientRect() : null;
+    if (!r || (!r.width && !r.height)) {   // nothing to outline: working controls show their own light instead
+      if (shown) { glider.classList.remove('on'); shown = false; }
+      jump = true;
+      return;
+    }
+    const w = r.width + a.ro * 2, h = r.height + a.ro * 2;
+    const to = { x: r.left + scrollX - a.ro, y: r.top + scrollY - a.ro, w, h, r: Math.min(a.pct ? Math.min(w, h) * a.pct + a.ro : a.rad + a.ro, Math.min(w, h) / 2) };
+    if (jump || !at || reduceMotion) { at = to; jump = false; }
+    else { const k = 1 - Math.exp(-dt / 58); for (const p in to) at[p] = Math.abs(to[p] - at[p]) < 0.05 ? to[p] : at[p] + (to[p] - at[p]) * k; }
+    const next = `${at.x.toFixed(2)}|${at.y.toFixed(2)}|${at.w.toFixed(2)}|${at.h.toFixed(2)}|${at.r.toFixed(2)}`;
+    if (next !== drawn) {
+      drawn = next;
+      glider.style.translate = `${at.x.toFixed(2)}px ${at.y.toFixed(2)}px`;
+      glider.style.width = `${at.w.toFixed(2)}px`;
+      glider.style.height = `${at.h.toFixed(2)}px`;
+      glider.style.borderRadius = `${at.r.toFixed(2)}px`;
+    }
+    glider.classList.toggle('is-done', !a.box && el.classList.contains('is-done'));
+    glider.classList.toggle('is-held', el.classList.contains('is-pressed'));
+    if (!shown) { glider.classList.add('on'); shown = true; }
+  }
+  /* one loop, restarted if it has gone quiet (a tab that was in the background, for one) */
+  function wake() {
+    if (performance.now() - lastWall < 250) return;
+    lastWall = performance.now();
+    const id = ++loop;
+    const run = t => { if (id !== loop) return; requestAnimationFrame(run); frame(t); };
+    requestAnimationFrame(run);
+  }
+
   /* the first card of a page sits under the page's title: while it has the focus the page rests at its very top, so the title stays in view */
   const heads = el => { if (!isCard(el)) return false; const page = el.closest('.page'); return !!page && $('[data-card]', page) === el && el.getBoundingClientRect().top + scrollY < innerHeight - 220; };
 
@@ -134,6 +192,7 @@ const Pad = (() => {
       if (prev) { prev.classList.remove('is-focus'); emit(prev, 'pad:blur', { to: el }); }
       el.classList.add('is-focus');
       fit(el);
+      aim(el, prev);
       const inside = isCard(el) ? null : cardOf(el);
       if (inside !== entered) {
         if (entered) entered.classList.remove('is-entered');
@@ -708,8 +767,8 @@ $$('.slider').forEach(el => {
 })();
 
 /* ── 09 navigation: the quick-access deck ──────────────────────
-   Focus here is one box that glides between icon boxes rather than a ring on
-   each row. The place you are in keeps a filled box. Wi-Fi switches on and off,
+   Focus here is the same travelling outline as everywhere, drawn round a row's
+   icon rather than round the whole row. The place you are in keeps a filled box. Wi-Fi switches on and off,
    Accent Color flies out beside its row and recolours the focus across the whole
    site, Y jumps to the Library, and the same places lie flat as a tab bar. */
 (() => {
@@ -719,37 +778,6 @@ $$('.slider').forEach(el => {
   const toggle = $('[data-side-toggle]', side), dests = $$('[data-dest]', card), titles = $$('[data-app-title]', card);
   const wifi = $('[data-wifi]', side), wifiIcon = $('[data-wifi-icon]', side);
   const accent = $('[data-accent]', side), sub = $('[data-accent-menu]', side), colors = $$('[data-color]', sub);
-  const zones = $$('[data-hl]', card).map(hl => ({ hl, box: hl.parentElement }));
-
-  /* the highlight: move the one box of this zone onto that item's icon */
-  /* Two things keep it on its icon while A is held. The position goes in `translate`, which is applied
-     outside `scale`, so the squeeze shrinks the box where it stands; written as a transform, the squeeze
-     shrank the distance travelled too and pulled the box up and left, further for rows lower down.
-     And the icon is measured by its centre and its laid-out size, so its own squeeze does not move the target. */
-  function place(zone, item, asParent) {
-    const box = $('.nv__box', item), t = box.getBoundingClientRect(), c = zone.box.getBoundingClientRect();
-    const x = t.left + t.width / 2 - box.offsetWidth / 2 - c.left, y = t.top + t.height / 2 - box.offsetHeight / 2 - c.top;
-    const fresh = !zone.hl.classList.contains('on');
-    if (fresh) zone.hl.style.transition = 'none';   // a box that was away appears on its icon; it does not slide in from where it last stood
-    zone.hl.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-    if (fresh) { void zone.hl.offsetWidth; zone.hl.style.transition = ''; }
-    zone.hl.classList.add('on');
-    zone.hl.classList.toggle('is-parent', !!asParent);
-  }
-  function glide(el) {
-    const mine = el && card.contains(el) && el.matches('.nv,.tab') ? el.closest('[data-zone]') : null;
-    zones.forEach(z => {
-      if (z.box === mine) place(z, el);
-      else if (z.box === side && mine === sub) place(z, accent, true);   // the row that opened the submenu keeps a quiet box
-      else z.hl.classList.remove('on', 'is-parent');
-    });
-  }
-  /* rows can move after the box is placed (the submenu opening in line, the sidebar folding, the card
-     resizing), so the box is put back on its icon whenever any of those change size */
-  const settle = () => glide(Pad.cur());
-  addEventListener('resize', settle);
-  if ('ResizeObserver' in window) { const watch = new ResizeObserver(settle); [card, side, $('.tabs', card)].forEach(el => watch.observe(el)); }
-
   function go(name) {
     dests.forEach(d => {
       const on = d.dataset.dest === name;
@@ -776,7 +804,6 @@ $$('.slider').forEach(el => {
     accent.setAttribute('aria-expanded', String(on));
     accent.dataset.a = on && inline() ? 'Close' : 'Open';
     if (on && focusIn) Pad.focus($('[aria-checked="true"]', sub) || $('[data-f]', sub), { dom: true });
-    settle();
     Pad.hud();
   }
   const closeSub = e => { e.preventDefault(); e.stopPropagation(); openSub(false); Pad.focus(accent, { dom: true }); };
@@ -784,12 +811,9 @@ $$('.slider').forEach(el => {
   accent.addEventListener('pad:dir', e => { if (e.detail.dx > 0) { e.preventDefault(); openSub(true, true); } });
   sub.addEventListener('pad:dir', e => { if (e.detail.dx < 0) closeSub(e); });
   sub.addEventListener('pad:back', closeSub);
-  /* one listener, in this order: first put the fly-out away if focus has left it, then move the box,
-     and move it once more next frame in case anything else shifted the rows */
+  /* the fly-out is put away once focus has left it */
   document.addEventListener('pad:focus', e => {
     if (!sub.hidden && !inline() && !sub.contains(e.target) && e.target !== accent) { sub.hidden = true; accent.setAttribute('aria-expanded', 'false'); accent.dataset.a = 'Open'; }
-    glide(e.target);
-    requestAnimationFrame(settle);
   });
   colors.forEach(o => o.addEventListener('click', () => {
     document.documentElement.style.setProperty('--glow', o.dataset.color);   // the focus colour, everywhere
@@ -822,7 +846,6 @@ $$('.slider').forEach(el => {
     toggle.dataset.a = collapsed ? 'Expand' : 'Collapse';
     $('.nv__t', toggle).textContent = collapsed ? 'Expand' : 'Collapse';
     Pad.hud();
-    settle();
   });
 })();
 

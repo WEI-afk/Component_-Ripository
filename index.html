@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Focus Mode · a controller-first component collection</title>
 <meta name="description" content="Ten interface components built for a controller: one thing is in focus at a time, and its ring carries the state.">
-<link rel="stylesheet" href="styles.css?v=29">
-<script src="app.js?v=19" defer></script>
+<link rel="stylesheet" href="styles.css?v=30">
+<script src="app.js?v=20" defer></script>
 </head>
 <body>
 <i class="bar bar--top" aria-hidden="true"></i>
@@ -237,7 +237,6 @@
 <section class="card" id="navigation" data-f data-card data-a="Enter" tabindex="0" aria-label="Navigation">
   <div class="deck">
     <nav class="side" aria-label="Sidebar" data-side data-zone data-collapsed="false">
-      <i class="hl" aria-hidden="true" data-hl></i>
       <p class="side__head">Browse</p>
       <button type="button" class="nv" data-f data-a="Go" data-dest="Home" aria-current="page"><span class="nv__box" data-icon="home"></span><span class="nv__t">Home</span></button>
       <button type="button" class="nv" data-f data-a="Go" data-dest="Library"><span class="nv__box" data-icon="library"></span><span class="nv__t">Library</span><span class="nv__slot glyph" data-y>Y</span></button>
@@ -247,7 +246,6 @@
       <div class="side__subwrap">
         <button type="button" class="nv" data-f data-a="Open" data-accent aria-haspopup="menu" aria-expanded="false"><span class="nv__box" data-icon="drop"></span><span class="nv__t">Accent Color</span><span class="nv__slot ico" data-icon="chev-r"></span></button>
         <div class="side__sub" role="menu" aria-label="Accent color" data-accent-menu data-zone data-scope="trap" data-b="Back" hidden>
-          <i class="hl" aria-hidden="true" data-hl></i>
           <button type="button" class="nv" role="menuitemradio" aria-checked="true" data-f data-a="Choose" data-color="#8EA2FF"><span class="nv__box"><i class="swatch" style="--c:#8EA2FF"></i></span><span class="nv__t">Periwinkle</span></button>
           <button type="button" class="nv" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-color="#1A9FFF"><span class="nv__box"><i class="swatch" style="--c:#1A9FFF"></i></span><span class="nv__t">Signal Blue</span></button>
           <button type="button" class="nv" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-color="#A06BFF"><span class="nv__box"><i class="swatch" style="--c:#A06BFF"></i></span><span class="nv__t">Violet</span></button>
@@ -259,7 +257,6 @@
     <div class="deck__main"><p class="app__title" data-app-title>Home</p></div>
   </div>
   <div class="tabs" role="tablist" aria-label="Tab bar" data-zone>
-    <i class="hl" aria-hidden="true" data-hl></i>
     <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Home" aria-selected="true"><span class="nv__box" data-icon="home"></span>Home</button>
     <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Library" aria-selected="false"><span class="nv__box" data-icon="library"></span>Library</button>
     <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Downloads" data-count="2" aria-selected="false"><span class="nv__box" data-icon="download"></span>Downloads</button>
