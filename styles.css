@@ -21,7 +21,7 @@ a{color:inherit;text-decoration:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ── focus ring ─────────────────────────────────────────────── */
-[data-f]{position:relative;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .45s,background .45s,opacity .6s,filter .6s,transform .5s var(--ease)}
+[data-f]{position:relative;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .45s,background .45s,opacity .6s,filter .6s,transform .5s var(--ease),scale .4s var(--ease)}
 .ring{position:absolute;inset:calc(var(--ro,4px) * -1);width:calc(100% + var(--ro,4px) * 2);height:calc(100% + var(--ro,4px) * 2);overflow:visible;pointer-events:none;z-index:3;filter:drop-shadow(0 0 calc(6px + var(--v,0) * 14px) rgba(142,162,255,.7))}
 .ring rect{fill:none;stroke:var(--glow);stroke-width:2;stroke-linecap:round;opacity:0;transition:opacity .25s,stroke .3s}
 .is-focus>.ring .ring__base{opacity:1}
@@ -31,9 +31,9 @@ a{color:inherit;text-decoration:none}
 .is-filling>.ring .ring__fill{opacity:1}
 .is-done>.ring .ring__base{opacity:1;stroke:var(--white)}
 .ring .ring__bloom{stroke:var(--white)}
-.is-flash>.ring .ring__bloom{animation:bloom .75s ease-out}
+.is-flash>.ring .ring__bloom{animation:bloom .9s cubic-bezier(.2,.7,.3,1)}
 @keyframes run{to{stroke-dashoffset:-100}}
-@keyframes bloom{from{opacity:.85;stroke-width:2}to{opacity:0;stroke-width:26}}
+@keyframes bloom{from{opacity:1;stroke-width:3}to{opacity:0;stroke-width:34}}
 
 /* ── frame: letterbox and controller hints ──────────────────── */
 .bar{position:fixed;left:0;right:0;height:0;background:#000000;z-index:15;pointer-events:none;transition:height .7s var(--heavy)}
@@ -323,10 +323,21 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 @container (max-width:620px){.toolbar{grid-template-columns:minmax(0,1fr);justify-items:start}.tb-group--trail{justify-self:start}.tb-group--center{padding:0}}
 .sent{display:grid;gap:6px;font-size:14px;color:var(--mute);min-height:150px;align-content:end}
 
-/* a press is A held down: one look everywhere (kept last so it wins) */
-[data-f].is-pressed{transform:scale(.975);transition:transform .1s}
-.slider.is-pressed{transform:none}
-.card.is-pressed{transform:scale(.992)}
+/* a press is A held down: the control sinks and dims while it is held.
+   Letting go commits, and the commit lands like a cut: one dark frame, a white
+   wash over the surface, a small kick outward, and the ring blooming off it.
+   (kept last so it wins; scale is its own property so it stacks with any lift) */
+[data-f].is-pressed{scale:.955;filter:brightness(.72);transition:scale .07s,filter .07s}
+.btn--secondary.is-pressed,.btn--danger.is-pressed{background:#2C3146}
+.btn--tertiary.is-pressed{background:rgba(255,255,255,.14)}
+.slider.is-pressed{scale:1;filter:none}
+.card.is-pressed{scale:.992;filter:none}
+.is-flash{animation:cut .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes cut{
+  0%{scale:.95;filter:brightness(.5);box-shadow:inset 0 0 0 120px rgba(255,255,255,0)}
+  28%{scale:1.035;filter:brightness(1.25);box-shadow:inset 0 0 0 120px rgba(255,255,255,.42)}
+  100%{scale:1;filter:brightness(1);box-shadow:inset 0 0 0 120px rgba(255,255,255,0)}
+}
 
 
 @media (max-width:1000px){

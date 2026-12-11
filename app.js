@@ -224,7 +224,7 @@ const Pad = (() => {
   function flash(el) {
     fit(el);
     el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
-    clearTimeout(el._flash); el._flash = setTimeout(() => el.classList.remove('is-flash'), 800);
+    clearTimeout(el._flash); el._flash = setTimeout(() => el.classList.remove('is-flash'), 950);
   }
 
   /* pointer: hover is focus, press is A */
