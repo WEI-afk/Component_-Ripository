@@ -1,7 +1,8 @@
 /* Focus Mode: controller engine and component behaviour.
    No dependencies. Everything on the page that can take focus carries [data-f].
-   Exactly one of them is in focus at a time. Arrow keys, a gamepad D-pad or the
-   pointer move the focus; Enter / Space / click / gamepad A is "A"; Esc / gamepad
+   Exactly one of them is in focus at a time. The page is a grid of cards: the
+   D-pad moves between cards, A steps into one and B steps back out. Arrow keys,
+   a gamepad D-pad or the pointer move the focus; Enter / Space / click / gamepad A is "A"; Esc / gamepad
    B is "B". Components listen for ordinary click events plus a few pad events. */
 (() => {
 'use strict';
@@ -63,6 +64,10 @@ const Pad = (() => {
     && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.offsetParent !== null);
   const all = () => $$('[data-f]').filter(usable);
   const emit = (el, name, detail, cancelable) => el.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail }));
+  /* two levels: the page is a grid of cards; A steps into one, B steps back out */
+  const isCard = el => el.hasAttribute('data-card');
+  const cardOf = el => el.closest('[data-card]');
+  let entered = null;
 
   /* every focusable gets the same ring: base (focus), run (working), fill (holding), bloom (commit) */
   function adopt(el) {
@@ -98,8 +103,8 @@ const Pad = (() => {
   function hud() {
     if (!cur || !hudA) return;
     hudA.textContent = cur.dataset.a || 'Select';
-    const b = cur.closest('[data-b]');
-    const label = b && b.dataset.b;
+    const b = isCard(cur) ? null : cur.closest('[data-b]');
+    const label = isCard(cur) ? '' : (b && b.dataset.b) || (cardOf(cur) ? 'Back' : '');
     hudBWrap.hidden = !label;
     if (label) hudB.textContent = label;
   }
@@ -114,6 +119,14 @@ const Pad = (() => {
       if (prev) { prev.classList.remove('is-focus'); emit(prev, 'pad:blur', { to: el }); }
       el.classList.add('is-focus');
       fit(el);
+      const inside = isCard(el) ? null : cardOf(el);
+      if (inside !== entered) {
+        if (entered) entered.classList.remove('is-entered');
+        if (inside) inside.classList.add('is-entered');
+        entered = inside;
+        document.body.classList.toggle('has-entered', !!inside);
+      }
+      if (inside) inside._last = el;
       if (watch) { watch.disconnect(); watch.observe(el); }
       hud();
       emit(el, 'pad:focus', { from: prev });
@@ -121,7 +134,7 @@ const Pad = (() => {
     if (opt.dom && document.activeElement !== el) el.focus({ preventScroll: true });
     if (opt.scroll) {
       const r = el.getBoundingClientRect();
-      if (r.top < 90 || r.bottom > innerHeight - 150) el.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (r.top < 90 || r.bottom > innerHeight - 150) el.scrollIntoView({ block: r.height > innerHeight - 220 ? 'start' : 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
 
@@ -139,11 +152,12 @@ const Pad = (() => {
         if ((bx - ax) * dx <= 2) continue;
         main = dx > 0 ? b.left - a.right : a.left - b.right;
         cross = Math.max(0, b.top - a.bottom, a.top - b.bottom);
-        if (cross > 120) continue;
+        if (main < -8 || cross > 120) continue;   // it has to sit past my edge, roughly on my row
       } else {
         if ((by - ay) * dy <= 2) continue;
         main = dy > 0 ? b.top - a.bottom : a.top - b.bottom;
         cross = Math.max(0, b.left - a.right, a.left - b.right);
+        if (main < -8) continue;
       }
       const score = Math.max(0, main) + cross * 3 + (cross > 0 ? 24 : 0) + Math.hypot(bx - ax, by - ay) * 0.02;
       if (score < bestScore) { bestScore = score; best = el; }
@@ -157,7 +171,8 @@ const Pad = (() => {
       return;
     }
     if (!emit(cur, 'pad:dir', { dx, dy, repeat }, true)) return;
-    const pool = all();
+    const card = isCard(cur) ? null : cardOf(cur);
+    const pool = all().filter(el => card ? el !== card && card.contains(el) : isCard(el) || !cardOf(el));
     const scope = cur.closest('[data-scope]');
     let next = null;
     if (scope) {
@@ -191,7 +206,7 @@ const Pad = (() => {
     if (on === working.has(el)) return;
     on ? working.add(el) : working.delete(el);
     document.body.classList.toggle('is-busy', working.size > 0);
-    $$('.stage').forEach(s => s.classList.toggle('is-working', [...working].some(x => s.contains(x))));
+    $$('.card').forEach(s => s.classList.toggle('is-working', [...working].some(x => s.contains(x))));
   }
   function busy(el, on) { el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
   function fill(el, f) {
@@ -217,15 +232,34 @@ const Pad = (() => {
     px = e.clientX; py = e.clientY;
     if (e.pointerType === 'touch' || typing()) return;
     const el = e.target.closest && e.target.closest('[data-f]');
-    if (el && usable(el)) { source('Pointer: hover and click'); focus(el); }
+    if (!el || !usable(el)) return;
+    if (isCard(el) && cur && cur !== el && el.contains(cur)) return;   // crossing a card's own padding keeps the focus inside it
+    source('Pointer: hover and click');
+    focus(el);
   });
   document.addEventListener('pointerdown', e => {
     const el = e.target.closest && e.target.closest('[data-f]');
     if (!el || !usable(el) || e.button !== 0) return;
+    if (isCard(el) && cur && cur !== el && el.contains(cur)) return;
     focus(el);
     press('pointer');
   });
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => release('pointer', false)));
+
+  /* A on a card steps into it, onto the thing you last used there; B with nothing left to undo steps back out */
+  function enter(card) {
+    const t = card._last && usable(card._last) ? card._last : all().find(el => el !== card && card.contains(el));
+    if (t) focus(t, { dom: true, scroll: true });
+  }
+  document.addEventListener('click', e => {
+    const card = e.target.closest && e.target.closest('[data-card]');
+    if (card && cur === card && !e.target.closest('[data-f]:not([data-card])')) enter(card);
+  });
+  document.addEventListener('pad:back', e => {
+    if (e.defaultPrevented) return;
+    const card = cardOf(e.target);
+    if (card && e.target !== card) { e.preventDefault(); focus(card, { dom: true, scroll: true }); }
+  });
   document.addEventListener('focusin', e => {
     const el = e.target.closest && e.target.closest('[data-f]');
     if (el && usable(el)) focus(el);
@@ -444,7 +478,7 @@ $$('.slider').forEach(el => {
   const labels = el.dataset.labels ? el.dataset.labels.split('|') : null;
   const unit = el.dataset.unit || '';
   const out = $('.slider__out', el), bubble = $('.slider__bubble', el), trackEl = $('.slider__track', el), scale = $('.slider__scale', el);
-  const stage = el.closest('.stage');
+  const stage = el.closest('.card');
   let value = +el.dataset.value, grabbed = false, before = value, dragging = false, ticks = [], marks = [];
 
   if (labels) {
@@ -766,16 +800,6 @@ $$('.slider').forEach(el => {
   refresh();
 })();
 
-/* ── index: A on a chip jumps to that piece and moves the focus into it ── */
-$$('.index a').forEach(a => a.addEventListener('click', e => {
-  const target = document.getElementById(a.getAttribute('href').slice(1));
-  if (!target) return;
-  e.preventDefault();
-  target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-  const first = $('[data-f]', target);
-  if (first) Pad.focus(first, { dom: true });
-}));
-
-/* something is always in focus */
-Pad.focus($('.index a'));
+/* something is always in focus: the first card */
+Pad.focus($('[data-card]'));
 })();

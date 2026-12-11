@@ -32,15 +32,15 @@ Visual language: near-black stage (`#090A10`), one focus colour (`#8EA2FF`), whi
 | 09 | Navigation | Week 9 | Sidebar that collapses to a rail; tab bar; headers; badge, icon or text slot; selected |
 | 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector |
 
-Each piece shows its spec (sizes, spacing, type, radius, stroke) under the prototype.
+The page itself is driven by the controller. It is a grid of ten cards, one per component: the D-pad moves between cards, A steps into the card in focus, and B steps back out. While you are inside a card the others fall soft.
 
 ## Controls
 
 | | Keyboard | Gamepad | Pointer |
 |---|---|---|---|
 | Move focus | Arrow keys | D-pad or left stick | Hover |
-| A | Enter or Space | A | Click or press |
-| B | Esc | B | |
+| A: step into a card, or act | Enter or Space | A | Click or press |
+| B: undo, close, or step out of the card | Esc | B | |
 | Shortcuts in the menu | X, Y | X, Y | |
 
 Typing in a text field takes over the keyboard; Esc hands it back.
@@ -48,7 +48,7 @@ Typing in a text field takes over the keyboard; Esc hands it back.
 ## Tools and technical plan
 
 - Plain HTML, CSS and JavaScript. No build step and no dependencies.
-- `index.html` holds all ten pieces, `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
+- `index.html` holds all ten cards, `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
 - Publish as a static site, for example GitHub Pages from the `main` branch root.
 
 ## Run it
