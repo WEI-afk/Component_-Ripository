@@ -716,9 +716,17 @@ $$('.slider').forEach(el => {
   const zones = $$('[data-hl]', card).map(hl => ({ hl, box: hl.parentElement }));
 
   /* the highlight: move the one box of this zone onto that item's icon */
+  /* Two things keep it on its icon while A is held. The position goes in `translate`, which is applied
+     outside `scale`, so the squeeze shrinks the box where it stands; written as a transform, the squeeze
+     shrank the distance travelled too and pulled the box up and left, further for rows lower down.
+     And the icon is measured by its centre and its laid-out size, so its own squeeze does not move the target. */
   function place(zone, item, asParent) {
-    const t = $('.nv__box', item).getBoundingClientRect(), c = zone.box.getBoundingClientRect();
-    zone.hl.style.transform = `translate(${(t.left - c.left).toFixed(1)}px,${(t.top - c.top).toFixed(1)}px)`;
+    const box = $('.nv__box', item), t = box.getBoundingClientRect(), c = zone.box.getBoundingClientRect();
+    const x = t.left + t.width / 2 - box.offsetWidth / 2 - c.left, y = t.top + t.height / 2 - box.offsetHeight / 2 - c.top;
+    const fresh = !zone.hl.classList.contains('on');
+    if (fresh) zone.hl.style.transition = 'none';   // a box that was away appears on its icon; it does not slide in from where it last stood
+    zone.hl.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+    if (fresh) { void zone.hl.offsetWidth; zone.hl.style.transition = ''; }
     zone.hl.classList.add('on');
     zone.hl.classList.toggle('is-parent', !!asParent);
   }
@@ -790,6 +798,14 @@ $$('.slider').forEach(el => {
     lib.click();
     cap.classList.add('is-on');
     setTimeout(() => cap.classList.remove('is-on'), 220);
+  });
+
+  /* down from the last row drops onto the tab that is selected, as a tab bar expects; the nearest one by
+     distance was the third tab, because the row above it is as wide as the whole sidebar */
+  toggle.addEventListener('pad:dir', e => {
+    if (e.detail.dy <= 0) return;
+    const tab = $('.tab[aria-selected="true"]', card) || $('.tab', card);
+    if (tab) { e.preventDefault(); Pad.focus(tab, { dom: true, scroll: true }); }
   });
 
   toggle.addEventListener('click', () => {
