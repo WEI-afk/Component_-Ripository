@@ -59,7 +59,7 @@ body.is-busy .bar{height:5.5vh}
    The ten components sit on a curved ruler at the left edge. Up and down roll
    it. The one on the middle line is in focus, and its card is the sharp one;
    the cards above and below fall soft, like the next frames on a reel. */
-.reel{position:fixed;left:0;top:0;bottom:0;width:330px;z-index:10;pointer-events:none;--R:440px;--cx:-220px}
+.reel{position:fixed;left:0;top:0;bottom:0;width:354px;z-index:10;pointer-events:none;--R:440px;--cx:-196px}
 /* inside a card the wheel steps back, but the topic you are in stays sharp: its name, the line and the arrow */
 body.has-entered .reel__tick{opacity:.1}
 body.has-entered .reel__item:not(.is-at) .reel__label{opacity:.1;filter:blur(1.5px)}
@@ -68,15 +68,17 @@ body.has-entered .reel__item:not(.is-at) .reel__label:hover{opacity:1;filter:non
 .reel__tick{position:absolute;left:0;top:-1px;width:12px;height:1.5px;background:var(--fg);opacity:.3;transform-origin:0 50%;transform:rotate(var(--a)) translateX(var(--R));transition:opacity .6s}
 .reel__tick--major{width:22px;opacity:.6}
 .reel__item{position:absolute;left:0;top:0;transform-origin:0 0;transform:rotate(calc(var(--i) * 12deg))}
-.reel__label{position:absolute;left:0;top:0;transform:translate(calc(var(--R) - 16px),-50%) translateX(-100%);display:flex;align-items:baseline;gap:8px;padding:9px 0 9px 12px;font:500 12px/1 var(--mono);text-transform:uppercase;white-space:nowrap;color:var(--mute);pointer-events:auto;opacity:max(.12,calc(1 - var(--d,0) * .2));filter:blur(calc(var(--d,0) * .5px));transition:color .5s,opacity .5s,filter .5s}
-.reel__label small{font-size:10px}
+.reel__label{position:absolute;left:0;top:0;transform:translate(calc(var(--R) - 12px),-50%) translateX(-100%);display:flex;align-items:baseline;gap:8px;padding:9px 12px;border-radius:10px;font:500 12px/1 var(--mono);text-transform:uppercase;white-space:nowrap;color:var(--mute);pointer-events:auto;opacity:max(.12,calc(1 - var(--d,0) * .2));filter:blur(calc(var(--d,0) * .5px));transition:color .5s,opacity .5s,filter .5s,background-color .5s,font-size .5s var(--heavy),padding .5s var(--heavy)}
+.reel__label small{font-size:10px;transition:font-size .5s var(--heavy)}
 .reel__label:hover{color:var(--fg);opacity:1;filter:none}
-.reel__item.is-at .reel__label{color:var(--white)}
-.reel__mark{position:absolute;left:calc(var(--cx) + var(--R) - 4px);top:50%;width:30px;height:2px;margin-top:-1px;background:var(--white)}
+/* the selected topic is filled white, the way every chosen thing here is, and set larger */
+.reel__item.is-at .reel__label{padding:11px 14px;background:var(--white);color:var(--ink);font-size:15px;font-weight:600}
+.reel__item.is-at .reel__label small{font-size:11px;opacity:.62}
+.reel__mark{position:absolute;left:calc(var(--cx) + var(--R) - 4px);top:50%;width:30px;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--white)}
 .reel__arrow{position:absolute;left:calc(var(--cx) + var(--R) + 38px);top:50%;width:46px;height:18px;margin-top:-9px;color:var(--white)}
 .reel__arrow svg,.flat__arrow svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .flat{display:none}
-.drum{margin-left:340px;max-width:900px;padding-right:32px}
+.drum{margin-left:364px;max-width:900px;padding-right:32px}
 .cards{display:grid;gap:26px;margin-top:56px}
 /* only once the reel is running: without script every card stays readable */
 body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
@@ -414,9 +416,9 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
   .reel{display:none}
   .flat{display:block;position:sticky;z-index:12;height:60px;overflow:hidden;pointer-events:none;background:linear-gradient(#090A10 65%,rgba(9,10,16,0))}
   .flat__arrow{position:absolute;left:50%;top:7px;width:14px;height:14px;margin-left:-7px;color:var(--white)}
-  .flat__track{position:absolute;left:0;top:28px;display:flex;gap:30px;white-space:nowrap;transition:transform .7s var(--heavy)}
-  .flat__track span{font:500 12px/1 var(--mono);text-transform:uppercase;color:var(--mute);opacity:.5;transition:color .5s,opacity .5s}
-  .flat__track span.is-at{color:var(--white);opacity:1}
+  .flat__track{position:absolute;left:0;top:24px;display:flex;gap:10px;white-space:nowrap;transition:transform .7s var(--heavy)}
+  .flat__track span{padding:8px 10px;border-radius:8px;font:500 12px/1 var(--mono);text-transform:uppercase;color:var(--mute);opacity:.5;transition:color .5s,opacity .5s,background-color .5s}
+  .flat__track span.is-at{background:var(--white);color:var(--ink);opacity:1}
   .drum{margin-left:0;max-width:none;padding:0 16px}
   .card{padding:22px}
   .top{padding-top:40px}
