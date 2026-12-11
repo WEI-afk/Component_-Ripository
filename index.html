@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Focus Mode · a controller-first component collection</title>
 <meta name="description" content="Ten interface components built for a controller: one thing is in focus at a time, and its ring carries the state.">
-<link rel="stylesheet" href="styles.css?v=14">
-<script src="app.js?v=11" defer></script>
+<link rel="stylesheet" href="styles.css?v=16">
+<script src="app.js?v=13" defer></script>
 </head>
 <body>
 <i class="bar bar--top" aria-hidden="true"></i>
@@ -313,28 +313,18 @@
 <div class="cards">
 <section class="card prose" id="language" data-f data-card data-a="" tabindex="0" aria-label="Language">
   <h3>Visual and interaction language</h3>
-  <ol class="rules">
-    <li><span><b>One focus.</b> Exactly one thing is lit. The D-pad, the arrow keys or the pointer move the light, so hover and focus are the same state.</span></li>
-    <li><span><b>The ring is the signal.</b> Steady means focused, a running light means working, a filling ring means holding, and white means done or chosen.</span></li>
-    <li><span><b>Two buttons.</b> A acts and B backs out, one layer at a time. L and R change the page, and the right stick rolls the wheel.</span></li>
-    <li><span><b>Staged, not decorated.</b> What is out of focus falls soft, and every commit lands like a cut.</span></li>
-    <li><span><b>No captions.</b> A component shows its own state.</span></li>
-  </ol>
-  <p>The look is a dark stage with one accent, kept for focus. White is for what is done or chosen. Type is the system sans, with mono for small labels.</p>
-  <div class="refs">
-    <figure>
-      <img src="refs/reel.jpg" width="736" height="552" loading="lazy" alt="A dark panel with a curved ruler of ticks on the left, section names along it, and an arrow pointing at the word team.">
-      <figcaption><b>Kinetic, The Reel.</b> Week 9. It became the wheel.</figcaption>
-    </figure>
-    <figure>
-      <img src="refs/progress-dramatic.jpg" width="712" height="300" loading="lazy" alt="Two dark panels with black bars top and bottom. In one a file tile has a light running round its outline; in the other a button's outline is half filled.">
-      <figcaption><b>Progress, the Dramatic set.</b> Week 1. It became the ring.</figcaption>
-    </figure>
-    <figure>
-      <img src="refs/portfolio.jpg" width="800" height="470" loading="lazy" alt="A dark portfolio home page with a softly outlined tab and a project card.">
-      <figcaption><b>The portfolio.</b> The dark stage and the focus outline.</figcaption>
-    </figure>
-  </div>
+  <p>Every component is built from the same few signals, and shows its state through them alone, with no caption beside it. Each signal is listed with the components that use it.</p>
+  <dl class="facts facts--where">
+    <div><dt>Focus</dt><dd>One thing is lit at a time, in the one accent color: a ring around the control, or in Navigation a box that glides from icon to icon. Hover and focus are the same state.</dd><dd class="where">All ten</dd></div>
+    <div><dt>Press</dt><dd>While A is down the control sinks and dims. A slider&rsquo;s thumb swells and a Navigation box squeezes instead.</dd><dd class="where">All ten</dd></div>
+    <div><dt>Commit</dt><dd>The ring flashes once when a choice lands.</dd><dd class="where">Loading, Badges and tooltips, Selectors, Menu, Toolbar, Buttons, Text input</dd></div>
+    <div><dt>Chosen</dt><dd>White means on or chosen: a selected segment, a switch, checkbox or radio that is on, a pressed tool or button, a checked menu row, the current sidebar item and tab.</dd><dd class="where">Loading, Selectors, Menu, Toolbar, Buttons, Navigation, Text input</dd></div>
+    <div><dt>Working</dt><dd>A light runs around the ring while something is in progress.</dd><dd class="where">Loading, Text input</dd></div>
+    <div><dt>Holding</dt><dd>A held press fills the ring. Letting go early drains it.</dd><dd class="where">Loading, Buttons</dd></div>
+    <div><dt>Done</dt><dd>The ring turns white once something is finished or held on: an opened file, a completed hold, a grabbed slider, a button left on.</dd><dd class="where">Loading, Sliders, Buttons</dd></div>
+    <div><dt>In and out</dt><dd>A steps in and B steps back, one layer at a time: a card, a grabbed slider, a second level, a submenu, a pop-up.</dd><dd class="where">All ten</dd></div>
+    <div><dt>Look</dt><dd>One dark surface and one accent, kept for focus and press. White is for on and done, soft red only for delete. System sans, with mono for values and small labels. Accent Color in Navigation recolors the focus on every component at once.</dd><dd class="where">All ten</dd></div>
+  </dl>
 </section>
 
 <section class="card prose" id="tools" data-f data-card data-a="" tabindex="0" aria-label="Tools">

@@ -96,19 +96,15 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .prose h3{font-size:30px;font-weight:600;letter-spacing:-.025em;line-height:1.15}
 .prose p{max-width:62ch;color:var(--mute)}
 .prose b{color:var(--fg);font-weight:600}
-.rules{display:grid;gap:14px;max-width:66ch;padding:0;list-style:none;counter-reset:rule;color:var(--mute)}
-.rules li{display:grid;grid-template-columns:38px 1fr;counter-increment:rule}
-.rules li::before{content:counter(rule,decimal-leading-zero);font:500 13px/27px var(--mono)}
 .facts{display:grid;max-width:72ch}
 .facts div{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:14px 0;border-top:1px solid var(--edge)}
 .facts dt{font:500 13px/27px var(--mono)}
 .facts dd{color:var(--mute);overflow-wrap:anywhere}
-.refs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.refs figure{display:grid;gap:12px;align-content:start;justify-items:start}
-.refs img{display:block;width:100%;height:auto;aspect-ratio:16 / 11;object-fit:cover;object-position:left top;border-radius:14px;outline:1px solid var(--edge);outline-offset:-1px;background:var(--card)}
-.refs figcaption{font-size:14px;line-height:1.5;color:var(--mute)}
-@container (max-width:700px){.refs{grid-template-columns:minmax(0,1fr)}}
-@container (max-width:520px){.facts div{grid-template-columns:minmax(0,1fr);gap:0}}
+.facts--where{max-width:none}
+.facts--where div{grid-template-columns:130px minmax(0,1fr) 240px;row-gap:6px}
+.facts .where{padding-top:5px;font:500 13px/1.55 var(--mono);color:var(--fg)}
+@container (max-width:780px){.facts--where div{grid-template-columns:130px minmax(0,1fr)}.facts .where{grid-column:2;padding-top:0}}
+@container (max-width:520px){.facts div,.facts--where div{grid-template-columns:minmax(0,1fr);gap:0}.facts .where{grid-column:1;padding-top:6px}}
 
 /* ── buttons and button group ───────────────────────────────── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 20px;border-radius:14px;font-size:16px;font-weight:600;white-space:nowrap}

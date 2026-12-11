@@ -179,6 +179,11 @@ const Pad = (() => {
       return;
     }
     if (!emit(cur, 'pad:dir', { dx, dy, repeat }, true)) return;
+    if (dy && isCard(cur)) {   // a card taller than the screen shows the rest of itself before the focus moves on
+      const r = cur.getBoundingClientRect();
+      const over = dy > 0 ? r.bottom - (innerHeight - 150) : 32 - r.top;   // 32 is where a tall card's top comes to rest
+      if (over > 40) { movedAt = performance.now(); scrollBy({ top: dy * Math.min(over, innerHeight * 0.6), behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+    }
     const card = isCard(cur) ? null : cardOf(cur);
     const pool = all().filter(el => card ? el !== card && card.contains(el) : isCard(el) || !cardOf(el));
     const scope = cur.closest('[data-scope]');
