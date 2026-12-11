@@ -1,0 +1,60 @@
+# Focus Mode
+
+A family of ten interface components built for a controller: one thing is in focus at a time, and its ring carries the state.
+
+IXD-404 Advanced Interface, Fall 2026. Final collection.
+
+## Concept
+
+Every piece is designed for a controller first: four directions and two buttons. That removes the cursor, so the focus state has to do the work that hover, cursors and spinners usually do. The collection is held together by that one constraint and by one tone, Dramatic: a dark stage, a single light, and commits that land like a cut.
+
+## The rules every piece shares
+
+1. **One focus.** Exactly one thing is lit. The D-pad, the arrow keys or the pointer move the light. Hover is focus.
+2. **The ring is the signal.** Steady means focused. A running light means working. A filling ring means holding. White means done or chosen.
+3. **Two buttons.** A acts and B backs out. A press is A held down.
+4. **Staged, not decorated.** What is not in focus steps back, the frame narrows while something is in progress, and every commit lands like a cut.
+
+Visual language: near-black stage (`#090A10`), one focus colour (`#8EA2FF`), white for done and chosen, system sans with monospace for small labels, 2 px ring set 4 px outside the element.
+
+## Component inventory
+
+| # | Component | Brief | What it covers |
+|---|-----------|-------|----------------|
+| 01 | Progress | Week 1 | Indeterminate and determinate; zero, progress, completed |
+| 02 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action |
+| 03 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
+| 04 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
+| 05 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand |
+| 06 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
+| 07 | Toolbar | Week 7 | Left, centre and right groups; icon, text, and icon with text buttons |
+| 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; button group; hold to delete |
+| 09 | Navigation | Week 9 | Sidebar that collapses to a rail; tab bar; headers; badge, icon or text slot; selected |
+| 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector |
+
+Each piece shows its spec (sizes, spacing, type, radius, stroke) under the prototype.
+
+## Controls
+
+| | Keyboard | Gamepad | Pointer |
+|---|---|---|---|
+| Move focus | Arrow keys | D-pad or left stick | Hover |
+| A | Enter or Space | A | Click or press |
+| B | Esc | B | |
+| Shortcuts in the menu | X, Y | X, Y | |
+
+Typing in a text field takes over the keyboard; Esc hands it back.
+
+## Tools and technical plan
+
+- Plain HTML, CSS and JavaScript. No build step and no dependencies.
+- `index.html` holds all ten pieces, `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
+- Publish as a static site, for example GitHub Pages from the `main` branch root.
+
+## Run it
+
+Open `index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 5186
+```

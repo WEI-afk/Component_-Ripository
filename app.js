@@ -1,0 +1,781 @@
+/* Focus Mode: controller engine and component behaviour.
+   No dependencies. Everything on the page that can take focus carries [data-f].
+   Exactly one of them is in focus at a time. Arrow keys, a gamepad D-pad or the
+   pointer move the focus; Enter / Space / click / gamepad A is "A"; Esc / gamepad
+   B is "B". Components listen for ordinary click events plus a few pad events. */
+(() => {
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── icons ─────────────────────────────────────────────────── */
+const ICONS = {
+  home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z',
+  file: 'M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0',
+  image: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l4.5-4.5 4 4L15 13l5 5M15.5 8.5h.01',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0',
+  download: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14',
+  chat: 'M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
+  star: 'M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z',
+  'chev-r': 'M9 5l7 7-7 7',
+  'chev-l': 'M15 5l-7 7 7 7',
+  'chev-d': 'M5 9l7 7 7-7',
+  plus: 'M12 5v14M5 12h14',
+  x: 'M6 6l12 12M18 6L6 18',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  sliders: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  rows: 'M4 6h16M4 12h16M4 18h16',
+  share: 'M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',
+  undo: 'M8 6L4 10l4 4M4 10h11a5 5 0 0 1 0 10h-3',
+  redo: 'M16 6l4 4-4 4M20 10H9a5 5 0 0 0 0 10h3',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+  send: 'M12 19V5M6 11l6-6 6 6',
+  panel: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 5v14',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  play: 'M7 4.5v15l12-7.5z',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  dpad: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+};
+const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
+$$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+
+/* ── the pad: one focus, A, B, directions ──────────────────── */
+const Pad = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const hudA = $('[data-hud-a]'), hudB = $('[data-hud-b]'), hudBWrap = $('[data-hud-b-wrap]'), hudSrc = $('[data-hud-src]');
+  const working = new Set();
+  let cur = null, pressed = null, repeat = 0;
+  const watch = 'ResizeObserver' in window ? new ResizeObserver(() => cur && fit(cur)) : null;
+
+  const typing = () => { const t = document.activeElement; return !!t && (t.matches('input,textarea') || t.isContentEditable); };
+  const usable = el => !el.disabled && el.getAttribute('aria-disabled') !== 'true' && !el.closest('[hidden],[inert]')
+    && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.offsetParent !== null);
+  const all = () => $$('[data-f]').filter(usable);
+  const emit = (el, name, detail, cancelable) => el.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail }));
+
+  /* every focusable gets the same ring: base (focus), run (working), fill (holding), bloom (commit) */
+  function adopt(el) {
+    if (el.querySelector(':scope > .ring')) return;
+    if (!el.hasAttribute('tabindex') && el.tabIndex < 0) el.tabIndex = -1;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ring'); svg.setAttribute('aria-hidden', 'true');
+    ['base', 'run', 'fill', 'bloom'].forEach(n => {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('class', 'ring__' + n); r.setAttribute('pathLength', '100');
+      svg.appendChild(r);
+    });
+    el.appendChild(svg);
+  }
+  function fit(el) {
+    const svg = el.querySelector(':scope > .ring');
+    if (!svg) return;
+    const cs = getComputedStyle(el);
+    const off = parseFloat(cs.getPropertyValue('--ro'));
+    const ro = Number.isFinite(off) ? off : 4;
+    const w = el.offsetWidth + ro * 2, h = el.offsetHeight + ro * 2;
+    const raw = cs.borderTopLeftRadius;
+    const r = raw.endsWith('%') ? Math.min(w, h) * parseFloat(raw) / 100 : parseFloat(raw) || 0;
+    const rx = clamp(r + ro - 1, 0, Math.max(0, Math.min(w, h) / 2 - 1));
+    svg.querySelectorAll('rect').forEach(q => {
+      q.setAttribute('x', 1); q.setAttribute('y', 1);
+      q.setAttribute('width', Math.max(0, w - 2)); q.setAttribute('height', Math.max(0, h - 2));
+      q.setAttribute('rx', rx);
+    });
+  }
+  const refit = () => $$('.is-focus,.is-busy,.is-filling,.is-done').forEach(fit);
+
+  function hud() {
+    if (!cur || !hudA) return;
+    hudA.textContent = cur.dataset.a || 'Select';
+    const b = cur.closest('[data-b]');
+    const label = b && b.dataset.b;
+    hudBWrap.hidden = !label;
+    if (label) hudB.textContent = label;
+  }
+  const source = text => { if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
+
+  function focus(el, opt = {}) {
+    if (!el) return;
+    if (el !== cur) {
+      const prev = cur;
+      if (pressed) release();
+      cur = el;
+      if (prev) { prev.classList.remove('is-focus'); emit(prev, 'pad:blur', { to: el }); }
+      el.classList.add('is-focus');
+      fit(el);
+      if (watch) { watch.disconnect(); watch.observe(el); }
+      hud();
+      emit(el, 'pad:focus', { from: prev });
+    }
+    if (opt.dom && document.activeElement !== el) el.focus({ preventScroll: true });
+    if (opt.scroll) {
+      const r = el.getBoundingClientRect();
+      if (r.top < 90 || r.bottom > innerHeight - 150) el.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+  }
+
+  /* spatial navigation: nearest usable thing in that direction, aligned ones first */
+  function search(from, dx, dy, pool) {
+    const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bestScore = Infinity;
+    for (const el of pool) {
+      if (el === from) continue;
+      const b = el.getBoundingClientRect();
+      if (!b.width || !b.height) continue;
+      const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      let main, cross;
+      if (dx) {
+        if ((bx - ax) * dx <= 2) continue;
+        main = dx > 0 ? b.left - a.right : a.left - b.right;
+        cross = Math.max(0, b.top - a.bottom, a.top - b.bottom);
+        if (cross > 120) continue;
+      } else {
+        if ((by - ay) * dy <= 2) continue;
+        main = dy > 0 ? b.top - a.bottom : a.top - b.bottom;
+        cross = Math.max(0, b.left - a.right, a.left - b.right);
+      }
+      const score = Math.max(0, main) + cross * 3 + (cross > 0 ? 24 : 0) + Math.hypot(bx - ax, by - ay) * 0.02;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    return best;
+  }
+  function move(dx, dy) {
+    if (!cur || !usable(cur)) {
+      const first = all().find(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }) || all()[0];
+      focus(first, { dom: true, scroll: true });
+      return;
+    }
+    if (!emit(cur, 'pad:dir', { dx, dy, repeat }, true)) return;
+    const pool = all();
+    const scope = cur.closest('[data-scope]');
+    let next = null;
+    if (scope) {
+      next = search(cur, dx, dy, pool.filter(el => scope.contains(el)));
+      if (!next && scope.dataset.scope === 'trap') return;
+    }
+    next = next || search(cur, dx, dy, pool);
+    if (next) focus(next, { dom: true, scroll: true });
+  }
+
+  function press(src) {
+    if (!cur || pressed || !usable(cur)) return;
+    pressed = cur;
+    cur.classList.add('is-pressed');
+    emit(cur, 'pad:down', { src });
+  }
+  function release(src, click) {
+    if (!pressed) return;
+    const el = pressed;
+    pressed = null;
+    el.classList.remove('is-pressed');
+    emit(el, 'pad:up', { src });
+    if (click && el === cur && usable(el)) el.click();
+  }
+  const back = () => cur && emit(cur, 'pad:back', null, true);
+  const face = k => cur && emit(cur, 'pad:key', { key: k });
+
+  /* working set drives the letterbox and the "everything else steps back" look */
+  function track(el) {
+    const on = el.classList.contains('is-busy') || el.classList.contains('is-filling');
+    if (on === working.has(el)) return;
+    on ? working.add(el) : working.delete(el);
+    document.body.classList.toggle('is-busy', working.size > 0);
+    $$('.stage').forEach(s => s.classList.toggle('is-working', [...working].some(x => s.contains(x))));
+  }
+  function busy(el, on) { el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
+  function fill(el, f) {
+    const on = f != null;
+    const r = el.querySelector(':scope > .ring .ring__fill');
+    if (on && !el.classList.contains('is-filling')) fit(el);
+    el.classList.toggle('is-filling', on);
+    el.style.setProperty('--v', on ? f.toFixed(3) : '0');
+    if (r) r.style.strokeDasharray = on ? `${(f * 100).toFixed(2)} ${(100 - f * 100).toFixed(2)}` : '';
+    track(el);
+  }
+  function done(el, on) { el.classList.toggle('is-done', !!on); if (on) fit(el); }
+  function flash(el) {
+    fit(el);
+    el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
+    clearTimeout(el._flash); el._flash = setTimeout(() => el.classList.remove('is-flash'), 800);
+  }
+
+  /* pointer: hover is focus, press is A */
+  let px = -1, py = -1;
+  document.addEventListener('pointermove', e => {
+    if (e.clientX === px && e.clientY === py) return;   // the page scrolled under a still pointer: not a hover
+    px = e.clientX; py = e.clientY;
+    if (e.pointerType === 'touch' || typing()) return;
+    const el = e.target.closest && e.target.closest('[data-f]');
+    if (el && usable(el)) { source('Pointer: hover and click'); focus(el); }
+  });
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('[data-f]');
+    if (!el || !usable(el) || e.button !== 0) return;
+    focus(el);
+    press('pointer');
+  });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => release('pointer', false)));
+  document.addEventListener('focusin', e => {
+    const el = e.target.closest && e.target.closest('[data-f]');
+    if (el && usable(el)) focus(el);
+  });
+
+  /* keyboard */
+  const DIRS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (typing()) {
+      if (e.key === 'Escape') { e.preventDefault(); document.activeElement.blur(); }
+      return;
+    }
+    const d = DIRS[e.key];
+    if (d) { e.preventDefault(); source('Arrow keys, Enter, Esc'); repeat = e.repeat ? repeat + 1 : 0; move(d[0], d[1]); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); source('Arrow keys, Enter, Esc'); if (!e.repeat) press('key'); }
+    else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); back(); }
+    else if (/^[xy]$/i.test(e.key)) face(e.key.toUpperCase());
+  });
+  document.addEventListener('keyup', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && pressed) { e.preventDefault(); release('key', true); }
+  });
+
+  /* gamepad: D-pad or left stick, A, B, X, Y */
+  let padOn = false, was = {}, held = { key: '', next: 0 };
+  function poll(t) {
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
+    if (!gp) { padOn = false; return; }
+    const on = n => !!(gp.buttons[n] && gp.buttons[n].pressed);
+    const x = gp.axes[0] || 0, y = gp.axes[1] || 0;
+    const dir = on(14) || x < -0.55 ? 'l' : on(15) || x > 0.55 ? 'r' : on(12) || y < -0.55 ? 'u' : on(13) || y > 0.55 ? 'd' : '';
+    if (dir !== held.key) { held = { key: dir, next: t + 380 }; repeat = 0; if (dir) step(dir); }
+    else if (dir && t >= held.next) { held.next = t + 110; repeat++; step(dir); }
+    const now = { a: on(0), b: on(1), x: on(2), y: on(3) };
+    if (now.a && !was.a) { source('Gamepad: D-pad, A, B'); press('pad'); }
+    if (!now.a && was.a) release('pad', true);
+    if (now.b && !was.b) back();
+    if (now.x && !was.x) face('X');
+    if (now.y && !was.y) face('Y');
+    was = now;
+    requestAnimationFrame(poll);
+  }
+  function step(dir) { source('Gamepad: D-pad, A, B'); const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir]; move(d[0], d[1]); }
+  addEventListener('gamepadconnected', () => { if (!padOn) { padOn = true; requestAnimationFrame(poll); } });
+
+  addEventListener('resize', refit);
+  $$('[data-f]').forEach(adopt);
+
+  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, cur: () => cur, typing };
+})();
+
+/* ── shared pieces ─────────────────────────────────────────── */
+
+/* button group with one selection */
+function seg(root, onChange) {
+  const btns = $$('button', root);
+  const set = (val, silent) => {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === val)));
+    if (!silent && onChange) onChange(val);
+  };
+  btns.forEach(b => b.addEventListener('click', () => { set(b.dataset.val); Pad.flash(b); }));
+  return { set };
+}
+
+/* hold to confirm: the ring fills while A is down and drains when it is let go */
+function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone = () => {} } = {}) {
+  const s = { v: 0, holding: false, done: false, auto: 0 };
+  let raf = 0, last = 0, armed = false;
+  function paint() {
+    Pad.fill(el, s.done || s.v <= 0 ? null : s.v / 100);
+    Pad.done(el, s.done);
+    onChange(s);
+  }
+  function tick(t) {
+    const dt = Math.min(250, t - last) / 1000;
+    last = t;
+    s.v += (s.auto ? 100 / s.auto : (s.holding ? 1 : -drain) * 100 / seconds) * dt;
+    if (s.v >= 100) { s.v = 100; s.done = true; s.holding = false; s.auto = 0; raf = 0; armed = false; paint(); Pad.flash(el); onDone(); return; }
+    if (s.v <= 0) { s.v = 0; raf = 0; paint(); return; }
+    paint();
+    raf = requestAnimationFrame(tick);
+  }
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const let_go = () => { if (s.holding) { s.holding = false; paint(); wake(); } };
+  function reset() { cancelAnimationFrame(raf); raf = 0; s.v = 0; s.done = false; s.holding = false; s.auto = 0; paint(); }
+  el.addEventListener('pad:down', () => {
+    if (s.done) { armed = true; return; }   // a fresh press after it finished: the release resets it
+    s.auto = 0; s.holding = true; paint(); wake();
+  });
+  el.addEventListener('pad:up', let_go);
+  el.addEventListener('pad:blur', let_go);
+  el.addEventListener('click', () => { if (s.done && armed) { armed = false; reset(); } });
+  el.addEventListener('pad:back', e => { if (s.done || s.v > 0) { e.preventDefault(); reset(); } });
+  return {
+    state: s, reset,
+    complete() { cancelAnimationFrame(raf); raf = 0; s.v = 100; s.done = true; s.holding = false; s.auto = 0; armed = false; paint(); },
+    demo(sec) { reset(); s.auto = sec; s.v = 0.01; paint(); wake(); },
+  };
+}
+
+/* ── 01 progress ───────────────────────────────────────────── */
+(() => {
+  const root = $('#progress');
+  if (!root) return;
+  const tiles = $$('[data-tile]', root), hints = tiles.map(t => $('.tile__hint', t));
+  const indStatus = $('[data-ind-status]', root), detStatus = $('[data-det-status]', root);
+  const holdEl = $('[data-hold]', root), holdLabel = $('[data-hold-label]', root), num = $('[data-num]', root);
+  const ind = { state: 'zero', tile: 1, timer: 0 };
+  let stateSeg, hold;
+
+  const detState = () => hold.state.done ? 'complete' : hold.state.v > 0 ? 'progress' : 'zero';
+  const sync = () => stateSeg.set(ind.state === detState() ? ind.state : '', true);
+
+  function paintInd() {
+    const name = `File 0${ind.tile + 1}`;
+    tiles.forEach((t, k) => {
+      const active = k === ind.tile && ind.state !== 'zero';
+      Pad.busy(t, active && ind.state === 'progress');
+      Pad.done(t, active && ind.state === 'complete');
+      // while one file opens, the others cannot take focus: one thing at a time
+      if (ind.state === 'progress' && !active) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
+      hints[k].textContent = active ? (ind.state === 'progress' ? 'Opening' : 'Opened') : '';
+      t.dataset.a = !active ? 'Open' : ind.state === 'complete' ? 'Close' : 'Opening';
+      if (active) t.dataset.b = 'Close'; else delete t.dataset.b;
+    });
+    const text = ind.state === 'zero' ? 'Choose a file.' : ind.state === 'progress' ? `Opening ${name}. Stand by.` : `${name} is open.`;
+    indStatus.textContent = text;
+    indStatus.classList.toggle('is-on', ind.state !== 'zero');
+    indStatus.setAttribute('aria-valuetext', text);
+    indStatus.setAttribute('aria-busy', String(ind.state === 'progress'));
+    Pad.hud();
+    sync();
+  }
+  function finish() { if (ind.state !== 'progress') return; ind.state = 'complete'; paintInd(); Pad.flash(tiles[ind.tile]); }
+  function open(k, ms) {
+    clearTimeout(ind.timer);
+    ind.state = 'progress'; ind.tile = k;
+    paintInd();
+    if (ms) ind.timer = setTimeout(finish, ms);
+  }
+  function close() { clearTimeout(ind.timer); ind.state = 'zero'; paintInd(); }
+  tiles.forEach((t, k) => {
+    t.addEventListener('click', () => {
+      if (ind.state === 'progress') return;
+      if (ind.state === 'complete' && k === ind.tile) close(); else open(k, rand(2600, 4600));
+    });
+    t.addEventListener('pad:back', e => { if (ind.state !== 'zero' && k === ind.tile) { e.preventDefault(); close(); } });
+  });
+
+  function paintDet() {
+    const s = hold.state, v = Math.round(s.v);
+    num.textContent = s.done ? 100 : v;
+    holdLabel.textContent = s.done ? 'Confirmed' : 'Hold to confirm';
+    const text = s.done ? 'Confirmed.' : s.v <= 0 ? 'Hold, and mean it.' : s.holding || s.auto ? 'Don’t let go.' : 'Slipping away.';
+    detStatus.textContent = text;
+    detStatus.classList.toggle('is-on', s.done || s.v > 0);
+    detStatus.setAttribute('aria-valuenow', String(s.done ? 100 : v));
+    detStatus.setAttribute('aria-valuetext', `${s.done ? 100 : v}%, ${text}`);
+    const a = s.done ? 'Reset' : 'Hold';
+    if (holdEl.dataset.a !== a) { holdEl.dataset.a = a; Pad.hud(); }
+    if (stateSeg) sync();
+  }
+  hold = makeHold(holdEl, { seconds: 1.8, onChange: paintDet, onDone: finishIfDemo });
+  function finishIfDemo() { if (ind.state === 'progress' && !ind.timer) finish(); }
+
+  /* the switch drives both at once; the hold plays slowly so the state can be seen */
+  stateSeg = seg($('[data-seg="progress"]', root), v => {
+    if (v === 'zero') { close(); hold.reset(); }
+    else if (v === 'progress') { clearTimeout(ind.timer); ind.timer = 0; open(ind.tile, 0); hold.demo(5); }
+    else { clearTimeout(ind.timer); ind.state = 'complete'; paintInd(); hold.complete(); }
+  });
+  paintInd(); paintDet();
+})();
+
+/* ── 02 badges and tooltips ────────────────────────────────── */
+$$('[data-badge]').forEach(b => b.addEventListener('click', () => {
+  const on = b.classList.toggle('has-badge');
+  $('[data-badge-text]', b).textContent = on ? `, ${b.dataset.badge || 'new activity'}` : '';
+  if (on) Pad.flash(b);
+}));
+document.addEventListener('pad:focus', e => $$('.tip').forEach(w => w.classList.toggle('is-open', w.contains(e.target))));
+$$('.tip').forEach(w => w.addEventListener('pad:back', e => {
+  const anchor = $('[data-f]', w);
+  if (Pad.cur() !== anchor) { e.preventDefault(); Pad.focus(anchor, { dom: true }); }
+}));
+(() => {
+  const action = $('[data-tip-action]'), hudEl = $('[data-hud]');
+  if (!action) return;
+  action.addEventListener('click', () => {
+    hudEl.classList.add('is-pulse');
+    setTimeout(() => hudEl.classList.remove('is-pulse'), 1500);
+    Pad.focus($('[data-tip-anchor]'), { dom: true });
+  });
+})();
+
+/* ── 03 selectors ──────────────────────────────────────────── */
+$$('.sel[role="switch"],.sel[role="checkbox"]').forEach(el => el.addEventListener('click', () => {
+  const on = el.getAttribute('aria-checked') !== 'true';
+  el.setAttribute('aria-checked', String(on));
+  el.dataset.a = el.matches('[role="switch"]') ? (on ? 'Turn off' : 'Turn on') : (on ? 'Uncheck' : 'Check');
+  Pad.hud();
+  if (on) Pad.flash(el);
+}));
+$$('[role="radiogroup"]').forEach(g => {
+  const radios = $$('[role="radio"]', g);
+  radios.forEach(r => r.addEventListener('click', () => {
+    if (r.getAttribute('aria-checked') === 'true') return;
+    radios.forEach(x => x.setAttribute('aria-checked', String(x === r)));
+    Pad.flash(r);
+  }));
+});
+
+/* ── 04 sliders ────────────────────────────────────────────── */
+$$('.slider').forEach(el => {
+  const min = +el.dataset.min, max = +el.dataset.max, step = +el.dataset.step || 1;
+  const labels = el.dataset.labels ? el.dataset.labels.split('|') : null;
+  const unit = el.dataset.unit || '';
+  const out = $('.slider__out', el), bubble = $('.slider__bubble', el), trackEl = $('.slider__track', el), scale = $('.slider__scale', el);
+  const stage = el.closest('.stage');
+  let value = +el.dataset.value, grabbed = false, before = value, dragging = false, ticks = [], marks = [];
+
+  if (labels) {
+    labels.forEach((text, i) => {
+      const t = document.createElement('i');
+      t.className = 'slider__tick';
+      t.style.left = `${i / (labels.length - 1) * 100}%`;
+      trackEl.insertBefore(t, $('.slider__thumb', el));
+      ticks.push(t);
+      const m = document.createElement('span');
+      m.textContent = text;
+      scale.appendChild(m);
+      marks.push(m);
+    });
+  }
+  const text = v => labels ? labels[Math.round((v - min) / step)] : `${Math.round(v)}${unit}`;
+  function set(v) {
+    value = clamp(Math.round(v / step) * step, min, max);
+    const p = (value - min) / (max - min);
+    el.style.setProperty('--p', p.toFixed(4));
+    out.textContent = bubble.textContent = text(value);
+    el.setAttribute('aria-valuenow', String(value));
+    el.setAttribute('aria-valuetext', text(value));
+    const at = Math.round((value - min) / step);
+    ticks.forEach((t, i) => t.classList.toggle('is-under', i < at));
+    marks.forEach((m, i) => m.classList.toggle('is-at', i === at));
+    if (el.dataset.effect === 'light' && stage) stage.style.setProperty('--light', (0.15 + p * 1.6).toFixed(3));
+  }
+  /* held: the ring turns white, left and right move it, B puts it back */
+  function grab(on, revert) {
+    if (on === grabbed) return;
+    grabbed = on;
+    el.classList.toggle('is-grabbed', on);
+    Pad.done(el, on);
+    if (on) before = value; else if (revert) set(before);
+    el.dataset.a = on ? 'Set' : 'Grab';
+    if (on) el.dataset.b = 'Put back'; else delete el.dataset.b;
+    Pad.hud();
+  }
+  el.addEventListener('click', e => { if (e.detail === 0) grab(!grabbed); });   // A from keys or gamepad; pointer clicks have detail 1
+  el.addEventListener('pad:dir', e => {
+    if (!grabbed) return;
+    e.preventDefault();
+    if (e.detail.dx) set(value + e.detail.dx * step * (labels ? 1 : 1 + Math.min(4, Math.floor(e.detail.repeat / 5))));
+  });
+  el.addEventListener('pad:back', e => { if (grabbed) { e.preventDefault(); grab(false, true); } });
+  el.addEventListener('pad:blur', () => grab(false));
+
+  const fromX = x => { const r = trackEl.getBoundingClientRect(); return min + clamp((x - r.left) / r.width, 0, 1) * (max - min); };
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    dragging = true;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    grab(true);
+    set(fromX(e.clientX));
+  });
+  el.addEventListener('pointermove', e => { if (dragging) set(fromX(e.clientX)); });
+  const drop = () => { if (dragging) { dragging = false; grab(false); } };
+  el.addEventListener('pointerup', drop);
+  el.addEventListener('pointercancel', drop);
+  set(value);
+});
+
+/* ── 05 list ───────────────────────────────────────────────── */
+(() => {
+  const list = $('[data-list]');
+  if (!list) return;
+  const levels = $$('.list__level', list);
+  let origin = null;
+  function show(name, dir, target) {
+    levels.forEach(l => {
+      const on = l.dataset.level === name;
+      l.hidden = !on;
+      if (on) { l.dataset.enter = dir; l.addEventListener('animationend', () => { delete l.dataset.enter; }, { once: true }); }
+    });
+    Pad.focus(target || $('[data-f]', levels.find(l => l.dataset.level === name)), { dom: true });
+  }
+  $$('[data-nav]', list).forEach(b => b.addEventListener('click', () => { origin = b; show(b.dataset.nav, 'in'); }));
+  levels.filter(l => l.dataset.level !== 'root').forEach(l => {
+    l.addEventListener('pad:back', e => { e.preventDefault(); show('root', 'out', origin); });
+    $('[data-up]', l).addEventListener('click', () => show('root', 'out', origin));
+  });
+  $$('[data-expand]', list).forEach(b => {
+    const sub = document.getElementById(b.getAttribute('aria-controls'));
+    const toggle = on => { b.setAttribute('aria-expanded', String(on)); sub.hidden = !on; b.dataset.a = on ? 'Collapse' : 'Expand'; Pad.hud(); };
+    b.addEventListener('click', () => toggle(b.getAttribute('aria-expanded') !== 'true'));
+    b.addEventListener('pad:back', e => { if (b.getAttribute('aria-expanded') === 'true') { e.preventDefault(); toggle(false); } });
+    sub.addEventListener('pad:back', e => { e.preventDefault(); toggle(false); Pad.focus(b, { dom: true }); });
+  });
+})();
+
+/* ── 06 menu ───────────────────────────────────────────────── */
+(() => {
+  const demo = $('[data-menu-demo]');
+  if (!demo) return;
+  const trigger = $('[data-menu-trigger]', demo), menu = $('[data-menu]', demo), status = $('[data-menu-status]', demo);
+  const parent = $('[data-sub]', menu), sub = $('[data-submenu]', menu), fav = $('[data-fav]', menu);
+  const say = t => { status.textContent = t; status.classList.add('is-on'); };
+  function openSub(on, focusFirst) {
+    sub.hidden = !on;
+    parent.setAttribute('aria-expanded', String(on));
+    if (on && focusFirst) Pad.focus($('[data-f]', sub), { dom: true });
+  }
+  function open(on) {
+    menu.hidden = !on;
+    trigger.setAttribute('aria-expanded', String(on));
+    trigger.dataset.a = on ? 'Close' : 'Open';
+    if (!on) openSub(false);
+    Pad.hud();
+  }
+  trigger.addEventListener('click', () => { const on = menu.hidden; open(on); if (on) Pad.focus($('[data-f]', menu), { dom: true }); });
+  parent.addEventListener('click', () => openSub(true, true));
+  parent.addEventListener('pad:dir', e => { if (e.detail.dx > 0) { e.preventDefault(); openSub(true, true); } });
+  const closeSub = e => { e.preventDefault(); e.stopPropagation(); openSub(false); Pad.focus(parent, { dom: true }); };
+  sub.addEventListener('pad:dir', e => { if (e.detail.dx < 0) closeSub(e); });
+  sub.addEventListener('pad:back', closeSub);
+  menu.addEventListener('pad:back', e => { e.preventDefault(); open(false); Pad.focus(trigger, { dom: true }); });
+  document.addEventListener('pad:focus', e => { if (!sub.hidden && !sub.contains(e.target) && e.target !== parent) openSub(false); });
+  $$('[data-act]', menu).forEach(i => i.addEventListener('click', () => {
+    say(i.dataset.act);
+    Pad.flash(i);
+    if (sub.contains(i)) { openSub(false); Pad.focus(parent, { dom: true }); }
+  }));
+  fav.addEventListener('click', () => {
+    const on = fav.getAttribute('aria-checked') !== 'true';
+    fav.setAttribute('aria-checked', String(on));
+    say(on ? 'Marked as a favourite.' : 'No longer a favourite.');
+    if (on) Pad.flash(fav);
+  });
+  /* face-button shortcuts work while the menu has focus */
+  demo.addEventListener('pad:key', e => {
+    const item = $(`[data-key="${e.detail.key}"]`, menu);
+    if (item && !menu.hidden) { Pad.focus(item, { dom: true }); item.click(); }
+  });
+})();
+
+/* ── 07 toolbar ────────────────────────────────────────────── */
+(() => {
+  const bar = $('[data-toolbar]');
+  if (!bar) return;
+  const status = $('[data-tb-status]');
+  const say = t => { status.textContent = t; status.classList.add('is-on'); };
+  $$('[data-act]', bar).forEach(b => b.addEventListener('click', () => { say(b.dataset.act); Pad.flash(b); }));
+  $$('[data-group]', bar).forEach(b => b.addEventListener('click', () => {
+    $$(`[data-group="${b.dataset.group}"]`, bar).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    say(`${b.getAttribute('aria-label')}.`);
+    Pad.flash(b);
+  }));
+  $$('[data-toggle]', bar).forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    say(`${b.getAttribute('aria-label')}: ${on ? 'on' : 'off'}.`);
+    if (on) Pad.flash(b);
+  }));
+})();
+
+/* ── 08 buttons ────────────────────────────────────────────── */
+(() => {
+  const root = $('[data-buttons]');
+  if (!root) return;
+  const status = $('[data-btn-status]', root);
+  const say = t => { if (status.textContent !== t) status.textContent = t; status.classList.add('is-on'); };
+  $$('[data-say]', root).forEach(b => b.addEventListener('click', () => { say(`Pressed: ${b.dataset.say}.`); Pad.flash(b); }));
+  seg($('[data-seg="view"]', root), v => say(`View: ${v}.`));
+  const del = $('[data-hold-delete]', root), label = $('[data-hold-delete-label]', root);
+  let touched = false;
+  makeHold(del, {
+    seconds: 1.6,
+    onChange: s => {
+      label.textContent = s.done ? 'Deleted' : 'Hold to delete';
+      const a = s.done ? 'Restore' : 'Hold';
+      if (del.dataset.a !== a) { del.dataset.a = a; Pad.hud(); }
+      if (s.done) say('Deleted. Press again to restore.');
+      else if (s.v > 0) { touched = true; say(s.holding ? 'Keep holding to delete.' : 'Let go. Nothing deleted.'); }
+      else if (touched) say('Nothing deleted.');
+    },
+  });
+})();
+
+/* ── 09 navigation ─────────────────────────────────────────── */
+(() => {
+  const side = $('[data-side]');
+  if (!side) return;
+  const toggle = $('[data-side-toggle]', side), dests = $$('[data-dest]'), titles = $$('[data-app-title]');
+  function go(name) {
+    dests.forEach(d => {
+      const on = d.dataset.dest === name;
+      if (d.matches('.tab')) d.setAttribute('aria-selected', String(on));
+      else if (on) d.setAttribute('aria-current', 'page'); else d.removeAttribute('aria-current');
+    });
+    titles.forEach(t => { t.textContent = name; });
+  }
+  dests.forEach(d => d.addEventListener('click', () => { go(d.dataset.dest); Pad.flash(d); }));
+  toggle.addEventListener('click', () => {
+    const collapsed = side.dataset.collapsed !== 'true';
+    side.dataset.collapsed = String(collapsed);
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.setAttribute('aria-label', collapsed ? 'Expand the sidebar' : 'Collapse the sidebar');
+    toggle.dataset.a = collapsed ? 'Expand' : 'Collapse';
+    Pad.hud();
+  });
+})();
+
+/* ── 10 text input ─────────────────────────────────────────── */
+(() => {
+  const c = $('[data-composer]');
+  if (!c) return;
+  const shell = $('[data-shell]', c), ta = $('textarea', c), field = ta.closest('[data-field]'), files = $('[data-files]', c), sendBtn = $('[data-send]', c), sent = $('[data-sent]');
+  const addBtn = $('[data-add]', c), addPop = $('[data-pop="add"]', c), modelBtn = $('[data-model]', c), modelPop = $('[data-pop="model"]', c);
+  const linkRow = $('[data-linkrow]', c), linkInput = $('[data-link-input]', c), fileInput = $('[data-file]', c), modelLabel = $('[data-model-label]', c);
+  const items = [];
+  let model = 'Balanced', sending = false;
+
+  const refresh = () => { sendBtn.disabled = !sending && !ta.value.trim() && !items.length; files.hidden = !items.length; };
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight, 144)}px`; };   // one line up to six
+  ta.addEventListener('input', () => { grow(); refresh(); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  $$('[data-field]', c).forEach(f => {
+    const input = $('textarea,input', f);
+    f.addEventListener('click', () => input.focus());
+    input.addEventListener('focus', () => { shell.classList.add('is-editing'); f.dataset.a = 'Typing'; f.dataset.b = 'Done'; Pad.hud(); });
+    input.addEventListener('blur', () => { shell.classList.remove('is-editing'); f.dataset.a = 'Type'; delete f.dataset.b; Pad.hud(); });
+  });
+
+  function pop(which, on) {
+    const p = which === 'add' ? addPop : modelPop, b = which === 'add' ? addBtn : modelBtn;
+    p.hidden = !on;
+    b.setAttribute('aria-expanded', String(on));
+    if (which === 'add' && !on) linkRow.hidden = true;
+    if (on) Pad.focus(which === 'model' ? $('[aria-checked="true"]', p) : $('[data-f]', p), { dom: true });
+  }
+  addBtn.addEventListener('click', () => pop('add', addPop.hidden));
+  modelBtn.addEventListener('click', () => pop('model', modelPop.hidden));
+  [['add', addPop, addBtn], ['model', modelPop, modelBtn]].forEach(([which, p, b]) => {
+    p.addEventListener('pad:back', e => { e.preventDefault(); e.stopPropagation(); pop(which, false); Pad.focus(b, { dom: true }); });
+    document.addEventListener('pad:focus', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) pop(which, false); });
+  });
+
+  function addItem(it) {
+    items.push(it);
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    if (it.kind === 'image') { const img = document.createElement('img'); img.alt = ''; img.src = it.url; chip.appendChild(img); }
+    else { const i = document.createElement('span'); i.className = 'ico'; i.innerHTML = icon('link'); chip.appendChild(i); }
+    const name = document.createElement('span');
+    name.textContent = it.name;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'chip__x'; x.dataset.f = ''; x.dataset.a = 'Remove';
+    x.setAttribute('aria-label', `Remove ${it.name}`);
+    x.innerHTML = `<span class="ico">${icon('x')}</span>`;
+    chip.append(name, x);
+    Pad.adopt(x);
+    x.addEventListener('click', () => {
+      items.splice(items.indexOf(it), 1);
+      chip.remove();
+      if (it.kind === 'image') URL.revokeObjectURL(it.url);
+      refresh();
+      Pad.focus(field, { dom: true });
+    });
+    files.appendChild(chip);
+    refresh();
+  }
+  $('[data-add-image]', c).addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (f) addItem({ kind: 'image', name: f.name, url: URL.createObjectURL(f) });
+    fileInput.value = '';
+    pop('add', false);
+    Pad.focus(field, { dom: true });
+  });
+  $('[data-add-link]', c).addEventListener('click', () => { linkRow.hidden = false; Pad.focus($('[data-f]', linkRow), { dom: true }); linkInput.focus(); });
+  function addLink() {
+    let v = linkInput.value.trim();
+    if (!v) { linkInput.focus(); return; }
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = `https://${v}`;
+    let host;
+    try { host = new URL(v).hostname.replace(/^www\./, ''); } catch (_) { linkInput.select(); return; }
+    if (!host) { linkInput.select(); return; }
+    addItem({ kind: 'link', name: host, url: v });
+    linkInput.value = '';
+    pop('add', false);
+    Pad.focus(field, { dom: true });
+  }
+  $('[data-link-ok]', c).addEventListener('click', addLink);
+  linkInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } });
+
+  $$('[data-model-opt]', c).forEach(o => o.addEventListener('click', () => {
+    model = o.dataset.modelOpt;
+    modelLabel.textContent = model;
+    $$('[data-model-opt]', c).forEach(x => x.setAttribute('aria-checked', String(x === o)));
+    pop('model', false);
+    Pad.focus(modelBtn, { dom: true });
+  }));
+
+  function send() {
+    const text = ta.value.trim();
+    if (sending || (!text && !items.length)) return;
+    sending = true;
+    const n = items.length;
+    Pad.busy(sendBtn, true);
+    sendBtn.setAttribute('aria-busy', 'true');
+    setTimeout(() => {
+      sending = false;
+      Pad.busy(sendBtn, false);
+      sendBtn.removeAttribute('aria-busy');
+      Pad.flash(sendBtn);
+      const line = document.createElement('span');
+      const b = document.createElement('b');
+      b.textContent = text || 'No text';
+      line.append(`Sent with ${model}${n ? `, ${n} attachment${n === 1 ? '' : 's'}` : ''}: `, b);
+      sent.replaceChildren(line);
+      items.splice(0).forEach(it => { if (it.kind === 'image') URL.revokeObjectURL(it.url); });
+      files.replaceChildren();
+      ta.value = '';
+      grow(); refresh();
+    }, reduceMotion ? 300 : 1700);
+  }
+  sendBtn.addEventListener('click', send);
+  refresh();
+})();
+
+/* ── index: A on a chip jumps to that piece and moves the focus into it ── */
+$$('.index a').forEach(a => a.addEventListener('click', e => {
+  const target = document.getElementById(a.getAttribute('href').slice(1));
+  if (!target) return;
+  e.preventDefault();
+  target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+  const first = $('[data-f]', target);
+  if (first) Pad.focus(first, { dom: true });
+}));
+
+/* something is always in focus */
+Pad.focus($('.index a'));
+})();

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus Mode · a controller-first component collection</title>
+<meta name="description" content="Ten interface components built for a controller: one thing is in focus at a time, and its ring carries the state.">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<i class="bar bar--top" aria-hidden="true"></i>
+<i class="bar bar--bottom" aria-hidden="true"></i>
+
+<header class="top wrap">
+  <h1>Focus Mode</h1>
+  <p class="top__lede">Ten interface components built for a controller. <b>One thing is in focus at a time</b>, and its ring does the work that hover, cursors and spinners usually do. The tone is dramatic.</p>
+
+  <ol class="rules">
+    <li><span>Rule 1</span><p class="rules__t">One focus</p><p>Exactly one thing is lit. The D-pad, the arrow keys or the pointer move the light. Hover is focus.</p></li>
+    <li><span>Rule 2</span><p class="rules__t">The ring is the signal</p><p>Steady means focused. A running light means working. A filling ring means holding. White means done or chosen.</p></li>
+    <li><span>Rule 3</span><p class="rules__t">Two buttons</p><p>A acts and B backs out. A press is A held down. Every component works with four directions and those two buttons.</p></li>
+    <li><span>Rule 4</span><p class="rules__t">Staged, not decorated</p><p>What is not in focus steps back, the frame narrows while something is in progress, and every commit lands like a cut.</p></li>
+  </ol>
+
+  <nav class="index" aria-label="Components">
+    <a href="#progress" data-f data-a="Go"><span>01</span>Progress</a>
+    <a href="#badges" data-f data-a="Go"><span>02</span>Badges and tooltips</a>
+    <a href="#selectors" data-f data-a="Go"><span>03</span>Selectors</a>
+    <a href="#sliders" data-f data-a="Go"><span>04</span>Sliders</a>
+    <a href="#list" data-f data-a="Go"><span>05</span>List</a>
+    <a href="#menu" data-f data-a="Go"><span>06</span>Menu</a>
+    <a href="#toolbar" data-f data-a="Go"><span>07</span>Toolbar</a>
+    <a href="#buttons" data-f data-a="Go"><span>08</span>Buttons</a>
+    <a href="#navigation" data-f data-a="Go"><span>09</span>Navigation</a>
+    <a href="#input" data-f data-a="Go"><span>10</span>Text input</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- 01 PROGRESS -->
+<section class="piece" id="progress" aria-labelledby="h-progress">
+  <p class="piece__no">01 · Week 1</p>
+  <h2 id="h-progress">Progress</h2>
+  <p class="piece__note">The focus ring is the progress indicator. A light runs round it while a file opens, for a time nobody knows. It fills while A is held, and drains when you let go.</p>
+  <div class="stage">
+    <div class="seg" role="group" aria-label="Show both in this state" data-seg="progress">
+      <button type="button" data-f data-a="Show" data-val="zero" aria-pressed="true">Zero</button>
+      <button type="button" data-f data-a="Show" data-val="progress" aria-pressed="false">Progress</button>
+      <button type="button" data-f data-a="Show" data-val="complete" aria-pressed="false">Completed</button>
+    </div>
+    <div class="duo">
+      <div>
+        <p class="cap">Indeterminate</p>
+        <div class="tiles">
+          <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">01</span><span><span class="tile__name">File 01</span><span class="tile__hint"></span></span></button>
+          <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">02</span><span><span class="tile__name">File 02</span><span class="tile__hint"></span></span></button>
+          <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">03</span><span><span class="tile__name">File 03</span><span class="tile__hint"></span></span></button>
+        </div>
+        <p class="status" style="margin-top:22px" role="progressbar" aria-label="Opening a file" data-ind-status></p>
+      </div>
+      <div>
+        <p class="cap">Determinate</p>
+        <button type="button" class="hold" data-f data-a="Hold" data-b="Reset" data-hold><span class="glyph" aria-hidden="true">A</span><span class="hold__label" data-hold-label>Hold to confirm</span><span class="hold__pct"><span data-num>0</span>%</span></button>
+        <p class="status" style="margin-top:22px" role="progressbar" aria-label="Hold to confirm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-det-status></p>
+      </div>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Ring</dt><dd>2 stroke, 4 outside, round caps</dd></div>
+    <div><dt>Ring colour</dt><dd>#8EA2FF, white when done</dd></div>
+    <div><dt>Running light</dt><dd>22% of the ring, 2.4 s a lap</dd></div>
+    <div><dt>Tile</dt><dd>min height 124, padding 14, radius 16</dd></div>
+    <div><dt>Tile text</dt><dd>16 / 24 semibold, hint 12 / 18</dd></div>
+    <div><dt>Hold</dt><dd>60 high, padding 0 20, radius 16</dd></div>
+    <div><dt>Hold text</dt><dd>17 / 24 semibold, value mono 14</dd></div>
+    <div><dt>Hold time</dt><dd>1.8 s to fill, drains 2.2× faster</dd></div>
+    <div><dt>Done</dt><dd>white ring, bloom 0.75 s</dd></div>
+  </dl>
+</section>
+
+<!-- 02 BADGES AND TOOLTIPS -->
+<section class="piece" id="badges" aria-labelledby="h-badges">
+  <p class="piece__no">02 · Week 2</p>
+  <h2 id="h-badges">Badges and tooltips</h2>
+  <p class="piece__note">A badge cuts in like a flash of light and leaves quietly. A tooltip appears when its anchor takes focus, soft first and then sharp. Press up to reach the action inside the rich one.</p>
+  <div class="stage">
+    <div class="duo">
+      <div>
+        <p class="cap">Badges · press A to add or clear</p>
+        <div class="dock">
+          <button type="button" class="dock__btn" data-f data-a="Toggle badge" data-badge><span class="ico" data-icon="bell"></span>Alerts<i class="badge badge--dot"></i><span class="sr" data-badge-text></span></button>
+          <button type="button" class="dock__btn has-badge" data-f data-a="Toggle badge" data-badge="3 new"><span class="ico" data-icon="chat"></span>Inbox<i class="badge">3</i><span class="sr" data-badge-text>, 3 new</span></button>
+          <button type="button" class="dock__btn" data-f data-a="Toggle badge" data-badge="new"><span class="ico" data-icon="grid"></span>Store<i class="badge">NEW</i><span class="sr" data-badge-text></span></button>
+          <button type="button" class="dock__btn has-badge" data-f data-a="Toggle badge" data-badge="finished"><span class="ico" data-icon="download"></span>Saved<i class="badge" data-icon="check"></i><span class="sr" data-badge-text>, finished</span></button>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Tooltips · give the anchor focus</p>
+        <div class="tips">
+          <div class="tip">
+            <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Select" aria-label="Brightness" aria-describedby="tip-plain"><span class="ico" data-icon="sun"></span></button>
+            <div class="tooltip tooltip--plain" role="tooltip" id="tip-plain">Brightness</div>
+          </div>
+          <div class="tip" data-b="Back">
+            <button type="button" class="btn btn--secondary" data-f data-a="Select" aria-describedby="tip-rich" data-tip-anchor><span class="ico" data-icon="dpad"></span>Focus mode</button>
+            <div class="tooltip tooltip--rich" role="tooltip" id="tip-rich">
+              <p class="tooltip__t">Focus mode</p>
+              <p>One thing is lit at a time. Move the light with the D-pad and act with A.</p>
+              <button type="button" class="btn btn--tertiary btn--s" data-f data-a="Show" data-tip-action>Show the controls</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Anchor</dt><dd>92 × 84, radius 16, icon 24</dd></div>
+    <div><dt>Anchor label</dt><dd>13 / 20 medium</dd></div>
+    <div><dt>Dot badge</dt><dd>10 × 10, white</dd></div>
+    <div><dt>Content badge</dt><dd>22 high, min 22 wide, padding 0 7</dd></div>
+    <div><dt>Badge text</dt><dd>mono 12 bold, #0B0C12 on white</dd></div>
+    <div><dt>Badge in / out</dt><dd>cut in 0.5 s from 2.6×, out 0.2 s</dd></div>
+    <div><dt>Plain tooltip</dt><dd>padding 7 12, radius 9, 13 / 18</dd></div>
+    <div><dt>Rich tooltip</dt><dd>272 wide, padding 18, radius 16</dd></div>
+    <div><dt>Tooltip</dt><dd>14 above, 0.28 s delay, blur to sharp</dd></div>
+  </dl>
+</section>
+
+<!-- 03 SELECTORS -->
+<section class="piece" id="selectors" aria-labelledby="h-selectors">
+  <p class="piece__no">03 · Week 3</p>
+  <h2 id="h-selectors">Selectors</h2>
+  <p class="piece__note">The whole row takes focus and A flips it. Off sits in shadow; on is the one white thing in the row, so the list reads at a glance from across the room.</p>
+  <div class="stage">
+    <div class="trio">
+      <div>
+        <p class="cap">Switch</p>
+        <div class="sheet" role="group" aria-label="Playback">
+          <button type="button" class="sel" role="switch" aria-checked="true" data-f data-a="Turn off"><span class="sel__label">Subtitles</span><span class="switch"></span></button>
+          <button type="button" class="sel" role="switch" aria-checked="false" data-f data-a="Turn on"><span class="sel__label">Vibration</span><span class="switch"></span></button>
+          <button type="button" class="sel" role="switch" aria-checked="false" data-f data-a="Turn on"><span class="sel__label">Film grain</span><span class="switch"></span></button>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Checkbox</p>
+        <div class="sheet" role="group" aria-label="Show on the home screen">
+          <button type="button" class="sel" role="checkbox" aria-checked="true" data-f data-a="Uncheck"><span class="box"><svg viewBox="0 0 14 14"><path pathLength="1" d="M2.5 7.5l3 3 6-7"/></svg></span><span class="sel__label">Work</span></button>
+          <button type="button" class="sel" role="checkbox" aria-checked="true" data-f data-a="Uncheck"><span class="box"><svg viewBox="0 0 14 14"><path pathLength="1" d="M2.5 7.5l3 3 6-7"/></svg></span><span class="sel__label">Playground</span></button>
+          <button type="button" class="sel" role="checkbox" aria-checked="false" data-f data-a="Check"><span class="box"><svg viewBox="0 0 14 14"><path pathLength="1" d="M2.5 7.5l3 3 6-7"/></svg></span><span class="sel__label">Work in progress</span></button>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Radio</p>
+        <div class="sheet" role="radiogroup" aria-label="Text size">
+          <button type="button" class="sel" role="radio" aria-checked="false" data-f data-a="Choose"><span class="dot"></span><span class="sel__label">Small</span></button>
+          <button type="button" class="sel" role="radio" aria-checked="true" data-f data-a="Choose"><span class="dot"></span><span class="sel__label">Medium</span></button>
+          <button type="button" class="sel" role="radio" aria-checked="false" data-f data-a="Choose"><span class="dot"></span><span class="sel__label">Large</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>List</dt><dd>padding 8, radius 20, rows 2 apart</dd></div>
+    <div><dt>Row</dt><dd>56 high, padding 0 16, radius 12</dd></div>
+    <div><dt>Label</dt><dd>system sans 17 / 24 regular</dd></div>
+    <div><dt>Control to label</dt><dd>14</dd></div>
+    <div><dt>Switch</dt><dd>52 × 30, radius 15, line 1.5</dd></div>
+    <div><dt>Switch knob</dt><dd>20, 5 from the edge, travels 22</dd></div>
+    <div><dt>Checkbox</dt><dd>22 × 22, radius 7, line 1.5, check 2.5</dd></div>
+    <div><dt>Radio</dt><dd>22 ring, line 1.5, dot 10</dd></div>
+    <div><dt>Hit area</dt><dd>the whole row</dd></div>
+  </dl>
+</section>
+
+<!-- 04 SLIDERS -->
+<section class="piece" id="sliders" aria-labelledby="h-sliders">
+  <p class="piece__no">04 · Week 4</p>
+  <h2 id="h-sliders">Sliders</h2>
+  <p class="piece__note">Focus it, press A to take hold, then left and right move it. A again sets the value and B puts it back where it was. With a pointer, press and drag. The brightness slider dims its own stage.</p>
+  <div class="stage">
+    <div class="duo">
+      <div>
+        <p class="cap">Stepped</p>
+        <div class="slider slider--stepped" data-f data-a="Grab" role="slider" tabindex="0" aria-label="Auto-save every" aria-valuemin="0" aria-valuemax="5" data-min="0" data-max="5" data-step="1" data-value="2" data-labels="1 min|5 min|15 min|30 min|1 hr|Never">
+          <div class="slider__head"><span>Auto-save every</span><output class="slider__out"></output></div>
+          <div class="slider__track"><i class="slider__fill"></i><i class="slider__thumb"></i><b class="slider__bubble"></b></div>
+          <div class="slider__scale" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Continuous</p>
+        <div class="slider" data-f data-a="Grab" role="slider" tabindex="0" aria-label="Brightness" aria-valuemin="0" aria-valuemax="100" data-min="0" data-max="100" data-step="1" data-value="70" data-unit="%" data-effect="light">
+          <div class="slider__head"><span>Brightness</span><output class="slider__out"></output></div>
+          <div class="slider__track"><i class="slider__fill"></i><i class="slider__thumb"></i><b class="slider__bubble"></b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Block</dt><dd>padding 16 20 18, radius 16</dd></div>
+    <div><dt>Label, value</dt><dd>15 / 22; value mono 15 medium</dd></div>
+    <div><dt>Track</dt><dd>6 high, radius 3, 28 hit height</dd></div>
+    <div><dt>Thumb</dt><dd>18; focus 22; held 26, white</dd></div>
+    <div><dt>Step dots</dt><dd>4, one per step</dd></div>
+    <div><dt>Scale labels</dt><dd>mono 12, the current one lit</dd></div>
+    <div><dt>Value bubble</dt><dd>while held; padding 5 9, radius 9</dd></div>
+    <div><dt>Hover / pressed / drag</dt><dd>focus / A or press / left, right or drag</dd></div>
+    <div><dt>Held</dt><dd>ring turns white; B restores</dd></div>
+  </dl>
+</section>
+
+<!-- 05 LIST -->
+<section class="piece" id="list" aria-labelledby="h-list">
+  <p class="piece__no">05 · Week 5</p>
+  <h2 id="h-list">List</h2>
+  <p class="piece__note">One row structure with three slots: a leading icon, avatar or thumbnail, one or two lines of text, and trailing text, an icon or both. A goes one level deeper or opens a row in place; B comes back.</p>
+  <div class="stage">
+    <div class="list" data-list>
+      <div class="list__level" data-level="root">
+        <button type="button" class="row" data-f data-a="Open" data-nav="saves"><span class="row__lead" data-icon="folder"></span><span class="row__text"><span class="row__title">Save data</span></span><span class="row__meta">3 files</span><span class="row__trail ico" data-icon="chev-r"></span></button>
+        <button type="button" class="row" data-f data-a="Select"><span class="row__lead row__lead--avatar">P1</span><span class="row__text"><span class="row__title">Player one</span><span class="row__sub">Signed in on this console</span></span><span class="row__meta">Online</span></button>
+        <button type="button" class="row" data-f data-a="Select"><span class="row__lead row__lead--thumb"></span><span class="row__text"><span class="row__title">Gallery</span><span class="row__sub">12 screenshots, 2 clips</span></span><span class="row__trail ico" data-icon="star"></span></button>
+        <button type="button" class="row" data-f data-a="Expand" data-expand aria-expanded="false" aria-controls="sub-display"><span class="row__text"><span class="row__title">Display</span></span><span class="row__trail ico" data-icon="chev-d"></span></button>
+        <div class="sub" id="sub-display" data-b="Collapse" hidden>
+          <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">Contrast</span></span><span class="row__meta">Standard</span></button>
+          <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">Text size</span></span><span class="row__meta">Medium</span></button>
+          <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">Safe area</span></span><span class="row__meta">100%</span></button>
+        </div>
+        <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">About</span></span><span class="row__meta">Version 1.0</span></button>
+      </div>
+      <div class="list__level" data-level="saves" data-b="Back" hidden>
+        <button type="button" class="row row--up" data-f data-a="Back" data-up><span class="row__trail ico" data-icon="chev-l"></span><span class="row__text">Save data</span></button>
+        <button type="button" class="row" data-f data-a="Select"><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 01</span><span class="row__sub">Autosave, 2 minutes ago</span></span><span class="row__meta">12 MB</span></button>
+        <button type="button" class="row" data-f data-a="Select"><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 02</span><span class="row__sub">Saved yesterday</span></span><span class="row__meta">9 MB</span></button>
+        <button type="button" class="row" data-f data-a="Select"><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 03</span><span class="row__sub">Saved last week</span></span><span class="row__meta">14 MB</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>List</dt><dd>padding 8, radius 20, max 480 wide</dd></div>
+    <div><dt>Row</dt><dd>min 56 high, padding 8 14, radius 12</dd></div>
+    <div><dt>Slot gap</dt><dd>14</dd></div>
+    <div><dt>Leading icon</dt><dd>20 in a 40 box, radius 12</dd></div>
+    <div><dt>Avatar, thumbnail</dt><dd>40 round; 44, radius 10</dd></div>
+    <div><dt>Title</dt><dd>16 / 22 medium</dd></div>
+    <div><dt>Second line</dt><dd>13 / 18</dd></div>
+    <div><dt>Trailing</dt><dd>text 14; icon 18</dd></div>
+    <div><dt>Sub-rows</dt><dd>min 48 high, inset 18</dd></div>
+  </dl>
+</section>
+
+<!-- 06 MENU -->
+<section class="piece" id="menu" aria-labelledby="h-menu">
+  <p class="piece__no">06 · Week 6</p>
+  <h2 id="h-menu">Menu</h2>
+  <p class="piece__note">An options menu for a file. Rows take a leading icon and a trailing icon, shortcut or badge. Shortcuts are face buttons, so X and Y work while the menu has focus. Right opens the submenu; left or B closes it.</p>
+  <div class="stage">
+    <div class="menu-demo" data-menu-demo>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn btn--secondary" data-f data-a="Close" data-menu-trigger aria-haspopup="menu" aria-expanded="true"><span class="ico" data-icon="rows"></span>Options</button>
+        <p class="status" data-menu-status>Nothing chosen yet.</p>
+      </div>
+      <div class="menu menu--root" role="menu" aria-label="File 02 options" data-menu data-scope="soft" data-b="Close">
+        <p class="menu__label">File 02</p>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Opened File 02."><span class="ico" data-icon="play"></span><span class="mi__text">Open</span></button>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Renaming File 02." data-key="Y"><span class="ico" data-icon="edit"></span><span class="mi__text">Rename</span><kbd class="key">Y</kbd></button>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Duplicated File 02." data-key="X"><span class="ico" data-icon="copy"></span><span class="mi__text">Duplicate</span><kbd class="key">X</kbd></button>
+        <div class="menu__subwrap">
+          <button type="button" class="mi" role="menuitem" data-f data-a="Open" data-sub aria-haspopup="menu" aria-expanded="false"><span class="ico" data-icon="folder"></span><span class="mi__text">Move to</span><span class="ico" data-icon="chev-r"></span></button>
+          <div class="menu menu--sub" role="menu" aria-label="Move to" data-submenu data-scope="trap" data-b="Back" hidden>
+            <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot A."><span class="mi__text">Slot A</span></button>
+            <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot B."><span class="mi__text">Slot B</span></button>
+            <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Moved to Slot C."><span class="mi__text">Slot C</span></button>
+            <hr>
+            <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Made a new slot."><span class="mi__text">New slot</span><span class="ico" data-icon="plus"></span></button>
+          </div>
+        </div>
+        <hr>
+        <p class="menu__label">Library</p>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Showing details."><span class="ico"></span><span class="mi__text">Details</span></button>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="3 updates are waiting."><span class="ico"></span><span class="mi__text">Updates</span><span class="badge">3</span></button>
+        <button type="button" class="mi" role="menuitemcheckbox" aria-checked="false" data-f data-a="Toggle" data-fav><span class="ico"></span><span class="mi__text">Favourite</span><span class="ico mi__star" data-icon="star"></span></button>
+        <hr>
+        <button type="button" class="mi mi--danger" role="menuitem" data-f data-a="Choose" data-act="Delete needs a hold. See Buttons."><span class="ico" data-icon="trash"></span><span class="mi__text">Delete</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Menu</dt><dd>288 wide, padding 6, radius 16</dd></div>
+    <div><dt>Row</dt><dd>40 high, padding 0 10, radius 10</dd></div>
+    <div><dt>Row text</dt><dd>15 / 20 regular</dd></div>
+    <div><dt>Slot gap</dt><dd>10; icons 20</dd></div>
+    <div><dt>Shortcut cap</dt><dd>22 high, radius 7, mono 11</dd></div>
+    <div><dt>Badge</dt><dd>22 high, mono 12 bold</dd></div>
+    <div><dt>Section label</dt><dd>mono 12, padding 10 10 6</dd></div>
+    <div><dt>Divider</dt><dd>1 high, margin 6 4</dd></div>
+    <div><dt>Submenu</dt><dd>208 wide, 10 to the right</dd></div>
+  </dl>
+</section>
+
+<!-- 07 TOOLBAR -->
+<section class="piece" id="toolbar" aria-labelledby="h-toolbar">
+  <p class="piece__no">07 · Week 7</p>
+  <h2 id="h-toolbar">Toolbar</h2>
+  <p class="piece__note">One bar, three places to sit: leading on the left, tools in the centre, actions on the right. It takes icon buttons, text buttons and both together. A tool that is switched on turns white.</p>
+  <div class="stage">
+    <div class="toolbar" role="toolbar" aria-label="Files" data-toolbar>
+      <div class="tb-group">
+        <button type="button" class="tb" data-f data-a="Select" data-act="Went back."><span class="ico" data-icon="chev-l"></span>Back</button>
+      </div>
+      <div class="tb-group tb-group--center">
+        <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Undid the last change." aria-label="Undo"><span class="ico" data-icon="undo"></span></button>
+        <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Redid it." aria-label="Redo"><span class="ico" data-icon="redo"></span></button>
+        <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="true" aria-label="Grid view"><span class="ico" data-icon="grid"></span></button>
+        <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="false" aria-label="List view"><span class="ico" data-icon="rows"></span></button>
+        <button type="button" class="tb tb--icon" data-f data-a="Toggle" data-toggle aria-pressed="false" aria-label="Favourites only"><span class="ico" data-icon="star"></span></button>
+      </div>
+      <div class="tb-group tb-group--trail">
+        <button type="button" class="tb" data-f data-a="Select" data-act="Sorted by date.">Sort</button>
+        <button type="button" class="tb" data-f data-a="Select" data-act="Made a new file."><span class="ico" data-icon="plus"></span>New</button>
+      </div>
+    </div>
+    <p class="status" data-tb-status>Grid view.</p>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Bar</dt><dd>56 high, padding 6, radius 18</dd></div>
+    <div><dt>Alignment</dt><dd>left, centre and right groups</dd></div>
+    <div><dt>Button</dt><dd>44 high, min 44 wide, radius 12</dd></div>
+    <div><dt>Icon button</dt><dd>44 × 44, icon 20</dd></div>
+    <div><dt>Text button</dt><dd>padding 0 14, 15 / 22 medium</dd></div>
+    <div><dt>Icon and text</dt><dd>gap 8</dd></div>
+    <div><dt>Between buttons</dt><dd>4; between groups 8</dd></div>
+    <div><dt>Switched on</dt><dd>#E9EBF3 fill, #0B0C12 icon</dd></div>
+    <div><dt>Pressed</dt><dd>scale 0.975, 0.1 s</dd></div>
+  </dl>
+</section>
+
+<!-- 08 BUTTONS -->
+<section class="piece" id="buttons" aria-labelledby="h-buttons">
+  <p class="piece__no">08 · Week 8</p>
+  <h2 id="h-buttons">Buttons</h2>
+  <p class="piece__note">Three levels of emphasis measured in light: the primary is the brightest thing on the stage, the secondary is a lit surface, the tertiary is only an outline. A destructive action is never a tap. It is a hold.</p>
+  <div class="stage" data-buttons>
+    <div class="btn-grid">
+      <p class="cap">Primary</p>
+      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="New file, primary"><span class="ico" data-icon="plus"></span>New file</button>
+      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="Continue, primary">Continue</button>
+      <button type="button" class="btn btn--primary btn--icon" data-f data-a="Press" data-say="Play, primary" aria-label="Play"><span class="ico" data-icon="play"></span></button>
+      <button type="button" class="btn btn--primary" disabled>Continue</button>
+      <p class="cap">Secondary</p>
+      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Share, secondary"><span class="ico" data-icon="share"></span>Share</button>
+      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Load, secondary">Load</button>
+      <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Press" data-say="Edit, secondary" aria-label="Edit"><span class="ico" data-icon="edit"></span></button>
+      <button type="button" class="btn btn--secondary" disabled>Load</button>
+      <p class="cap">Tertiary</p>
+      <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Details, tertiary"><span class="ico" data-icon="file"></span>Details</button>
+      <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Skip, tertiary">Skip</button>
+      <button type="button" class="btn btn--tertiary btn--icon" data-f data-a="Press" data-say="Favourite, tertiary" aria-label="Favourite"><span class="ico" data-icon="star"></span></button>
+      <button type="button" class="btn btn--tertiary" disabled>Skip</button>
+      <p class="cap">Destructive</p>
+      <button type="button" class="btn btn--danger" data-f data-a="Hold" data-b="Reset" data-hold-delete style="grid-column:span 2;justify-self:start"><span class="ico" data-icon="trash"></span><span data-hold-delete-label>Hold to delete</span></button>
+    </div>
+    <div>
+      <p class="cap">Button group · single selection</p>
+      <div class="seg" role="group" aria-label="View" data-seg="view">
+        <button type="button" data-f data-a="Choose" data-val="Grid" aria-pressed="true"><span class="ico" data-icon="grid"></span>Grid</button>
+        <button type="button" data-f data-a="Choose" data-val="List" aria-pressed="false"><span class="ico" data-icon="rows"></span>List</button>
+        <button type="button" data-f data-a="Choose" data-val="Timeline" aria-pressed="false"><span class="ico" data-icon="clock"></span>Timeline</button>
+      </div>
+    </div>
+    <p class="status" data-btn-status>Press one.</p>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Button</dt><dd>48 high, padding 0 20, radius 14</dd></div>
+    <div><dt>Label</dt><dd>16 / 24 semibold; icon 20, gap 10</dd></div>
+    <div><dt>Icon only</dt><dd>48 × 48</dd></div>
+    <div><dt>Primary</dt><dd>#E9EBF3 fill, white in focus</dd></div>
+    <div><dt>Secondary</dt><dd>#1A1D2A fill, 1 inner line</dd></div>
+    <div><dt>Tertiary</dt><dd>no fill, 1.5 line at 30% white</dd></div>
+    <div><dt>Focus / pressed</dt><dd>lifts 2 / scale 0.975</dd></div>
+    <div><dt>Disabled</dt><dd>36% opacity, takes no focus</dd></div>
+    <div><dt>Group</dt><dd>padding 4, radius 14; item 40 high</dd></div>
+  </dl>
+</section>
+
+<!-- 09 NAVIGATION -->
+<section class="piece" id="navigation" aria-labelledby="h-navigation">
+  <p class="piece__no">09 · Week 9</p>
+  <h2 id="h-navigation">Navigation</h2>
+  <p class="piece__note">Focus and selection are two different lights. The ring shows where you are looking; white shows where you are. The sidebar folds down to a rail, and the tab bar carries the same places.</p>
+  <div class="stage">
+    <div class="duo" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+      <div>
+        <p class="cap">Sidebar · expanded and collapsed</p>
+        <div class="app">
+          <nav class="side" aria-label="Sidebar" data-side data-collapsed="false">
+            <button type="button" class="nv" data-f data-a="Collapse" data-side-toggle aria-expanded="true" aria-label="Collapse the sidebar"><span class="ico" data-icon="panel"></span><span class="nv__t">Collapse</span></button>
+            <p class="side__head"><span>Library</span></p>
+            <button type="button" class="nv" data-f data-a="Go" data-dest="Home" aria-current="page"><span class="ico" data-icon="home"></span><span class="nv__t">Home</span></button>
+            <button type="button" class="nv" data-f data-a="Go" data-dest="Work"><span class="ico" data-icon="grid"><i></i></span><span class="nv__t">Work</span><span class="nv__slot badge">3</span></button>
+            <button type="button" class="nv" data-f data-a="Go" data-dest="Playground"><span class="ico" data-icon="play"></span><span class="nv__t">Playground</span><span class="nv__slot">04</span></button>
+            <p class="side__head"><span>System</span></p>
+            <button type="button" class="nv" data-f data-a="Go" data-dest="About"><span class="ico" data-icon="user"></span><span class="nv__t">About</span><span class="nv__slot ico" data-icon="external"></span></button>
+            <button type="button" class="nv" data-f data-a="Go" data-dest="Settings"><span class="ico" data-icon="sliders"></span><span class="nv__t">Settings</span></button>
+          </nav>
+          <div class="app__main"><p class="app__title" data-app-title>Home</p><p>Selected with A.</p></div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Tab bar</p>
+        <div class="tabdemo">
+          <p class="app__title" data-app-title>Home</p>
+          <div class="tabs" role="tablist" aria-label="Tab bar">
+            <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Home" aria-selected="true"><span class="ico" data-icon="home"></span>Home</button>
+            <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Work" aria-selected="false"><span class="ico" data-icon="grid"><i></i></span>Work</button>
+            <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Playground" aria-selected="false"><span class="ico" data-icon="play"></span>Play</button>
+            <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="About" aria-selected="false"><span class="ico" data-icon="user"></span>About</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Sidebar</dt><dd>252 wide; rail 68; padding 10</dd></div>
+    <div><dt>Collapse</dt><dd>0.55 s, labels fade, badge becomes a dot</dd></div>
+    <div><dt>Item</dt><dd>44 high, padding 0 14, radius 12, gap 12</dd></div>
+    <div><dt>Item text</dt><dd>15 / 22 medium; icon 20</dd></div>
+    <div><dt>Category header</dt><dd>mono 12, 36 high</dd></div>
+    <div><dt>Right slot</dt><dd>badge 22, icon 16 or text 13</dd></div>
+    <div><dt>Selected</dt><dd>white text, 8% white fill, bar 3 × 20</dd></div>
+    <div><dt>Tab bar</dt><dd>padding 6, radius 18, tabs 4 apart</dd></div>
+    <div><dt>Tab</dt><dd>icon 22 over 12 / 18 medium, radius 13</dd></div>
+  </dl>
+</section>
+
+<!-- 10 TEXT INPUT -->
+<section class="piece" id="input" aria-labelledby="h-input">
+  <p class="piece__no">10 · Week 10</p>
+  <h2 id="h-input">Text input</h2>
+  <p class="piece__note">A note field for a file. A on the field starts typing and Esc hands the controller back. Plus adds an image or a link, which sit inside the field. It grows from one line to six. Sending runs the ring.</p>
+  <div class="stage">
+    <div class="sent" data-sent aria-live="polite"><span>Nothing sent yet.</span></div>
+    <div class="composer-wrap" data-composer>
+      <div class="composer" data-shell>
+      <div class="composer__files" data-files hidden></div>
+      <div class="composer__row">
+        <button type="button" class="cbtn" data-f data-a="Add" data-add aria-label="Add an image or a link" aria-haspopup="menu" aria-expanded="false"><span class="ico" data-icon="plus"></span></button>
+        <div class="field" data-f data-a="Type" data-field><textarea rows="1" placeholder="Leave a note on File 02" aria-label="Note"></textarea></div>
+        <button type="button" class="cbtn" data-f data-a="Change" data-model aria-haspopup="menu" aria-expanded="false"><span data-model-label>Balanced</span><span class="ico" data-icon="chev-d" style="width:16px;height:16px"></span></button>
+        <button type="button" class="cbtn cbtn--send" data-f data-a="Send" data-send aria-label="Send" disabled><span class="ico" data-icon="send"></span></button>
+      </div>
+      </div>
+      <div class="pop" role="menu" aria-label="Add" data-pop="add" data-scope="soft" data-b="Close" hidden>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-add-image><span class="ico" data-icon="image"></span><span class="mi__text">Image</span></button>
+        <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-add-link><span class="ico" data-icon="link"></span><span class="mi__text">Link</span></button>
+        <div class="linkrow" data-linkrow hidden>
+          <div class="field" data-f data-a="Type" data-field><input type="url" placeholder="Paste a link" aria-label="Link address" data-link-input></div>
+          <button type="button" class="btn btn--primary btn--s" data-f data-a="Add" data-link-ok>Add</button>
+        </div>
+      </div>
+      <div class="pop pop--model" role="menu" aria-label="Model" data-pop="model" data-scope="soft" data-b="Close" hidden>
+        <button type="button" class="mi" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-model-opt="Fast"><span class="mi__text">Fast</span><span class="ico mi__check" data-icon="check"></span></button>
+        <button type="button" class="mi" role="menuitemradio" aria-checked="true" data-f data-a="Choose" data-model-opt="Balanced"><span class="mi__text">Balanced</span><span class="ico mi__check" data-icon="check"></span></button>
+        <button type="button" class="mi" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-model-opt="Deep"><span class="mi__text">Deep</span><span class="ico mi__check" data-icon="check"></span></button>
+      </div>
+      <input type="file" accept="image/*" hidden data-file>
+    </div>
+  </div>
+  <p class="spec__h">Spec · px at 1×</p>
+  <dl class="spec">
+    <div><dt>Shell</dt><dd>max 680 wide, padding 10, radius 22</dd></div>
+    <div><dt>Field</dt><dd>min 44 high, padding 10 12, radius 14</dd></div>
+    <div><dt>Text</dt><dd>16 / 24 regular; hint at 68% white</dd></div>
+    <div><dt>Lines</dt><dd>1 to 6, then it scrolls</dd></div>
+    <div><dt>Round buttons</dt><dd>44 × 44, radius 14, icon 20</dd></div>
+    <div><dt>Attachment chip</dt><dd>36 high, radius 11, thumb 22</dd></div>
+    <div><dt>Pop-up</dt><dd>260 wide, padding 6, radius 16</dd></div>
+    <div><dt>Typing (selected)</dt><dd>shell line turns white, 1.5</dd></div>
+    <div><dt>Send</dt><dd>ring runs, then blooms white</dd></div>
+  </dl>
+</section>
+
+<footer class="foot">
+  <p>IXD-404 Advanced Interface, Fall 2026. Plain HTML, CSS and JavaScript with no dependencies. Works with a keyboard, a pointer or a gamepad.</p>
+</footer>
+</main>
+
+<div class="hud" aria-hidden="true" data-hud>
+  <span><span class="glyph">A</span><b data-hud-a>Select</b></span>
+  <span data-hud-b-wrap hidden><span class="glyph">B</span><b data-hud-b>Back</b></span>
+  <span><span class="ico" data-icon="dpad"></span>Move</span>
+  <span data-hud-src>Arrow keys, Enter, Esc</span>
+</div>
+</body>
+</html>
