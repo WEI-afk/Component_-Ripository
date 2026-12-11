@@ -47,6 +47,8 @@ body.is-busy .bar{height:5.5vh}
 .hud.is-pulse{border-color:var(--white)}
 .glyph{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;font:600 11px/1 var(--mono);color:var(--fg)}
 .glyph--s{width:18px;height:18px;font-size:10px}
+/* a stick: the cap with its letter, and the well it sits in */
+.glyph--stick{width:16px;height:16px;margin:3px;font-size:9px;outline:1.5px solid var(--line);outline-offset:2px}
 .key{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font:600 11px/1 var(--mono);color:var(--fg)}
 .ico{display:inline-grid;place-items:center;flex:none;width:20px;height:20px}
 .ico svg,.glyph svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}

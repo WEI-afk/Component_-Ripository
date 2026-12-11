@@ -41,6 +41,7 @@ The page itself is driven by the controller. The ten components sit on a wheel a
 | Roll the wheel, move focus | Arrow keys | D-pad or left stick | Hover, scroll, or click a name on the wheel |
 | A: step into a card, or act | Enter or Space | A | Click or press |
 | B: undo, close, or step out of the card | Esc | B | |
+| Right stick: next or previous component, from anywhere | Page Down and Page Up | Right stick down and up | Click a name on the wheel |
 | L and R: change the page | Q and E | L and R | Click a page name at the top |
 | Shortcuts in the menu | X, Y | X, Y | |
 

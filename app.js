@@ -208,6 +208,7 @@ const Pad = (() => {
   }
   const back = () => cur && emit(cur, 'pad:back', null, true);
   const turnPage = dir => document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } }));   // L and R
+  const turnTopic = dir => document.dispatchEvent(new CustomEvent('pad:topic', { detail: { dir } }));   // the right stick rolls the wheel
   const face = k => cur && emit(cur, 'pad:key', { key: k });
 
   /* working set drives the letterbox and the "everything else steps back" look */
@@ -284,18 +285,19 @@ const Pad = (() => {
       return;
     }
     const d = DIRS[e.key];
-    if (d) { e.preventDefault(); source('Arrows, Enter, Esc, Q, E'); repeat = e.repeat ? repeat + 1 : 0; move(d[0], d[1]); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); source('Arrows, Enter, Esc, Q, E'); if (!e.repeat) press('key'); }
+    if (d) { e.preventDefault(); source('Arrows, Enter, Esc, Q, E, PgUp, PgDn'); repeat = e.repeat ? repeat + 1 : 0; move(d[0], d[1]); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); source('Arrows, Enter, Esc, Q, E, PgUp, PgDn'); if (!e.repeat) press('key'); }
     else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); back(); }
+    else if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); source('Arrows, Enter, Esc, Q, E, PgUp, PgDn'); if (!e.repeat || ++repeat % 3 === 0) turnTopic(e.key === 'PageDown' ? 1 : -1); }   // Page Down and Page Up stand in for the right stick
     else if (/^[xy]$/i.test(e.key)) face(e.key.toUpperCase());
-    else if (/^[qe[\]]$/i.test(e.key)) { source('Arrows, Enter, Esc, Q, E'); turnPage(/^[q[]$/i.test(e.key) ? -1 : 1); }   // Q and E stand in for L and R
+    else if (/^[qe[\]]$/i.test(e.key)) { source('Arrows, Enter, Esc, Q, E, PgUp, PgDn'); turnPage(/^[q[]$/i.test(e.key) ? -1 : 1); }   // Q and E stand in for L and R
   });
   document.addEventListener('keyup', e => {
     if ((e.key === 'Enter' || e.key === ' ') && pressed) { e.preventDefault(); release('key', true); }
   });
 
-  /* gamepad: D-pad or left stick, A, B, X, Y */
-  let padOn = false, was = {}, held = { key: '', next: 0 };
+  /* gamepad: D-pad or left stick moves the focus, the right stick rolls the wheel, then A, B, X, Y, L, R */
+  let padOn = false, was = {}, held = { key: '', next: 0 }, rolled = { dir: 0, next: 0 };
   function poll(t) {
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
     if (!gp) { padOn = false; return; }
@@ -304,8 +306,13 @@ const Pad = (() => {
     const dir = on(14) || x < -0.55 ? 'l' : on(15) || x > 0.55 ? 'r' : on(12) || y < -0.55 ? 'u' : on(13) || y > 0.55 ? 'd' : '';
     if (dir !== held.key) { held = { key: dir, next: t + 380 }; repeat = 0; if (dir) step(dir); }
     else if (dir && t >= held.next) { held.next = t + 110; repeat++; step(dir); }
+    /* right stick: down is the next topic, up the one before; held, it keeps rolling at a slower pace */
+    const y2 = gp.axes[3] || 0;
+    const roll = y2 > 0.6 ? 1 : y2 < -0.6 ? -1 : Math.abs(y2) < 0.35 ? 0 : rolled.dir;
+    if (roll !== rolled.dir) { rolled = { dir: roll, next: t + 460 }; if (roll) { source('Gamepad: D-pad, sticks, A, B, L, R'); turnTopic(roll); } }
+    else if (roll && t >= rolled.next) { rolled.next = t + 260; turnTopic(roll); }
     const now = { a: on(0), b: on(1), x: on(2), y: on(3), l: on(4), r: on(5) };
-    if (now.a && !was.a) { source('Gamepad: D-pad, A, B, L, R'); press('pad'); }
+    if (now.a && !was.a) { source('Gamepad: D-pad, sticks, A, B, L, R'); press('pad'); }
     if (!now.a && was.a) release('pad', true);
     if (now.b && !was.b) back();
     if (now.x && !was.x) face('X');
@@ -315,7 +322,7 @@ const Pad = (() => {
     was = now;
     requestAnimationFrame(poll);
   }
-  function step(dir) { source('Gamepad: D-pad, A, B, L, R'); const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir]; move(d[0], d[1]); }
+  function step(dir) { source('Gamepad: D-pad, sticks, A, B, L, R'); const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir]; move(d[0], d[1]); }
   addEventListener('gamepadconnected', () => { if (!padOn) { padOn = true; requestAnimationFrame(poll); } });
 
   addEventListener('resize', refit);
@@ -980,6 +987,13 @@ function makeReel(page) {
   }
   document.addEventListener('pad:focus', e => { if (page.contains(e.target)) setCurrent(e.target.closest('[data-card]')); });
   addEventListener('resize', layFlat);
+
+  /* the right stick turns the wheel one topic at a time, from the wheel or from inside a card */
+  document.addEventListener('pad:topic', e => {
+    if (page.hidden) return;
+    const i = Math.min(cards.length - 1, Math.max(0, Math.max(0, at) + e.detail.dir));
+    if (cards[i] !== Pad.cur()) Pad.focus(cards[i], { dom: true, scroll: true });
+  });
 
   /* scrolling the page by hand rolls the wheel: the card nearest the middle takes the focus */
   let queued = 0;
