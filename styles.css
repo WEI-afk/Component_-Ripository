@@ -57,10 +57,13 @@ body.is-busy .bar{height:5.5vh}
    The ten components sit on a curved ruler at the left edge. Up and down roll
    it. The one on the middle line is in focus, and its card is the sharp one;
    the cards above and below fall soft, like the next frames on a reel. */
-.reel{position:fixed;left:0;top:0;bottom:0;width:330px;z-index:10;pointer-events:none;--R:440px;--cx:-220px;transition:opacity .6s,filter .6s}
-body.has-entered .reel{opacity:.3;filter:blur(1.5px)}
+.reel{position:fixed;left:0;top:0;bottom:0;width:330px;z-index:10;pointer-events:none;--R:440px;--cx:-220px}
+/* inside a card the wheel steps back, but the topic you are in stays sharp: its name, the line and the arrow */
+body.has-entered .reel__tick{opacity:.1}
+body.has-entered .reel__item:not(.is-at) .reel__label{opacity:.1;filter:blur(1.5px)}
+body.has-entered .reel__item:not(.is-at) .reel__label:hover{opacity:1;filter:none}
 .reel__wheel{position:absolute;left:var(--cx);top:50%;width:0;height:0;transform:rotate(calc(var(--at,0) * -12deg));transition:transform .8s var(--heavy)}
-.reel__tick{position:absolute;left:0;top:-1px;width:12px;height:1.5px;background:var(--fg);opacity:.3;transform-origin:0 50%;transform:rotate(var(--a)) translateX(var(--R))}
+.reel__tick{position:absolute;left:0;top:-1px;width:12px;height:1.5px;background:var(--fg);opacity:.3;transform-origin:0 50%;transform:rotate(var(--a)) translateX(var(--R));transition:opacity .6s}
 .reel__tick--major{width:22px;opacity:.6}
 .reel__item{position:absolute;left:0;top:0;transform-origin:0 0;transform:rotate(calc(var(--i) * 12deg))}
 .reel__label{position:absolute;left:0;top:0;transform:translate(calc(var(--R) - 16px),-50%) translateX(-100%);display:flex;align-items:baseline;gap:8px;padding:9px 0 9px 12px;font:500 12px/1 var(--mono);text-transform:uppercase;white-space:nowrap;color:var(--mute);pointer-events:auto;opacity:max(.12,calc(1 - var(--d,0) * .2));filter:blur(calc(var(--d,0) * .5px));transition:color .5s,opacity .5s,filter .5s}
@@ -357,6 +360,8 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 /* ── top ────────────────────────────────────────────────────── */
 .top{padding-top:80px}
 .top h1,.top__title{font-size:112px;font-weight:600;letter-spacing:-.045em;line-height:.92}
+.top__lede{max-width:42ch;margin-top:26px;font-size:21px;line-height:1.45;color:var(--mute)}
+.top__lede b{color:var(--fg);font-weight:500}
 
 /* ── the page is a grid of cards ────────────────────────────────
    The D-pad moves between cards. A steps into the card in focus, and then the
