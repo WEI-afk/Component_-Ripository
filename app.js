@@ -1048,16 +1048,6 @@ document.body.classList.add('reel-on');
   if (want > 0) go(want, true);
 })();
 
-/* the written page shows the four ring states live, and lets you feel the cut */
-$$('[data-ringdemo]').forEach(el => {
-  Pad.adopt(el);
-  el.removeAttribute('tabindex');
-  const f = Number(el.dataset.fill);
-  if (f) { el.style.setProperty('--v', String(f)); $('.ring__fill', el).style.strokeDasharray = `${f * 100} ${100 - f * 100}`; }
-  Pad.fit(el);
-});
-$$('[data-try]').forEach(b => b.addEventListener('click', () => Pad.flash(b)));
-
 /* something is always in focus: the first card of the page that is showing */
 if (!Pad.cur()) Pad.focus($('.page:not([hidden]) [data-card]') || $('[data-card]'));
 })();
