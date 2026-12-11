@@ -12,13 +12,17 @@
 <i class="bar bar--top" aria-hidden="true"></i>
 <i class="bar bar--bottom" aria-hidden="true"></i>
 
-<header class="top wrap">
+<nav class="reel" aria-label="Components" data-reel></nav>
+<div class="flat" aria-hidden="true" data-flat></div>
+
+<div class="drum">
+<header class="top">
   <h1>Focus Mode</h1>
-  <p class="top__lede">Ten components built for a controller. <b>One thing is in focus at a time.</b> Move between the cards, press A to step into one and B to step back out.</p>
+  <p class="top__lede">Ten components built for a controller. <b>One thing is in focus at a time.</b> Roll the wheel with up and down, press A to step into a card and B to step back out.</p>
 </header>
 
-<main class="wrap cards">
-<section class="card card--7" id="progress" data-f data-card data-a="Enter" tabindex="0" aria-label="Progress">
+<main class="cards">
+<section class="card" id="progress" data-f data-card data-a="Enter" tabindex="0" aria-label="Progress">
   <p class="card__label"><span>01</span>Progress</p>
   <div class="seg" role="group" aria-label="Show both in this state" data-seg="progress">
     <button type="button" data-f data-a="Show" data-val="zero" aria-pressed="true">Zero</button>
@@ -44,7 +48,7 @@
 
 </section>
 
-<section class="card card--5" id="badges" data-f data-card data-a="Enter" tabindex="0" aria-label="Badges and tooltips">
+<section class="card" id="badges" data-f data-card data-a="Enter" tabindex="0" aria-label="Badges and tooltips">
   <p class="card__label"><span>02</span>Badges and tooltips</p>
   <div class="duo">
     <div>
@@ -108,7 +112,7 @@
 
 </section>
 
-<section class="card card--7" id="sliders" data-f data-card data-a="Enter" tabindex="0" aria-label="Sliders">
+<section class="card" id="sliders" data-f data-card data-a="Enter" tabindex="0" aria-label="Sliders">
   <p class="card__label"><span>04</span>Sliders</p>
   <div class="duo">
     <div>
@@ -130,7 +134,7 @@
 
 </section>
 
-<section class="card card--5" id="list" data-f data-card data-a="Enter" tabindex="0" aria-label="List">
+<section class="card" id="list" data-f data-card data-a="Enter" tabindex="0" aria-label="List">
   <p class="card__label"><span>05</span>List</p>
   <div class="list" data-list>
     <div class="list__level" data-level="root">
@@ -155,7 +159,7 @@
 
 </section>
 
-<section class="card card--6" id="menu" data-f data-card data-a="Enter" tabindex="0" aria-label="Menu">
+<section class="card" id="menu" data-f data-card data-a="Enter" tabindex="0" aria-label="Menu">
   <p class="card__label"><span>06</span>Menu</p>
   <div class="menu-demo" data-menu-demo>
     <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
@@ -189,7 +193,29 @@
 
 </section>
 
-<section class="card card--6" id="buttons" data-f data-card data-a="Enter" tabindex="0" aria-label="Buttons" data-buttons>
+<section class="card" id="toolbar" data-f data-card data-a="Enter" tabindex="0" aria-label="Toolbar">
+  <p class="card__label"><span>07</span>Toolbar</p>
+  <div class="toolbar" role="toolbar" aria-label="Files" data-toolbar>
+    <div class="tb-group">
+      <button type="button" class="tb" data-f data-a="Select" data-act="Went back."><span class="ico" data-icon="chev-l"></span>Back</button>
+    </div>
+    <div class="tb-group tb-group--center">
+      <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Undid the last change." aria-label="Undo"><span class="ico" data-icon="undo"></span></button>
+      <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Redid it." aria-label="Redo"><span class="ico" data-icon="redo"></span></button>
+      <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="true" aria-label="Grid view"><span class="ico" data-icon="grid"></span></button>
+      <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="false" aria-label="List view"><span class="ico" data-icon="rows"></span></button>
+      <button type="button" class="tb tb--icon" data-f data-a="Toggle" data-toggle aria-pressed="false" aria-label="Favourites only"><span class="ico" data-icon="star"></span></button>
+    </div>
+    <div class="tb-group tb-group--trail">
+      <button type="button" class="tb" data-f data-a="Select" data-act="Sorted by date.">Sort</button>
+      <button type="button" class="tb" data-f data-a="Select" data-act="Made a new file."><span class="ico" data-icon="plus"></span>New</button>
+    </div>
+  </div>
+  <p class="status" data-tb-status>Grid view.</p>
+
+</section>
+
+<section class="card" id="buttons" data-f data-card data-a="Enter" tabindex="0" aria-label="Buttons" data-buttons>
   <p class="card__label"><span>08</span>Buttons</p>
   <div class="btn-rows">
     <div class="btn-row">
@@ -230,29 +256,7 @@
 
 </section>
 
-<section class="card" id="toolbar" data-f data-card data-a="Enter" tabindex="0" aria-label="Toolbar">
-  <p class="card__label"><span>07</span>Toolbar</p>
-  <div class="toolbar" role="toolbar" aria-label="Files" data-toolbar>
-    <div class="tb-group">
-      <button type="button" class="tb" data-f data-a="Select" data-act="Went back."><span class="ico" data-icon="chev-l"></span>Back</button>
-    </div>
-    <div class="tb-group tb-group--center">
-      <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Undid the last change." aria-label="Undo"><span class="ico" data-icon="undo"></span></button>
-      <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Redid it." aria-label="Redo"><span class="ico" data-icon="redo"></span></button>
-      <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="true" aria-label="Grid view"><span class="ico" data-icon="grid"></span></button>
-      <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="false" aria-label="List view"><span class="ico" data-icon="rows"></span></button>
-      <button type="button" class="tb tb--icon" data-f data-a="Toggle" data-toggle aria-pressed="false" aria-label="Favourites only"><span class="ico" data-icon="star"></span></button>
-    </div>
-    <div class="tb-group tb-group--trail">
-      <button type="button" class="tb" data-f data-a="Select" data-act="Sorted by date.">Sort</button>
-      <button type="button" class="tb" data-f data-a="Select" data-act="Made a new file."><span class="ico" data-icon="plus"></span>New</button>
-    </div>
-  </div>
-  <p class="status" data-tb-status>Grid view.</p>
-
-</section>
-
-<section class="card card--7" id="navigation" data-f data-card data-a="Enter" tabindex="0" aria-label="Navigation">
+<section class="card" id="navigation" data-f data-card data-a="Enter" tabindex="0" aria-label="Navigation">
   <p class="card__label"><span>09</span>Navigation</p>
   <div class="duo">
     <div>
@@ -287,7 +291,7 @@
 
 </section>
 
-<section class="card card--5" id="input" data-f data-card data-a="Enter" tabindex="0" aria-label="Text input">
+<section class="card" id="input" data-f data-card data-a="Enter" tabindex="0" aria-label="Text input">
   <p class="card__label"><span>10</span>Text input</p>
   <div class="sent" data-sent aria-live="polite"><span>Nothing sent yet.</span></div>
   <div class="composer-wrap" data-composer>
@@ -318,6 +322,7 @@
 
 </section>
 </main>
+</div>
 
 <div class="hud" aria-hidden="true" data-hud>
   <span><span class="glyph">A</span><b data-hud-a>Select</b></span>

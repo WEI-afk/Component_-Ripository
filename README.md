@@ -32,13 +32,13 @@ Visual language: near-black stage (`#090A10`), one focus colour (`#8EA2FF`), whi
 | 09 | Navigation | Week 9 | Sidebar that collapses to a rail; tab bar; headers; badge, icon or text slot; selected |
 | 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector |
 
-The page itself is driven by the controller. It is a grid of ten cards, one per component: the D-pad moves between cards, A steps into the card in focus, and B steps back out. While you are inside a card the others fall soft.
+The page itself is driven by the controller. The ten components sit on a wheel at the left edge, a curved ruler with one tick per component. Up and down roll the wheel, and the card on the middle line is the one in focus; the cards above and below fall soft. A (or right) steps into that card and B steps back out. Scrolling the page rolls the wheel too, and on a narrow screen the same list lies flat across the top.
 
 ## Controls
 
 | | Keyboard | Gamepad | Pointer |
 |---|---|---|---|
-| Move focus | Arrow keys | D-pad or left stick | Hover |
+| Roll the wheel, move focus | Arrow keys | D-pad or left stick | Hover, scroll, or click a name on the wheel |
 | A: step into a card, or act | Enter or Space | A | Click or press |
 | B: undo, close, or step out of the card | Esc | B | |
 | Shortcuts in the menu | X, Y | X, Y | |

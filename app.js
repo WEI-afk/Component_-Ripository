@@ -56,7 +56,7 @@ const Pad = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const hudA = $('[data-hud-a]'), hudB = $('[data-hud-b]'), hudBWrap = $('[data-hud-b-wrap]'), hudSrc = $('[data-hud-src]');
   const working = new Set();
-  let cur = null, pressed = null, repeat = 0;
+  let cur = null, pressed = null, repeat = 0, movedAt = 0;
   const watch = 'ResizeObserver' in window ? new ResizeObserver(() => cur && fit(cur)) : null;
 
   const typing = () => { const t = document.activeElement; return !!t && (t.matches('input,textarea') || t.isContentEditable); };
@@ -133,6 +133,7 @@ const Pad = (() => {
     }
     if (opt.dom && document.activeElement !== el) el.focus({ preventScroll: true });
     if (opt.scroll) {
+      movedAt = performance.now();
       const r = el.getBoundingClientRect();
       if (r.top < 90 || r.bottom > innerHeight - 150) el.scrollIntoView({ block: r.height > innerHeight - 220 ? 'start' : 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
@@ -181,6 +182,7 @@ const Pad = (() => {
     }
     next = next || search(cur, dx, dy, pool);
     if (next) focus(next, { dom: true, scroll: true });
+    else if (!card && isCard(cur) && dx > 0) enter(cur);   // at the wheel, right steps into the card the arrow points at
   }
 
   function press(src) {
@@ -308,7 +310,7 @@ const Pad = (() => {
   addEventListener('resize', refit);
   $$('[data-f]').forEach(adopt);
 
-  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, cur: () => cur, typing };
+  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, cur: () => cur, typing, movedAt: () => movedAt };
 })();
 
 /* ── shared pieces ─────────────────────────────────────────── */
@@ -798,6 +800,94 @@ $$('.slider').forEach(el => {
   }
   sendBtn.addEventListener('click', send);
   refresh();
+})();
+
+/* ── the reel: the page's navigation ───────────────────────────
+   Every card gets a place on a curved ruler at the left edge. Whichever card is
+   in focus (or stepped into) sits on the middle line, and the wheel turns to
+   bring it there. Scrolling the page rolls the wheel too. On a narrow screen the
+   same list lies flat across the top. */
+(() => {
+  const reel = $('[data-reel]'), flat = $('[data-flat]');
+  const cards = $$('[data-card]');
+  if (!reel || !cards.length) return;
+  const STEP = 12, MINOR = 3;
+  const names = cards.map(c => c.getAttribute('aria-label'));
+  const numbers = cards.map(c => ($('.card__label span', c) || {}).textContent || '');
+
+  const wheel = document.createElement('div');
+  wheel.className = 'reel__wheel';
+  for (let a = -STEP * 3; a <= STEP * (cards.length + 2); a += MINOR) {
+    const t = document.createElement('i');
+    const major = a % STEP === 0 && a >= 0 && a <= STEP * (cards.length - 1);
+    t.className = major ? 'reel__tick reel__tick--major' : 'reel__tick';
+    t.style.setProperty('--a', `${a}deg`);
+    wheel.appendChild(t);
+  }
+  const items = cards.map((card, i) => {
+    const item = document.createElement('div');
+    item.className = 'reel__item';
+    item.style.setProperty('--i', i);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'reel__label'; b.tabIndex = -1;
+    const name = document.createElement('span'), no = document.createElement('small');
+    name.textContent = names[i]; no.textContent = numbers[i];
+    b.append(name, no);
+    b.addEventListener('click', () => Pad.focus(card, { dom: true, scroll: true }));
+    item.appendChild(b);
+    wheel.appendChild(item);
+    return item;
+  });
+  const mark = document.createElement('i');
+  mark.className = 'reel__mark';
+  const arrow = document.createElement('span');
+  arrow.className = 'reel__arrow';
+  arrow.innerHTML = '<svg viewBox="0 0 46 18" aria-hidden="true"><path d="M2 9h40M34 2l8 7-8 7"/></svg>';
+  reel.append(wheel, mark, arrow);
+
+  const track = document.createElement('div');
+  track.className = 'flat__track';
+  const spans = names.map(n => { const s = document.createElement('span'); s.textContent = n; track.appendChild(s); return s; });
+  const down = document.createElement('span');
+  down.className = 'flat__arrow';
+  down.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2 7l5 5 5-5"/></svg>';
+  flat.append(down, track);
+
+  let at = -1;
+  const layFlat = () => { const s = spans[Math.max(0, at)]; track.style.transform = `translateX(${(flat.clientWidth / 2 - (s.offsetLeft + s.offsetWidth / 2)).toFixed(1)}px)`; };
+  function setCurrent(card) {
+    const i = cards.indexOf(card);
+    if (i < 0 || i === at) return;
+    at = i;
+    reel.style.setProperty('--at', i);
+    items.forEach((it, k) => { it.classList.toggle('is-at', k === i); it.style.setProperty('--d', Math.abs(k - i)); });
+    cards.forEach((c, k) => c.classList.toggle('is-current', k === i));
+    spans.forEach((s, k) => s.classList.toggle('is-at', k === i));
+    layFlat();
+  }
+  document.addEventListener('pad:focus', e => setCurrent(e.target.closest('[data-card]')));
+  addEventListener('resize', layFlat);
+
+  /* scrolling the page by hand rolls the wheel: the card nearest the middle takes the focus */
+  let queued = 0;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = requestAnimationFrame(() => {
+      queued = 0;
+      const cur = Pad.cur();
+      if (performance.now() - Pad.movedAt() < 900 || Pad.typing() || (cur && !cur.hasAttribute('data-card'))) return;
+      const mid = innerHeight / 2;
+      let best = null, bestGap = Infinity;
+      cards.forEach(c => {
+        const r = c.getBoundingClientRect();
+        const gap = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (gap < bestGap) { bestGap = gap; best = c; }
+      });
+      if (best && best !== cur) Pad.focus(best);
+    });
+  }, { passive: true });
+
+  setCurrent(cards[0]);
 })();
 
 /* something is always in focus: the first card */
