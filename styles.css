@@ -191,7 +191,7 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .slider__tick.is-under{background:var(--ink)}
 .slider__thumb{position:absolute;top:14px;left:calc(var(--p) * 100%);width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--fg);transition:transform .3s var(--ease),background .2s}
 .slider.is-focus .slider__thumb{transform:scale(1.22)}
-.slider.is-pressed .slider__thumb,.slider.is-grabbed .slider__thumb{transform:scale(1.45);background:var(--white)}
+.slider.is-grabbed .slider__thumb{transform:scale(1.45);background:var(--white)}
 .slider__bubble{position:absolute;left:calc(var(--p) * 100%);bottom:calc(100% + 4px);padding:5px 9px;border-radius:9px;background:var(--white);color:var(--ink);font:600 13px/1 var(--mono);white-space:nowrap;opacity:0;transform:translate(-50%,6px);transition:opacity .2s,transform .35s var(--ease)}
 .slider.is-grabbed .slider__bubble{opacity:1;transform:translate(-50%,0)}
 .slider--stepped .slider__thumb{transition:transform .3s var(--ease),background .2s,left .22s var(--ease)}
@@ -257,7 +257,7 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 /* ── 09 navigation: the quick-access deck ───────────────────────
    Every place is an icon box and a name. Focus is one white box that glides
    from icon to icon with the accent glowing behind it; the name it lands on
-   nudges forward. A press squeezes the box where it stands and fills it softly with the accent. The place you are in keeps a
+   nudges forward. A press dims and sinks the row and its box together, as everywhere else. The place you are in keeps a
    filled white box. Accent Color changes the focus colour of the whole site. */
 .deck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:44px;align-items:start}
 .side{position:relative;display:flex;flex-direction:column;width:320px;--ro:0px;transition:width .5s var(--heavy)}
@@ -275,14 +275,12 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .nv.is-focus,.tab.is-focus{color:var(--white)}
 .nv.is-focus .nv__t{transform:translateX(6px)}
 .nv.is-focus .nv__slot.glyph{color:var(--white)}
-.nv.is-pressed .nv__box,.tab.is-pressed .nv__box{scale:.88}
-.nv.is-pressed .nv__t{transform:translateX(3px);color:var(--glow)}
 .nv[aria-current="page"],.tab[aria-selected="true"]{color:var(--white)}
 .nv[aria-current="page"] .nv__box,.tab[aria-selected="true"] .nv__box{background:var(--white);color:var(--ink);box-shadow:none}
-/* held: the focus box fills softly with the accent, see-through, and glows. The row being pressed rides above
-   that fill, so its icon (or its colour) stays readable in white on top instead of being covered. */
-.nv.is-pressed,.tab.is-pressed{z-index:3}
-.nv.is-pressed .nv__box,.tab.is-pressed .nv__box{background:transparent;color:var(--white);box-shadow:none;transition-duration:.12s,.08s,.08s,.08s}
+/* held: a row dims and sinks like every other control. It sinks about the centre of its icon, and the focus
+   box does the same, so the two stay together. */
+.nv{transform-origin:20px 50%}
+.tab{transform-origin:50% 20px}
 .nv[aria-pressed="false"] .nv__slot{color:var(--mute);opacity:.55}
 .nv[data-count] .nv__box::after,.tab[data-count] .nv__box::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--white);box-shadow:0 0 0 2px var(--bg);opacity:0;transition:opacity .3s}
 .tab[data-count] .nv__box::after,.side[data-collapsed="true"] .nv[data-count] .nv__box::after{opacity:1}
@@ -292,10 +290,10 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .side[data-collapsed="true"]>.nv,.side[data-collapsed="true"]>.side__subwrap>.nv{gap:0}
 .side[data-collapsed="true"] .side__head{opacity:0}
 /* the one box that glides */
-.hl{position:absolute;left:0;top:0;z-index:2;width:40px;height:40px;border-radius:8px;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 2px var(--white);filter:drop-shadow(0 0 9px var(--glow)) drop-shadow(0 0 22px color-mix(in srgb,var(--glow) 55%,transparent));transition:opacity .12s,translate .28s cubic-bezier(.3,1.3,.5,1),scale .08s,background .08s}
+.hl{position:absolute;left:0;top:0;z-index:2;width:40px;height:40px;border-radius:8px;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 2px var(--white);filter:drop-shadow(0 0 9px var(--glow)) drop-shadow(0 0 22px color-mix(in srgb,var(--glow) 55%,transparent));transition:opacity .12s,translate .28s cubic-bezier(.3,1.3,.5,1),scale .07s,filter .07s}
 .hl.on{opacity:1}
 .hl.is-parent{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--glow) 50%,transparent))}
-[data-zone]:has(>.is-pressed)>.hl,[data-zone]:has(>.side__subwrap>.is-pressed)>.hl{scale:.88;background:color-mix(in srgb,var(--glow) 70%,transparent)}
+[data-zone]:has(>.is-pressed)>.hl,[data-zone]:has(>.side__subwrap>.is-pressed)>.hl{scale:.955;filter:drop-shadow(0 0 9px var(--glow)) drop-shadow(0 0 22px color-mix(in srgb,var(--glow) 55%,transparent)) brightness(.72)}
 /* Accent Color flies out beside its row */
 .side__subwrap{position:relative}
 .side__sub{position:absolute;left:calc(100% + 32px);bottom:0;z-index:4;width:228px;display:grid;--ro:0px;animation:sub-fly .32s var(--ease)}
@@ -463,9 +461,10 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 [data-f].is-pressed{scale:.955;filter:brightness(.72);transition:scale .07s,filter .07s}
 .btn--secondary.is-pressed,.btn--danger.is-pressed{background:#2C3146}
 .btn--tertiary.is-pressed{background:rgba(255,255,255,.14)}
-.slider.is-pressed{scale:1;filter:none}
-.card.is-pressed{scale:.992;filter:none}
-[data-f].nv.is-pressed,[data-f].tab.is-pressed{scale:1;filter:none}
+/* two things keep their own size: a slider being dragged with the pointer, which is a drag and not a hold,
+   and a whole card, which is too large to shrink by as much */
+.slider.is-dragging{scale:1;filter:none}
+.card.is-pressed{scale:.992}
 .is-flash{animation:cut .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes cut{
   0%{scale:.95;filter:brightness(.5);box-shadow:inset 0 0 0 120px rgba(255,255,255,0)}

@@ -562,12 +562,13 @@ $$('.slider').forEach(el => {
   el.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     dragging = true;
+    el.classList.add('is-dragging');
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
     grab(true);
     set(fromX(e.clientX));
   });
   el.addEventListener('pointermove', e => { if (dragging) set(fromX(e.clientX)); });
-  const drop = () => { if (dragging) { dragging = false; grab(false); } };
+  const drop = () => { if (dragging) { dragging = false; el.classList.remove('is-dragging'); grab(false); } };
   el.addEventListener('pointerup', drop);
   el.addEventListener('pointercancel', drop);
   set(value);
