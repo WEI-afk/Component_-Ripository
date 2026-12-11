@@ -366,7 +366,7 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
 (() => {
   const root = $('#progress');
   if (!root) return;
-  const tiles = $$('[data-tile]', root), hints = tiles.map(t => $('.tile__hint', t));
+  const tiles = $$('[data-tile]', root);
   const indStatus = $('[data-ind-status]', root), detStatus = $('[data-det-status]', root);
   const holdEl = $('[data-hold]', root), holdLabel = $('[data-hold-label]', root), num = $('[data-num]', root);
   const ind = { state: 'zero', tile: 1, timer: 0 };
@@ -383,13 +383,11 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
       Pad.done(t, active && ind.state === 'complete');
       // while one file opens, the others cannot take focus: one thing at a time
       if (ind.state === 'progress' && !active) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
-      hints[k].textContent = active ? (ind.state === 'progress' ? 'Opening' : 'Opened') : '';
       t.dataset.a = !active ? 'Open' : ind.state === 'complete' ? 'Close' : 'Opening';
       if (active) t.dataset.b = 'Close'; else delete t.dataset.b;
     });
     const text = ind.state === 'zero' ? 'Choose a file.' : ind.state === 'progress' ? `Opening ${name}. Stand by.` : `${name} is open.`;
     indStatus.textContent = text;
-    indStatus.classList.toggle('is-on', ind.state !== 'zero');
     indStatus.setAttribute('aria-valuetext', text);
     indStatus.setAttribute('aria-busy', String(ind.state === 'progress'));
     Pad.hud();
@@ -417,7 +415,6 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
     holdLabel.textContent = s.done ? 'Confirmed' : 'Hold to confirm';
     const text = s.done ? 'Confirmed.' : s.v <= 0 ? 'Hold, and mean it.' : s.holding || s.auto ? 'Don’t let go.' : 'Slipping away.';
     detStatus.textContent = text;
-    detStatus.classList.toggle('is-on', s.done || s.v > 0);
     detStatus.setAttribute('aria-valuenow', String(s.done ? 100 : v));
     detStatus.setAttribute('aria-valuetext', `${s.done ? 100 : v}%, ${text}`);
     const a = s.done ? 'Reset' : 'Hold';
@@ -578,7 +575,7 @@ $$('.slider').forEach(el => {
   if (!demo) return;
   const trigger = $('[data-menu-trigger]', demo), menu = $('[data-menu]', demo), status = $('[data-menu-status]', demo);
   const parent = $('[data-sub]', menu), sub = $('[data-submenu]', menu), fav = $('[data-fav]', menu);
-  const say = t => { status.textContent = t; status.classList.add('is-on'); };
+  const say = t => { status.textContent = t; };   // for screen readers only
   function openSub(on, focusFirst) {
     sub.hidden = !on;
     parent.setAttribute('aria-expanded', String(on));
@@ -591,7 +588,7 @@ $$('.slider').forEach(el => {
     if (!on) openSub(false);
     Pad.hud();
   }
-  trigger.addEventListener('click', () => { const on = menu.hidden; open(on); if (on) Pad.focus($('[data-f]', menu), { dom: true }); });
+  trigger.addEventListener('click', () => { clearTimeout(closing); const on = menu.hidden; open(on); if (on) Pad.focus($('[data-f]', menu), { dom: true }); });
   parent.addEventListener('click', () => openSub(true, true));
   parent.addEventListener('pad:dir', e => { if (e.detail.dx > 0) { e.preventDefault(); openSub(true, true); } });
   const closeSub = e => { e.preventDefault(); e.stopPropagation(); openSub(false); Pad.focus(parent, { dom: true }); };
@@ -599,10 +596,15 @@ $$('.slider').forEach(el => {
   sub.addEventListener('pad:back', closeSub);
   menu.addEventListener('pad:back', e => { e.preventDefault(); open(false); Pad.focus(trigger, { dom: true }); });
   document.addEventListener('pad:focus', e => { if (!sub.hidden && !sub.contains(e.target) && e.target !== parent) openSub(false); });
+  /* choosing a command lands on the row, then the menu puts itself away */
+  let closing = 0;
   $$('[data-act]', menu).forEach(i => i.addEventListener('click', () => {
     say(i.dataset.act);
     Pad.flash(i);
-    if (sub.contains(i)) { openSub(false); Pad.focus(parent, { dom: true }); }
+    const badge = $('.badge', i);
+    if (badge) badge.classList.add('is-cleared');
+    clearTimeout(closing);
+    closing = setTimeout(() => { open(false); Pad.focus(trigger, { dom: true }); }, reduceMotion ? 0 : 420);
   }));
   fav.addEventListener('click', () => {
     const on = fav.getAttribute('aria-checked') !== 'true';
@@ -622,7 +624,7 @@ $$('.slider').forEach(el => {
   const bar = $('[data-toolbar]');
   if (!bar) return;
   const status = $('[data-tb-status]');
-  const say = t => { status.textContent = t; status.classList.add('is-on'); };
+  const say = t => { status.textContent = t; };   // for screen readers only
   $$('[data-act]', bar).forEach(b => b.addEventListener('click', () => { say(b.dataset.act); Pad.flash(b); }));
   $$('[data-group]', bar).forEach(b => b.addEventListener('click', () => {
     $$(`[data-group="${b.dataset.group}"]`, bar).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -642,7 +644,7 @@ $$('.slider').forEach(el => {
   const root = $('[data-buttons]');
   if (!root) return;
   const status = $('[data-btn-status]', root);
-  const say = t => { if (status.textContent !== t) status.textContent = t; status.classList.add('is-on'); };
+  const say = t => { if (status.textContent !== t) status.textContent = t; };   // for screen readers only
   $$('[data-say]', root).forEach(b => b.addEventListener('click', () => { say(`Pressed: ${b.dataset.say}.`); Pad.flash(b); }));
   seg($('[data-seg="view"]', root), v => say(`View: ${v}.`));
   const del = $('[data-hold-delete]', root), label = $('[data-hold-delete-label]', root);
@@ -787,11 +789,21 @@ $$('.slider').forEach(el => {
       Pad.busy(sendBtn, false);
       sendBtn.removeAttribute('aria-busy');
       Pad.flash(sendBtn);
-      const line = document.createElement('span');
-      const b = document.createElement('b');
-      b.textContent = text || 'No text';
-      line.append(`Sent with ${model}${n ? `, ${n} attachment${n === 1 ? '' : 's'}` : ''}: `, b);
-      sent.replaceChildren(line);
+      const note = document.createElement('div');
+      note.className = 'note';
+      if (text) note.append(text);
+      if (n) {
+        const row = document.createElement('div');
+        row.className = 'note__files';
+        items.forEach(it => {
+          const chip = document.createElement('span');
+          chip.innerHTML = `<span class="ico">${icon(it.kind === 'image' ? 'image' : 'link')}</span>`;
+          chip.append(it.name);
+          row.appendChild(chip);
+        });
+        note.appendChild(row);
+      }
+      sent.replaceChildren(note);
       items.splice(0).forEach(it => { if (it.kind === 'image') URL.revokeObjectURL(it.url); });
       files.replaceChildren();
       ta.value = '';
@@ -813,7 +825,7 @@ $$('.slider').forEach(el => {
   if (!reel || !cards.length) return;
   const STEP = 12, MINOR = 3;
   const names = cards.map(c => c.getAttribute('aria-label'));
-  const numbers = cards.map(c => ($('.card__label span', c) || {}).textContent || '');
+  const numbers = cards.map((c, i) => String(i + 1).padStart(2, '0'));
 
   const wheel = document.createElement('div');
   wheel.className = 'reel__wheel';

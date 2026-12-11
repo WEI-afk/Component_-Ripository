@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Focus Mode · a controller-first component collection</title>
 <meta name="description" content="Ten interface components built for a controller: one thing is in focus at a time, and its ring carries the state.">
-<link rel="stylesheet" href="styles.css?v=5">
-<script src="app.js?v=5" defer></script>
+<link rel="stylesheet" href="styles.css?v=6">
+<script src="app.js?v=6" defer></script>
 </head>
 <body>
 <i class="bar bar--top" aria-hidden="true"></i>
@@ -18,12 +18,10 @@
 <div class="drum">
 <header class="top">
   <h1>Focus Mode</h1>
-  <p class="top__lede">Ten components built for a controller. <b>One thing is in focus at a time.</b> Roll the wheel with up and down, press A to step into a card and B to step back out.</p>
 </header>
 
 <main class="cards">
 <section class="card" id="progress" data-f data-card data-a="Enter" tabindex="0" aria-label="Progress">
-  <p class="card__label"><span>01</span>Progress</p>
   <div class="seg" role="group" aria-label="Show both in this state" data-seg="progress">
     <button type="button" data-f data-a="Show" data-val="zero" aria-pressed="true">Zero</button>
     <button type="button" data-f data-a="Show" data-val="progress" aria-pressed="false">Progress</button>
@@ -31,28 +29,24 @@
   </div>
   <div class="duo">
     <div>
-      <p class="cap">Indeterminate</p>
       <div class="tiles">
-        <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">01</span><span><span class="tile__name">File 01</span><span class="tile__hint"></span></span></button>
-        <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">02</span><span><span class="tile__name">File 02</span><span class="tile__hint"></span></span></button>
-        <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">03</span><span><span class="tile__name">File 03</span><span class="tile__hint"></span></span></button>
+        <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">01</span><span><span class="tile__name">File 01</span></span></button>
+        <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">02</span><span><span class="tile__name">File 02</span></span></button>
+        <button type="button" class="tile" data-f data-a="Open" data-tile><span class="tile__no">03</span><span><span class="tile__name">File 03</span></span></button>
       </div>
-      <p class="status" role="progressbar" aria-label="Opening a file" data-ind-status></p>
+      <p class="sr" role="progressbar" aria-label="Opening a file" data-ind-status></p>
     </div>
     <div>
-      <p class="cap">Determinate</p>
       <button type="button" class="hold" data-f data-a="Hold" data-b="Reset" data-hold><span class="glyph" aria-hidden="true">A</span><span class="hold__label" data-hold-label>Hold to confirm</span><span class="hold__pct"><span data-num>0</span>%</span></button>
-      <p class="status" role="progressbar" aria-label="Hold to confirm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-det-status></p>
+      <p class="sr" role="progressbar" aria-label="Hold to confirm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-det-status></p>
     </div>
   </div>
 
 </section>
 
 <section class="card" id="badges" data-f data-card data-a="Enter" tabindex="0" aria-label="Badges and tooltips">
-  <p class="card__label"><span>02</span>Badges and tooltips</p>
   <div class="duo">
     <div>
-      <p class="cap">Badges · press A to add or clear</p>
       <div class="dock">
         <button type="button" class="dock__btn" data-f data-a="Toggle badge" data-badge><span class="ico" data-icon="bell"></span>Alerts<i class="badge badge--dot"></i><span class="sr" data-badge-text></span></button>
         <button type="button" class="dock__btn has-badge" data-f data-a="Toggle badge" data-badge="3 new"><span class="ico" data-icon="chat"></span>Inbox<i class="badge">3</i><span class="sr" data-badge-text>, 3 new</span></button>
@@ -61,7 +55,6 @@
       </div>
     </div>
     <div>
-      <p class="cap">Tooltips · give the anchor focus</p>
       <div class="tips">
         <div class="tip">
           <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Select" aria-label="Brightness" aria-describedby="tip-plain"><span class="ico" data-icon="sun"></span></button>
@@ -82,10 +75,8 @@
 </section>
 
 <section class="card" id="selectors" data-f data-card data-a="Enter" tabindex="0" aria-label="Selectors">
-  <p class="card__label"><span>03</span>Selectors</p>
   <div class="trio">
     <div>
-      <p class="cap">Switch</p>
       <div class="sheet" role="group" aria-label="Playback">
         <button type="button" class="sel" role="switch" aria-checked="true" data-f data-a="Turn off"><span class="sel__label">Subtitles</span><span class="switch"></span></button>
         <button type="button" class="sel" role="switch" aria-checked="false" data-f data-a="Turn on"><span class="sel__label">Vibration</span><span class="switch"></span></button>
@@ -93,7 +84,6 @@
       </div>
     </div>
     <div>
-      <p class="cap">Checkbox</p>
       <div class="sheet" role="group" aria-label="Show on the home screen">
         <button type="button" class="sel" role="checkbox" aria-checked="true" data-f data-a="Uncheck"><span class="box"><svg viewBox="0 0 14 14"><path pathLength="1" d="M2.5 7.5l3 3 6-7"/></svg></span><span class="sel__label">Work</span></button>
         <button type="button" class="sel" role="checkbox" aria-checked="true" data-f data-a="Uncheck"><span class="box"><svg viewBox="0 0 14 14"><path pathLength="1" d="M2.5 7.5l3 3 6-7"/></svg></span><span class="sel__label">Playground</span></button>
@@ -101,7 +91,6 @@
       </div>
     </div>
     <div>
-      <p class="cap">Radio</p>
       <div class="sheet" role="radiogroup" aria-label="Text size">
         <button type="button" class="sel" role="radio" aria-checked="false" data-f data-a="Choose"><span class="dot"></span><span class="sel__label">Small</span></button>
         <button type="button" class="sel" role="radio" aria-checked="true" data-f data-a="Choose"><span class="dot"></span><span class="sel__label">Medium</span></button>
@@ -113,10 +102,8 @@
 </section>
 
 <section class="card" id="sliders" data-f data-card data-a="Enter" tabindex="0" aria-label="Sliders">
-  <p class="card__label"><span>04</span>Sliders</p>
   <div class="duo">
     <div>
-      <p class="cap">Stepped</p>
       <div class="slider slider--stepped" data-f data-a="Grab" role="slider" tabindex="0" aria-label="Auto-save every" aria-valuemin="0" aria-valuemax="5" data-min="0" data-max="5" data-step="1" data-value="2" data-labels="1 min|5 min|15 min|30 min|1 hr|Never">
         <div class="slider__head"><span>Auto-save every</span><output class="slider__out"></output></div>
         <div class="slider__track"><i class="slider__fill"></i><i class="slider__thumb"></i><b class="slider__bubble"></b></div>
@@ -124,7 +111,6 @@
       </div>
     </div>
     <div>
-      <p class="cap">Continuous</p>
       <div class="slider" data-f data-a="Grab" role="slider" tabindex="0" aria-label="Brightness" aria-valuemin="0" aria-valuemax="100" data-min="0" data-max="100" data-step="1" data-value="70" data-unit="%" data-effect="light">
         <div class="slider__head"><span>Brightness</span><output class="slider__out"></output></div>
         <div class="slider__track"><i class="slider__fill"></i><i class="slider__thumb"></i><b class="slider__bubble"></b></div>
@@ -135,7 +121,6 @@
 </section>
 
 <section class="card" id="list" data-f data-card data-a="Enter" tabindex="0" aria-label="List">
-  <p class="card__label"><span>05</span>List</p>
   <div class="list" data-list>
     <div class="list__level" data-level="root">
       <button type="button" class="row" data-f data-a="Open" data-nav="saves"><span class="row__lead" data-icon="folder"></span><span class="row__text"><span class="row__title">Save data</span></span><span class="row__meta">3 files</span><span class="row__trail ico" data-icon="chev-r"></span></button>
@@ -160,11 +145,10 @@
 </section>
 
 <section class="card" id="menu" data-f data-card data-a="Enter" tabindex="0" aria-label="Menu">
-  <p class="card__label"><span>06</span>Menu</p>
   <div class="menu-demo" data-menu-demo>
     <div class="menu-demo__bar">
       <button type="button" class="btn btn--secondary" data-f data-a="Close" data-menu-trigger aria-haspopup="menu" aria-expanded="true">Options<span class="ico" data-icon="chev-d"></span></button>
-      <p class="status" data-menu-status>Nothing chosen yet.</p>
+      <p class="sr" aria-live="polite" data-menu-status></p>
     </div>
     <div class="menu menu--root" role="menu" aria-label="File 02 options" data-menu data-scope="soft" data-b="Close">
       <button type="button" class="mi" role="menuitem" data-f data-a="Choose" data-act="Opened File 02."><span class="mi__text">Open</span></button>
@@ -191,7 +175,6 @@
 </section>
 
 <section class="card" id="toolbar" data-f data-card data-a="Enter" tabindex="0" aria-label="Toolbar">
-  <p class="card__label"><span>07</span>Toolbar</p>
   <div class="toolbar" role="toolbar" aria-label="Files" data-toolbar>
     <div class="tb-group">
       <button type="button" class="tb" data-f data-a="Select" data-act="Went back."><span class="ico" data-icon="chev-l"></span>Back</button>
@@ -208,56 +191,48 @@
       <button type="button" class="tb" data-f data-a="Select" data-act="Made a new file."><span class="ico" data-icon="plus"></span>New</button>
     </div>
   </div>
-  <p class="status" data-tb-status>Grid view.</p>
+  <p class="sr" aria-live="polite" data-tb-status></p>
 
 </section>
 
 <section class="card" id="buttons" data-f data-card data-a="Enter" tabindex="0" aria-label="Buttons" data-buttons>
-  <p class="card__label"><span>08</span>Buttons</p>
   <div class="btn-rows">
     <div class="btn-row">
-      <p class="cap">Primary</p>
       <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="New file, primary"><span class="ico" data-icon="plus"></span>New file</button>
       <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="Continue, primary">Continue</button>
       <button type="button" class="btn btn--primary btn--icon" data-f data-a="Press" data-say="Play, primary" aria-label="Play"><span class="ico" data-icon="play"></span></button>
       <button type="button" class="btn btn--primary" disabled>Continue</button>
     </div>
     <div class="btn-row">
-      <p class="cap">Secondary</p>
       <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Share, secondary"><span class="ico" data-icon="share"></span>Share</button>
       <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Load, secondary">Load</button>
       <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Press" data-say="Edit, secondary" aria-label="Edit"><span class="ico" data-icon="edit"></span></button>
       <button type="button" class="btn btn--secondary" disabled>Load</button>
     </div>
     <div class="btn-row">
-      <p class="cap">Tertiary</p>
       <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Details, tertiary"><span class="ico" data-icon="file"></span>Details</button>
       <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Skip, tertiary">Skip</button>
       <button type="button" class="btn btn--tertiary btn--icon" data-f data-a="Press" data-say="Favourite, tertiary" aria-label="Favourite"><span class="ico" data-icon="star"></span></button>
       <button type="button" class="btn btn--tertiary" disabled>Skip</button>
     </div>
     <div class="btn-row">
-      <p class="cap">Destructive</p>
       <button type="button" class="btn btn--danger" data-f data-a="Hold" data-b="Reset" data-hold-delete><span class="ico" data-icon="trash"></span><span data-hold-delete-label>Hold to delete</span></button>
     </div>
   </div>
   <div>
-    <p class="cap">Button group · single selection</p>
     <div class="seg" role="group" aria-label="View" data-seg="view">
       <button type="button" data-f data-a="Choose" data-val="Grid" aria-pressed="true"><span class="ico" data-icon="grid"></span>Grid</button>
       <button type="button" data-f data-a="Choose" data-val="List" aria-pressed="false"><span class="ico" data-icon="rows"></span>List</button>
       <button type="button" data-f data-a="Choose" data-val="Timeline" aria-pressed="false"><span class="ico" data-icon="clock"></span>Timeline</button>
     </div>
   </div>
-  <p class="status" data-btn-status>Press one.</p>
+  <p class="sr" aria-live="polite" data-btn-status></p>
 
 </section>
 
 <section class="card" id="navigation" data-f data-card data-a="Enter" tabindex="0" aria-label="Navigation">
-  <p class="card__label"><span>09</span>Navigation</p>
   <div class="duo">
     <div>
-      <p class="cap">Sidebar · expanded and collapsed</p>
       <div class="app">
         <nav class="side" aria-label="Sidebar" data-side data-collapsed="false">
           <button type="button" class="nv" data-f data-a="Collapse" data-side-toggle aria-expanded="true" aria-label="Collapse the sidebar"><span class="ico" data-icon="panel"></span><span class="nv__t">Collapse</span></button>
@@ -269,13 +244,11 @@
           <button type="button" class="nv" data-f data-a="Go" data-dest="About"><span class="ico" data-icon="user"></span><span class="nv__t">About</span><span class="nv__slot ico" data-icon="external"></span></button>
           <button type="button" class="nv" data-f data-a="Go" data-dest="Settings"><span class="ico" data-icon="sliders"></span><span class="nv__t">Settings</span></button>
         </nav>
-        <div class="app__main"><p class="app__title" data-app-title>Home</p><p>Selected with A.</p></div>
+        <div class="app__main"><p class="app__title" data-app-title>Home</p></div>
       </div>
     </div>
     <div>
-      <p class="cap">Tab bar</p>
       <div class="tabdemo">
-        <p class="app__title" data-app-title>Home</p>
         <div class="tabs" role="tablist" aria-label="Tab bar">
           <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Home" aria-selected="true"><span class="ico" data-icon="home"></span>Home</button>
           <button type="button" class="tab" role="tab" data-f data-a="Go" data-dest="Work" aria-selected="false"><span class="ico" data-icon="grid"><i></i></span>Work</button>
@@ -289,8 +262,7 @@
 </section>
 
 <section class="card" id="input" data-f data-card data-a="Enter" tabindex="0" aria-label="Text input">
-  <p class="card__label"><span>10</span>Text input</p>
-  <div class="sent" data-sent aria-live="polite"><span>Nothing sent yet.</span></div>
+  <div class="sent" data-sent aria-live="polite"></div>
   <div class="composer-wrap" data-composer>
     <div class="composer" data-shell>
     <div class="composer__files" data-files hidden></div>
