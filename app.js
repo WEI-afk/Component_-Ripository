@@ -714,8 +714,11 @@ $$('.slider').forEach(el => {
       else z.hl.classList.remove('on', 'is-parent');
     });
   }
-  document.addEventListener('pad:focus', e => glide(e.target));
-  addEventListener('resize', () => glide(Pad.cur()));
+  /* rows can move after the box is placed (the submenu opening in line, the sidebar folding, the card
+     resizing), so the box is put back on its icon whenever any of those change size */
+  const settle = () => glide(Pad.cur());
+  addEventListener('resize', settle);
+  if ('ResizeObserver' in window) { const watch = new ResizeObserver(settle); [card, side, $('.tabs', card)].forEach(el => watch.observe(el)); }
 
   function go(name) {
     dests.forEach(d => {
@@ -735,17 +738,29 @@ $$('.slider').forEach(el => {
     Pad.hud();
   });
 
+  /* beside the row it flies out and closes when focus leaves; in a narrow card it opens in line and stays
+     open until it is closed, so the rows do not jump under the pointer */
+  const inline = () => getComputedStyle(sub).position !== 'absolute';
   function openSub(on, focusIn) {
     sub.hidden = !on;
     accent.setAttribute('aria-expanded', String(on));
+    accent.dataset.a = on && inline() ? 'Close' : 'Open';
     if (on && focusIn) Pad.focus($('[aria-checked="true"]', sub) || $('[data-f]', sub), { dom: true });
+    settle();
+    Pad.hud();
   }
   const closeSub = e => { e.preventDefault(); e.stopPropagation(); openSub(false); Pad.focus(accent, { dom: true }); };
-  accent.addEventListener('click', () => openSub(true, true));
+  accent.addEventListener('click', () => { if (!sub.hidden && inline()) openSub(false); else openSub(true, true); });
   accent.addEventListener('pad:dir', e => { if (e.detail.dx > 0) { e.preventDefault(); openSub(true, true); } });
   sub.addEventListener('pad:dir', e => { if (e.detail.dx < 0) closeSub(e); });
   sub.addEventListener('pad:back', closeSub);
-  document.addEventListener('pad:focus', e => { if (!sub.hidden && !sub.contains(e.target) && e.target !== accent) openSub(false); });
+  /* one listener, in this order: first put the fly-out away if focus has left it, then move the box,
+     and move it once more next frame in case anything else shifted the rows */
+  document.addEventListener('pad:focus', e => {
+    if (!sub.hidden && !inline() && !sub.contains(e.target) && e.target !== accent) { sub.hidden = true; accent.setAttribute('aria-expanded', 'false'); accent.dataset.a = 'Open'; }
+    glide(e.target);
+    requestAnimationFrame(settle);
+  });
   colors.forEach(o => o.addEventListener('click', () => {
     document.documentElement.style.setProperty('--glow', o.dataset.color);   // the focus colour, everywhere
     colors.forEach(x => x.setAttribute('aria-checked', String(x === o)));
@@ -769,6 +784,7 @@ $$('.slider').forEach(el => {
     toggle.dataset.a = collapsed ? 'Expand' : 'Collapse';
     $('.nv__t', toggle).textContent = collapsed ? 'Expand' : 'Collapse';
     Pad.hud();
+    settle();
   });
 })();
 
