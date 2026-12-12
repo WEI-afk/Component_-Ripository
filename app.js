@@ -1125,9 +1125,10 @@ document.body.classList.add('reel-on');
 
 /* ── loading: the first thing on landing ───────────────────────
    A bar the visitor waits on before the content shows: it searches (indeterminate), fills with a
-   percentage (determinate), turns white (completed), and then the frame opens on the page. Nothing
-   heavy is being fetched, so the wait is staged: about two and a half seconds, at an uneven pace
-   with one stall, the way loading goes. Add ?noload to the address to skip it while working. */
+   percentage (determinate), turns white (completed), and then the frame opens on the page. The
+   pace is staged, about two and a half seconds with one stall, but the bar holds at its stall
+   until the two typefaces have arrived (for at most four seconds), so the page never opens in the
+   wrong type. Add ?noload to the address to skip it while working. */
 (() => {
   const boot = $('[data-boot]');
   if (!boot) { booting = false; return; }
@@ -1138,10 +1139,15 @@ document.body.classList.add('reel-on');
   const at = u => { for (let i = 1; i < pace.length; i++) if (u <= pace[i][0]) { const [u0, p0] = pace[i - 1], [u1, p1] = pace[i]; return p0 + (p1 - p0) * ((u - u0) / (u1 - u0)); } return 1; };
   const set = p => { boot.style.setProperty('--p', p.toFixed(4)); const n = Math.round(p * 100); pct.textContent = n; bar.setAttribute('aria-valuenow', String(n)); };
   let t0 = 0, stage = 0, off = null;   // 0 searching or filling · 1 done, held a moment · 2 opening · 3 gone
+  let type = !(document.fonts && document.fonts.ready), held = 0, last = 0;
+  if (!type) { document.fonts.ready.then(() => { type = true; }); setTimeout(() => { type = true; }, 4000); }
   const gone = () => { if (stage === 3) return; stage = 3; booting = false; boot.remove(); if (off) off(); };
   off = Pad.onFrame(t => {
-    if (!t0) t0 = t;
-    const e = t - t0;
+    if (!t0) t0 = last = t;
+    /* at the stall, the clock stops for as long as the typefaces are still on their way */
+    if (stage === 0 && !type && t - t0 - held >= WAIT + FILL * 0.38) held += t - last;
+    last = t;
+    const e = t - t0 - held;
     if (stage === 0 && e >= WAIT) {
       boot.classList.remove('is-waiting');
       const u = Math.min(1, (e - WAIT) / FILL);
