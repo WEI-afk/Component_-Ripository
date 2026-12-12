@@ -381,9 +381,9 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 @container (max-width:520px){.osk{gap:4px}.osk__key{height:42px;font-size:15px;border-radius:9px}.osk__key .glyph{display:none}}
 
 /* ── the second page: one screen, no wheel, pictures in place of sentences ───
-   Both cards sit side by side and fit the window. The left one is a grid: each
-   signal the components share, shown live, against the ten components. The
-   right one is the plan as icons and chips. */
+   The cards sit side by side and fit the window. The first shows the signals
+   the components share, each one live. The second is the plan as icons and
+   chips. The third is the ring-based progress card. */
 [data-page="system"] .reel,[data-page="system"] .flat{display:none}
 [data-page="system"] .drum{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:100vh;max-width:1560px;margin:0 auto;padding:0 48px 84px}
 [data-page="system"] .top{padding-top:64px}
@@ -400,20 +400,13 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 .mini .tiles{gap:10px}
 .mini .tile{min-height:96px;gap:16px;padding:12px}
 .mini .hold{padding:0 16px;gap:12px}
-.matrix{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
-.matrix__name{width:140px}
-.matrix thead th{padding:0 0 9px;font:500 11px/1.35 var(--mono);text-transform:uppercase;text-align:center;vertical-align:bottom;color:var(--mute)}
-.matrix thead b{display:block;font-size:12px;font-weight:500;color:var(--fg)}
-.matrix thead span{display:block}
-.matrix tbody th,.matrix tbody td{height:32px;padding:0;border-top:1px solid var(--edge)}
-.matrix tbody th{font-size:15px;font-weight:500;text-align:left;white-space:nowrap}
-.matrix__sig{display:flex;align-items:center;gap:13px}
-.matrix tbody td{text-align:center;line-height:0}
-.matrix tbody td::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.16)}
-.matrix tbody td.on::before{width:10px;height:10px;background:var(--white)}
-.matrix__look td::before{display:none!important}
-.matrix__look td{line-height:1.2}
-.look{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-left:10px;font:500 11px/1 var(--mono);text-transform:uppercase;color:var(--mute)}
+/* the eight signals every component shares, each shown the way a control shows it */
+#language{grid-template-rows:auto minmax(0,1fr) auto}
+.signals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(112px,1fr);gap:8px;min-height:0;margin:0;padding:0;list-style:none}
+.signals li{display:grid;justify-items:center;align-content:center;gap:30px;font-size:15px;font-weight:500;white-space:nowrap}
+.signals .sig{scale:1.8}
+.lookrow{padding-top:18px;border-top:1px solid var(--edge)}
+.look{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font:500 11px/1 var(--mono);text-transform:uppercase;color:var(--mute)}
 .look>span{display:inline-flex;align-items:center;gap:7px}
 .sw{width:14px;height:14px;border-radius:4px}
 .sw--surface{background:var(--card);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
@@ -441,7 +434,7 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 @keyframes sig-run{to{stroke-dashoffset:-100}}
 @keyframes sig-fill{0%{stroke-dasharray:0 100}70%,100%{stroke-dasharray:100 100}}
 @keyframes sig-bloom{0%,55%{opacity:0;transform:scale(1)}62%{opacity:.9;transform:scale(1.05)}100%{opacity:0;transform:scale(1.55)}}
-@keyframes sig-press{0%,35%,75%,100%{scale:1;filter:none}45%,65%{scale:.82;filter:brightness(.66)}}
+@keyframes sig-press{0%,35%,75%,100%{transform:scale(1);filter:none}45%,65%{transform:scale(.82);filter:brightness(.66)}}
 /* the plan */
 .plan{display:grid;align-content:space-evenly;gap:22px}
 .plan dt{margin-bottom:12px;font:500 12px/1 var(--mono);text-transform:uppercase;color:var(--mute)}
@@ -456,9 +449,8 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 .pill b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mute);font-size:11px;font-weight:600;color:var(--fg)}
 /* a window too narrow for three columns: the progress card drops below the other two, and the page scrolls */
 @media (max-width:1180px){[data-page="system"] .cards{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);max-height:none}[data-page="system"] #progress{grid-column:1 / -1}}
-@container (max-width:560px){.matrix thead span{display:none}.matrix__name{width:128px}.matrix tbody th{font-size:14px}}
+@container (max-width:400px){.signals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:300px){.board h3,.mini h3{font-size:20px}.plan{gap:18px}.plan dt{margin-bottom:10px}.flow{gap:6px}.flow__to{width:14px;height:14px}.appicon{width:44px;height:44px}.pill{height:32px;gap:6px;padding:0 8px 0 7px;font-size:12px}.mini .tile{padding:10px}.mini .tile__name{font-size:15px}}
-@container (max-width:430px){.matrix__name{width:104px}.matrix__sig{gap:8px}.matrix tbody th{font-size:13px}}
 
 /* ── 10 text input ──────────────────────────────────────────── */
 .composer-wrap{position:relative;max-width:680px;width:100%}
@@ -571,7 +563,6 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
   .top__title{font-size:min(54px,11.6cqi)}
   [data-page="system"] .drum{display:block;height:auto;min-height:0;padding:0 16px 150px}
   [data-page="system"] .cards{max-height:none}
-  .matrix{height:auto}
   [data-page="system"] .top{padding-top:40px}
   [data-page="system"] .top__title{font-size:min(54px,11.6cqi)}
   [data-page="system"] .cards{grid-template-columns:minmax(0,1fr)}
