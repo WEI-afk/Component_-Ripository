@@ -12,6 +12,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let booting = !!document.querySelector('[data-boot]');   // the loading bar is up: the pad waits for it
 
 /* ── icons ─────────────────────────────────────────────────── */
 const ICONS = {
@@ -171,12 +172,15 @@ const Pad = (() => {
     glider.classList.toggle('is-held', el.classList.contains('is-pressed'));
     if (!shown) { glider.classList.add('on'); shown = true; }
   }
-  /* one loop, restarted if it has gone quiet (a tab that was in the background, for one) */
+  /* one loop, restarted if it has gone quiet (a tab that was in the background, for one); other
+     things that run by the frame, the loading bar for one, ride on it */
+  const perFrame = [];
+  const onFrame = f => { perFrame.push(f); wake(); return () => { const i = perFrame.indexOf(f); if (i >= 0) perFrame.splice(i, 1); }; };
   function wake() {
     if (performance.now() - lastWall < 250) return;
     lastWall = performance.now();
     const id = ++loop;
-    const run = t => { if (id !== loop) return; requestAnimationFrame(run); frame(t); };
+    const run = t => { if (id !== loop) return; requestAnimationFrame(run); frame(t); perFrame.slice().forEach(f => f(t)); };
     requestAnimationFrame(run);
   }
 
@@ -352,7 +356,7 @@ const Pad = (() => {
   /* keyboard */
   const DIRS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   document.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (booting || e.metaKey || e.ctrlKey || e.altKey) return;
     if (typing()) {
       if (e.key === 'Escape') { e.preventDefault(); document.activeElement.blur(); }
       return;
@@ -374,6 +378,7 @@ const Pad = (() => {
   function poll(t) {
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
     if (!gp) { padOn = false; return; }
+    if (booting) { requestAnimationFrame(poll); return; }
     const on = n => !!(gp.buttons[n] && gp.buttons[n].pressed);
     const x = gp.axes[0] || 0, y = gp.axes[1] || 0;
     const dir = on(14) || x < -0.55 ? 'l' : on(15) || x > 0.55 ? 'r' : on(12) || y < -0.55 ? 'u' : on(13) || y > 0.55 ? 'd' : '';
@@ -399,9 +404,11 @@ const Pad = (() => {
   addEventListener('gamepadconnected', () => { if (!padOn) { padOn = true; requestAnimationFrame(poll); } });
 
   addEventListener('resize', refit);
+  addEventListener('resize', wake);
+  document.addEventListener('visibilitychange', wake);
   $$('[data-f]').forEach(adopt);
 
-  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, cur: () => cur, typing, movedAt: () => movedAt };
+  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, onFrame, cur: () => cur, typing, movedAt: () => movedAt };
 })();
 
 /* ── shared pieces ─────────────────────────────────────────── */
@@ -1114,6 +1121,36 @@ document.body.classList.add('reel-on');
   mark();
   const want = pages.findIndex(p => `#${p.dataset.page}` === location.hash);
   if (want > 0) go(want, true);
+})();
+
+/* ── loading: the first thing on landing ───────────────────────
+   A bar the visitor waits on before the content shows: it searches (indeterminate), fills with a
+   percentage (determinate), turns white (completed), and then the frame opens on the page. Nothing
+   heavy is being fetched, so the wait is staged: about two and a half seconds, at an uneven pace
+   with one stall, the way loading goes. Add ?noload to the address to skip it while working. */
+(() => {
+  const boot = $('[data-boot]');
+  if (!boot) { booting = false; return; }
+  if (/[?&]noload\b/.test(location.search)) { boot.remove(); booting = false; return; }
+  const bar = $('[data-boot-bar]', boot), pct = $('[data-boot-pct]', boot);
+  const WAIT = reduceMotion ? 0 : 520, FILL = reduceMotion ? 500 : 1500, HOLD = 300, OUT = 520;
+  const pace = [[0, 0], [0.22, 0.31], [0.38, 0.36], [0.66, 0.82], [0.8, 0.86], [1, 1]];
+  const at = u => { for (let i = 1; i < pace.length; i++) if (u <= pace[i][0]) { const [u0, p0] = pace[i - 1], [u1, p1] = pace[i]; return p0 + (p1 - p0) * ((u - u0) / (u1 - u0)); } return 1; };
+  const set = p => { boot.style.setProperty('--p', p.toFixed(4)); const n = Math.round(p * 100); pct.textContent = n; bar.setAttribute('aria-valuenow', String(n)); };
+  let t0 = 0, stage = 0, off = null;   // 0 searching or filling · 1 done, held a moment · 2 opening · 3 gone
+  const gone = () => { if (stage === 3) return; stage = 3; booting = false; boot.remove(); if (off) off(); };
+  off = Pad.onFrame(t => {
+    if (!t0) t0 = t;
+    const e = t - t0;
+    if (stage === 0 && e >= WAIT) {
+      boot.classList.remove('is-waiting');
+      const u = Math.min(1, (e - WAIT) / FILL);
+      set(at(u));
+      if (u >= 1) { boot.classList.add('is-done'); stage = 1; }
+    } else if (stage === 1 && e >= WAIT + FILL + HOLD) { boot.classList.add('is-out'); booting = false; stage = 2; }
+    else if (stage === 2 && e >= WAIT + FILL + HOLD + OUT) gone();
+  });
+  setTimeout(gone, WAIT + FILL + HOLD + OUT + 3000);   // never leave the page covered if frames stop coming
 })();
 
 /* something is always in focus: the first card of the page that is showing */

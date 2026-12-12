@@ -21,18 +21,18 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 
 | # | Component | Brief | What it covers |
 |---|-----------|-------|----------------|
-| 01 | Loading | Week 1 | Indeterminate and determinate; zero, progress, completed |
-| 02 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action |
-| 03 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
-| 04 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
-| 05 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand |
-| 06 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
-| 07 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
-| 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
-| 09 | Navigation | Week 9 | Quick-access deck that folds to a rail, with a gliding focus box; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
-| 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector |
+| – | Loading | Week 1 | A loading bar on first landing: it searches (indeterminate), fills with a percentage (determinate) and turns white (completed) before the page shows. The ring-based version (file tiles, hold to confirm; zero, progress, completed) is the Progress card on the second page |
+| 01 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action |
+| 02 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
+| 03 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
+| 04 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand |
+| 05 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
+| 06 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
+| 07 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
+| 08 | Navigation | Week 9 | Quick-access deck that folds to a rail; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
+| 09 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector |
 
-The page itself is driven by the controller. The ten components sit on a wheel at the left edge, a curved ruler with one tick per component. Up and down roll the wheel, and the card on the middle line is the one in focus; the cards above and below fall soft. A (or right) steps into that card and B steps back out. Scrolling the page rolls the wheel too, and on a narrow screen the same list lies flat across the top.
+The page itself is driven by the controller. Nine of the components sit on a wheel at the left edge, a curved ruler with one tick per component; the loading bar plays before them. Up and down roll the wheel, and the card on the middle line is the one in focus; the cards above and below fall soft. A (or right) steps into that card and B steps back out. Scrolling the page rolls the wheel too, and on a narrow screen the same list lies flat across the top.
 
 ## Controls
 
@@ -60,3 +60,5 @@ Open `index.html` in a browser, or serve the folder:
 ```bash
 python3 -m http.server 5186
 ```
+
+The page opens on the loading bar. Add `?noload` to the address to skip it while working.
