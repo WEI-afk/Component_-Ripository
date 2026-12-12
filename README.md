@@ -21,12 +21,12 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 
 | # | Component | Brief | What it covers |
 |---|-----------|-------|----------------|
-| – | Loading | Week 1 | A loading bar on first landing: it searches (indeterminate), fills with a percentage (determinate) and turns white (completed) before the page shows. The ring-based version (file tiles, hold to confirm; zero, progress, completed) is the Progress card on the second page |
+| – | Loading | Week 1 | A loading page on first landing: a ruler of ticks searches (indeterminate), fills with a percentage on its needle (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does. The ring-based version (file tiles, hold to confirm; zero, progress, completed) is the Progress card on the second page |
 | 01 | Navigation | Week 9 | Quick-access deck that folds to a rail; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
 | 02 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action |
 | 03 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
 | 04 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
-| 05 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand |
+| 05 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand; rows with a choice of values, stepped with left and right |
 | 06 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
 | 07 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
 | 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |

@@ -8,18 +8,67 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;display=block">
-<link rel="stylesheet" href="styles.css?v=38">
-<script src="app.js?v=27" defer></script>
+<link rel="stylesheet" href="styles.css?v=39">
+<script src="app.js?v=28" defer></script>
 </head>
 <body>
 <i class="bar bar--top" aria-hidden="true"></i>
 <i class="bar bar--bottom" aria-hidden="true"></i>
 <div class="boot is-waiting" data-boot>
   <p class="boot__name" aria-hidden="true">Focus Mode</p>
-  <div class="boot__row">
-    <div class="boot__bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-boot-bar><i></i></div>
-    <p class="boot__pct" aria-hidden="true"><span data-boot-pct>0</span>%</p>
+  <div class="boot__pad" aria-hidden="true">
+    <svg class="pad" viewBox="0 0 760 420">
+      <text class="pad__view" x="380" y="24" text-anchor="middle">Top</text>
+      <g class="pad__line">
+        <rect x="250" y="56" width="260" height="46" rx="23"/>
+        <rect class="pad__cut" x="268" y="40" width="90" height="23" rx="10"/>
+        <rect class="pad__cut" x="402" y="40" width="90" height="23" rx="10"/>
+      </g>
+      <text class="pad__key" x="313" y="56" text-anchor="middle">L</text>
+      <text class="pad__key" x="447" y="56" text-anchor="middle">R</text>
+      <g class="pad__lead"><path d="M268 51.500H170M492 51.500H590"/></g>
+      <text class="pad__label" x="160" y="55.500" text-anchor="end">Previous page</text>
+      <text class="pad__label" x="600" y="55.500">Next page</text>
+      <g transform="translate(0 128)">
+        <text class="pad__view" x="380" y="44" text-anchor="middle">Front</text>
+        <g class="pad__line">
+          <path d="M300 70C270 70 248 84 238 112L214 196C204 232 222 254 246 250C266 246 278 226 292 206L302 194H458L468 206C482 226 494 246 514 250C538 254 556 232 546 196L522 112C512 84 490 70 460 70Z"/>
+          <circle cx="290" cy="116" r="22"/><circle cx="290" cy="116" r="13"/>
+          <path d="M330 142h12v12h12v12h-12v12h-12v-12h-12v-12h12z"/>
+          <circle cx="424" cy="160" r="22"/><circle cx="424" cy="160" r="13"/>
+          <circle cx="470" cy="96" r="10"/><circle cx="470" cy="136" r="10"/><circle cx="450" cy="116" r="10"/><circle cx="490" cy="116" r="10"/>
+          <circle cx="366" cy="112" r="4"/><circle cx="394" cy="112" r="4"/>
+        </g>
+        <text class="pad__key" x="470" y="100" text-anchor="middle">Y</text>
+        <text class="pad__key" x="470" y="140" text-anchor="middle">A</text>
+        <text class="pad__key" x="450" y="120" text-anchor="middle">X</text>
+        <text class="pad__key" x="490" y="120" text-anchor="middle">B</text>
+        <g class="pad__lead">
+          <path d="M268 116H170"/>
+          <path d="M336 178V262"/>
+          <path d="M424 182V262"/>
+          <path d="M450 106V82M470 86V82M450 82H590"/>
+          <path d="M500 116H590"/>
+          <path d="M477 143.500L485 150H590"/>
+        </g>
+        <text class="pad__label" x="160" y="120" text-anchor="end">Move</text>
+        <text class="pad__label" x="336" y="280" text-anchor="middle">Move</text>
+        <text class="pad__label" x="424" y="280" text-anchor="middle">Topic</text>
+        <text class="pad__label" x="600" y="86"><tspan class="pad__k">X Y</tspan> Shortcut</text>
+        <text class="pad__label" x="600" y="120"><tspan class="pad__k">B</tspan> Back</text>
+        <text class="pad__label" x="600" y="154"><tspan class="pad__k">A</tspan> Select</text>
+      </g>
+    </svg>
   </div>
+  <ul class="boot__keys">
+    <li><span class="glyph" aria-hidden="true">A</span><span class="sr">A: </span>Select</li>
+    <li><span class="glyph" aria-hidden="true">B</span><span class="sr">B: </span>Back</li>
+    <li><span class="glyph" aria-hidden="true">X</span><span class="glyph" aria-hidden="true">Y</span><span class="sr">X and Y: </span>Shortcut</li>
+    <li><span class="ico" data-icon="dpad" aria-hidden="true"></span><span class="sr">D-pad or left stick: </span>Move</li>
+    <li><span class="glyph glyph--stick" aria-hidden="true">R</span><span class="sr">Right stick: </span>Topic</li>
+    <li><span class="key" aria-hidden="true">L</span><span class="key" aria-hidden="true">R</span><span class="sr">L and R: </span>Page</li>
+  </ul>
+  <div class="boot__bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-boot-bar><i><b class="boot__pct" aria-hidden="true"><span data-boot-pct>0</span>%</b></i></div>
 </div>
 <noscript><style>.boot{display:none}</style></noscript>
 
@@ -149,9 +198,9 @@
       <button type="button" class="row" data-f data-a="Select"><span class="row__lead row__lead--thumb"></span><span class="row__text"><span class="row__title">Gallery</span><span class="row__sub">12 screenshots, 2 clips</span></span><span class="row__trail ico" data-icon="star"></span></button>
       <button type="button" class="row" data-f data-a="Expand" data-expand aria-expanded="false" aria-controls="sub-display"><span class="row__text"><span class="row__title">Display</span></span><span class="row__trail ico" data-icon="chev-d"></span></button>
       <div class="sub" id="sub-display" data-b="Collapse" hidden>
-        <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">Contrast</span></span><span class="row__meta">Standard</span></button>
-        <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">Text size</span></span><span class="row__meta">Medium</span></button>
-        <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">Safe area</span></span><span class="row__meta">100%</span></button>
+        <button type="button" class="row row--pick" data-f data-a="Change" data-pick="Low|Standard|High"><span class="row__text"><span class="row__title">Contrast</span></span><span class="pick"><span class="pick__arrow ico" data-icon="chev-l" data-step="-1"></span><span class="row__meta pick__value" data-pick-value>Standard</span><span class="pick__arrow ico" data-icon="chev-r" data-step="1"></span></span></button>
+        <button type="button" class="row row--pick" data-f data-a="Change" data-pick="Small|Medium|Large"><span class="row__text"><span class="row__title">Text size</span></span><span class="pick"><span class="pick__arrow ico" data-icon="chev-l" data-step="-1"></span><span class="row__meta pick__value" data-pick-value>Medium</span><span class="pick__arrow ico" data-icon="chev-r" data-step="1"></span></span></button>
+        <button type="button" class="row row--pick" data-f data-a="Change" data-pick="90%|95%|100%"><span class="row__text"><span class="row__title">Safe area</span></span><span class="pick"><span class="pick__arrow ico" data-icon="chev-l" data-step="-1"></span><span class="row__meta pick__value" data-pick-value>100%</span><span class="pick__arrow ico" data-icon="chev-r" data-step="1"></span></span></button>
       </div>
       <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">About</span></span><span class="row__meta">Version 1.0</span></button>
     </div>
@@ -354,7 +403,7 @@
       <tr><th scope="row"><span class="matrix__sig"><i class="sig sig--chosen" aria-hidden="true"><svg class="sig__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Chosen</span></th><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td></tr>
       <tr><th scope="row"><span class="matrix__sig"><i class="sig sig--working" aria-hidden="true"><svg viewBox="0 0 36 36" aria-hidden="true"><rect class="sig__ring sig__ring--dim" x="2" y="2" width="32" height="32" rx="10" pathLength="100"/><rect class="sig__run" x="2" y="2" width="32" height="32" rx="10" pathLength="100"/></svg></i>Working</span></th><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td></tr>
       <tr><th scope="row"><span class="matrix__sig"><i class="sig sig--holding" aria-hidden="true"><svg viewBox="0 0 36 36" aria-hidden="true"><rect class="sig__ring sig__ring--dim" x="2" y="2" width="32" height="32" rx="10" pathLength="100"/><rect class="sig__fill" x="2" y="2" width="32" height="32" rx="10" pathLength="100"/></svg></i>Holding</span></th><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td></tr>
-      <tr><th scope="row"><span class="matrix__sig"><i class="sig sig--done" aria-hidden="true"><svg viewBox="0 0 36 36" aria-hidden="true"><rect class="sig__ring" x="2" y="2" width="32" height="32" rx="10" pathLength="100"/></svg></i>Done</span></th><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td></tr>
+      <tr><th scope="row"><span class="matrix__sig"><i class="sig sig--done" aria-hidden="true"><svg viewBox="0 0 36 36" aria-hidden="true"><rect class="sig__ring" x="2" y="2" width="32" height="32" rx="10" pathLength="100"/></svg></i>Done</span></th><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td><td><span class="sr">No</span></td><td class="on"><span class="sr">Yes</span></td><td><span class="sr">No</span></td></tr>
       <tr><th scope="row"><span class="matrix__sig"><i class="sig sig--keys" aria-hidden="true"><span class="glyph">A</span><span class="glyph">B</span></i>In and out</span></th><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td><td class="on"><span class="sr">Yes</span></td></tr>
       <tr class="matrix__look"><th scope="row"><span class="matrix__sig"><i class="sig sig--look" aria-hidden="true">Aa</i>Look</span></th><td colspan="10"><span class="look"><span><i class="sw sw--surface"></i>Surface</span><span><i class="sw sw--accent"></i>Focus</span><span><i class="sw sw--white"></i>Chosen</span><span><i class="sw sw--danger"></i>Delete</span><span><b class="look__sans">Aa</b>Sans</span><span><b class="look__mono">01</b>Mono</span></span></td></tr>
     </tbody>

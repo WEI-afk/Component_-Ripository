@@ -662,6 +662,35 @@ $$('.slider').forEach(el => {
     l.addEventListener('pad:back', e => { e.preventDefault(); show('root', 'out', origin); });
     $('[data-up]', l).addEventListener('click', () => show('root', 'out', origin));
   });
+  /* a row with more than one value: A opens it and arrows appear either side of the value; left and right
+     step through, A keeps the new value, B puts the old one back. The same model as a grabbed slider. */
+  $$('[data-pick]', list).forEach(row => {
+    const opts = row.dataset.pick.split('|'), out = $('[data-pick-value]', row), arrows = $$('[data-step]', row);
+    let at = Math.max(0, opts.indexOf(out.textContent)), before = at, on = false;
+    const paint = () => { out.textContent = opts[at]; arrows[0].classList.toggle('is-end', at === 0); arrows[1].classList.toggle('is-end', at === opts.length - 1); };
+    function pick(open, revert) {
+      if (open === on) return;
+      on = open;
+      row.classList.toggle('is-picking', on);
+      Pad.done(row, on);
+      if (on) before = at; else if (revert) { at = before; paint(); }
+      row.dataset.a = on ? 'Set' : 'Change';
+      if (on) row.dataset.b = 'Put back'; else delete row.dataset.b;
+      Pad.hud();
+    }
+    function step(d) {
+      const n = clamp(at + d, 0, opts.length - 1);
+      if (n === at) return;
+      at = n; paint();
+      const arrow = arrows[d < 0 ? 0 : 1];
+      if (arrow.animate && !reduceMotion) arrow.animate([{ transform: `translateX(${d * 4}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    }
+    row.addEventListener('click', e => { const a = e.target.closest ? e.target.closest('[data-step]') : null; if (a && on) step(+a.dataset.step); else pick(!on); });
+    row.addEventListener('pad:dir', e => { if (!on) return; e.preventDefault(); if (e.detail.dx) step(e.detail.dx); });
+    row.addEventListener('pad:back', e => { if (on) { e.preventDefault(); e.stopPropagation(); pick(false, true); } });
+    row.addEventListener('pad:blur', () => pick(false));
+    paint();
+  });
   $$('[data-expand]', list).forEach(b => {
     const sub = document.getElementById(b.getAttribute('aria-controls'));
     const toggle = on => { b.setAttribute('aria-expanded', String(on)); sub.hidden = !on; b.dataset.a = on ? 'Collapse' : 'Expand'; Pad.hud(); };
@@ -1208,7 +1237,8 @@ document.body.classList.add('reel-on');
 /* ── loading: the first thing on landing ───────────────────────
    A bar the visitor waits on before the content shows: it searches (indeterminate), fills with a
    percentage (determinate), turns white (completed), and then the frame opens on the page. The
-   pace is staged, about two and a half seconds with one stall, but the bar holds at its stall
+   wait is used to show the controller and what each button does, so it is unhurried: the pace is
+   staged, about five seconds with one stall, and the bar holds at its stall
    until the name's typeface has arrived (for at most four seconds), so the page never opens in the
    wrong type. Add ?noload to the address to skip it while working. */
 (() => {
@@ -1216,7 +1246,7 @@ document.body.classList.add('reel-on');
   if (!boot) { booting = false; return; }
   if (/[?&]noload\b/.test(location.search)) { boot.remove(); booting = false; return; }
   const bar = $('[data-boot-bar]', boot), pct = $('[data-boot-pct]', boot);
-  const WAIT = reduceMotion ? 0 : 520, FILL = reduceMotion ? 500 : 1500, HOLD = 300, OUT = 520;
+  const WAIT = reduceMotion ? 0 : 600, FILL = reduceMotion ? 1600 : 3300, HOLD = 500, OUT = 520;
   const pace = [[0, 0], [0.22, 0.31], [0.38, 0.36], [0.66, 0.82], [0.8, 0.86], [1, 1]];
   const at = u => { for (let i = 1; i < pace.length; i++) if (u <= pace[i][0]) { const [u0, p0] = pace[i - 1], [u1, p1] = pace[i]; return p0 + (p1 - p0) * ((u - u0) / (u1 - u0)); } return 1; };
   const set = p => { boot.style.setProperty('--p', p.toFixed(4)); const n = Math.round(p * 100); pct.textContent = n; bar.setAttribute('aria-valuenow', String(n)); };

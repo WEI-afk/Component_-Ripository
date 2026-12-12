@@ -44,24 +44,46 @@ a{color:inherit;text-decoration:none}
 @keyframes bloom{from{opacity:1;stroke-width:3}to{opacity:0;stroke-width:34}}
 
 /* ── loading: the first thing on landing ─────────────────────
-   A bar the visitor waits on before the content shows. It searches, fills with
-   a percentage, turns white when it is done, and then the frame opens on the
-   page. The black bars are closed for as long as it runs. */
-.boot{position:fixed;inset:0;z-index:14;display:grid;place-content:center;justify-items:center;gap:28px;background:radial-gradient(90% 70vh at 50% 0,#171B30 0,#090A10 70%) no-repeat #090A10;transition:opacity .5s var(--ease),visibility 0s .5s;animation:boot-safety 0s 12s forwards}
+   The visitor waits here before the content shows, and the wait is used: the
+   controller is drawn in two views, top and front, with what each button does.
+   The bar is the wheel's ruler laid flat. Ticks light from the left, a needle
+   marks the place and carries the percentage, and at the end it all turns
+   white and the frame opens. The black bars stay closed while it runs. */
+.boot{position:fixed;inset:0;z-index:14;display:grid;place-content:center;justify-items:center;gap:22px;padding:7vh 20px;background:radial-gradient(90% 70vh at 50% 0,#171B30 0,#090A10 70%) no-repeat #090A10;transition:opacity .5s var(--ease),visibility 0s .5s;animation:boot-safety 0s 16s forwards}
 .boot.is-out{opacity:0;visibility:hidden}
 @keyframes boot-safety{to{visibility:hidden}}
-.boot__name{font-size:56px;line-height:1}
-.boot__row{display:grid;justify-items:center;gap:14px;width:min(420px,76vw)}
-.boot__bar{position:relative;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.13);overflow:hidden}
-.boot__bar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);border-radius:2px;background:var(--glow);transition:background .2s}
-.boot.is-waiting .boot__bar i{width:28%;animation:boot-run 1.05s cubic-bezier(.6,0,.4,1) infinite}
-@keyframes boot-run{from{translate:-100% 0}to{translate:358% 0}}
-.boot.is-done .boot__bar i{background:var(--white)}
-.boot__pct{font:500 13px/1 var(--mono);text-align:center;color:var(--mute);font-variant-numeric:tabular-nums;transition:color .2s,opacity .2s}
-.boot.is-waiting .boot__pct{opacity:0}
+.boot__name{font-size:52px;line-height:1}
+.boot__pad{width:min(760px,92vw);overflow:hidden}
+.pad{display:block;width:100%;height:auto;max-height:50vh;overflow:visible}
+.pad__line{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linejoin:round;opacity:.86}
+.pad__cut{fill:#0E1019}
+.pad__lead{fill:none;stroke:var(--fg);stroke-width:1;opacity:.3}
+.pad text{font:500 12px var(--mono);text-transform:uppercase;fill:var(--mute)}
+.pad .pad__key{font:600 11px var(--mono);fill:var(--fg)}
+.pad .pad__k{fill:var(--fg);font-weight:600}
+.pad .pad__view{font-size:11px;opacity:.7}
+.boot__keys{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;list-style:none;margin:0;padding:0}
+.boot__bar{position:relative;width:min(482px,82vw);height:18px;margin-top:26px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,transparent 2px 10px) left bottom/100% 9px no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,transparent 2px 50px) left bottom/100% 100% no-repeat}
+.boot__bar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);background:repeating-linear-gradient(90deg,var(--fg) 0 2px,transparent 2px 10px) left bottom/482px 9px no-repeat,repeating-linear-gradient(90deg,var(--fg) 0 2px,transparent 2px 50px) left bottom/482px 100% no-repeat}
+.boot__bar i::after{content:"";position:absolute;right:-1px;top:-7px;bottom:0;width:2px;border-radius:1px;background:var(--glow);transition:background .2s}
+.boot__pct{position:absolute;right:0;bottom:calc(100% + 13px);translate:50% 0;font:500 13px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap}
+/* searching: a window of lit ticks sweeps the ruler; the ticks themselves stay put */
+.boot.is-waiting .boot__bar i{width:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent) 0 0/96px 100% no-repeat;mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent) 0 0/96px 100% no-repeat;animation:boot-sweep 1.15s cubic-bezier(.5,0,.5,1) infinite}
+.boot.is-waiting .boot__bar i::after,.boot.is-waiting .boot__pct{opacity:0}
+@keyframes boot-sweep{from{-webkit-mask-position:-96px 0;mask-position:-96px 0}to{-webkit-mask-position:calc(100% + 96px) 0;mask-position:calc(100% + 96px) 0}}
+.boot.is-done .boot__bar i{background:repeating-linear-gradient(90deg,var(--white) 0 2px,transparent 2px 10px) left bottom/482px 9px no-repeat,repeating-linear-gradient(90deg,var(--white) 0 2px,transparent 2px 50px) left bottom/482px 100% no-repeat}
+.boot.is-done .boot__bar i::after{background:var(--white)}
 .boot.is-done .boot__pct{color:var(--white)}
 body:has(.boot:not(.is-out)) .bar{height:5.5vh}
 body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages{visibility:hidden}
+/* a narrow screen has no room for the labels round the drawing: the drawing fills the width and the same six
+   meanings sit in a list under it */
+@media (max-width:700px){
+  .pad{width:212%;max-width:none;margin-left:-56%}
+  .pad__lead,.pad .pad__label{display:none}
+  .boot__keys{position:static;width:auto;height:auto;overflow:visible;clip-path:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;font-size:13px;color:var(--mute)}
+  .boot__keys li{display:inline-flex;align-items:center;gap:7px}
+}
 
 /* ── frame: letterbox and controller hints ──────────────────── */
 .bar{position:fixed;left:0;right:0;height:0;background:#000000;z-index:15;pointer-events:none;transition:height .7s var(--heavy)}
@@ -249,6 +271,15 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .sub .row{min-height:48px}
 @keyframes sub-in{from{opacity:0;transform:translateY(-8px);filter:blur(4px)}}
 .row--up{color:var(--fg);font-weight:600}
+/* a row with more than one value: A opens it, arrows appear either side, left and right step through */
+.pick{flex:none;display:inline-flex;align-items:center}
+.pick__value{min-width:0;text-align:right;transition:min-width .3s var(--ease),color .2s}
+.pick__arrow{width:0;height:18px;opacity:0;overflow:hidden;transition:width .3s var(--ease),opacity .2s,margin .3s var(--ease)}
+.row.is-picking .pick__arrow{width:18px;opacity:1}
+.row.is-picking .pick__arrow:first-child{margin-right:6px}
+.row.is-picking .pick__arrow:last-child{margin-left:6px}
+.row.is-picking .pick__arrow.is-end{opacity:.22}
+.row.is-picking .pick__value{min-width:9ch;text-align:center;color:var(--white)}
 
 /* ── 06 menu ────────────────────────────────────────────────── */
 /* a menu is a floating sheet of commands: plain rows, shortcuts on the right, and submenus that fly out beside their row */
@@ -542,7 +573,7 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
   [data-page="system"] .top__title{font-size:min(54px,11.6cqi)}
   [data-page="system"] .cards{grid-template-columns:minmax(0,1fr)}
   .board,.mini{padding:22px}
-  .boot__name{font-size:44px}
+  .boot__name{font-size:40px}
   body{padding-top:52px}
   .flat{top:52px}
   .pages{left:50%;right:auto;top:10px;transform:translateX(-50%);white-space:nowrap}
@@ -550,7 +581,7 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){
   .sig,.sig *{animation:none!important}
-  .boot.is-waiting .boot__bar i{animation:none;width:28%}
+  .boot.is-waiting .boot__bar i{animation:none;-webkit-mask-position:40% 0;mask-position:40% 0}
   .sig__run{stroke-dasharray:24 76}
   .sig__fill{stroke-dasharray:62 100}
   .sig__bloom{opacity:.5;transform:scale(1.3)}
