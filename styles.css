@@ -320,8 +320,11 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .deck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:44px;align-items:start}
 .side{position:relative;display:flex;flex-direction:column;width:320px;--ro:0px;transition:width .5s var(--heavy)}
 .side[data-collapsed="true"]{width:40px}
-.side__head{height:26px;font:500 12px/20px var(--mono);text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;transition:opacity .3s}
-.side__head~.side__head{margin-top:14px}
+/* spacing in the sidebar follows one rule, open or folded: 8px between the icons of a group, 24px between
+   groups. A group's name takes room only while it can be read; folded, it gives its room up, so the rail
+   has no gaps left over from labels that are no longer there. */
+.side__head{height:26px;font:500 12px/20px var(--mono);text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;transition:opacity .3s,height .5s var(--heavy),margin-top .5s var(--heavy)}
+.side__head~.side__head{margin-top:16px}
 .nv{display:flex;align-items:center;gap:16px;width:100%;height:48px;font-size:17px;line-height:24px;font-weight:500;color:var(--mute);white-space:nowrap;transition:color .14s}
 .nv__box{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);transition:scale .12s cubic-bezier(.3,1.3,.5,1),background .3s,color .2s,box-shadow .3s}
 .nv__box svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -343,10 +346,10 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .nv[data-count] .nv__box::after,.tab[data-count] .nv__box::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--white);box-shadow:0 0 0 2px var(--bg);opacity:0;transition:opacity .3s}
 .tab[data-count] .nv__box::after,.side[data-collapsed="true"] .nv[data-count] .nv__box::after{opacity:1}
 .nv>.ring,.tab>.ring{display:none}
-.nv--fold{margin-top:14px}
+.nv--fold{margin-top:16px}
 .side[data-collapsed="true"]>.nv>.nv__t,.side[data-collapsed="true"]>.nv>.nv__slot,.side[data-collapsed="true"]>.side__subwrap>.nv>.nv__t,.side[data-collapsed="true"]>.side__subwrap>.nv>.nv__slot{opacity:0;flex:0 0 0;width:0;min-width:0;padding:0;overflow:hidden}
 .side[data-collapsed="true"]>.nv,.side[data-collapsed="true"]>.side__subwrap>.nv{gap:0}
-.side[data-collapsed="true"] .side__head{opacity:0}
+.side[data-collapsed="true"] .side__head{opacity:0;height:0}
 /* the row that opened the colour choices keeps a quiet outline while they are open */
 [data-accent][aria-expanded="true"] .nv__box{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 /* Accent Color flies out beside its row */
