@@ -49,7 +49,7 @@ Typing in a text field takes over the keyboard; Esc hands it back.
 
 ## Tools and technical plan
 
-- Starts in Figma Design, then built in plain HTML, CSS and JavaScript. No build step and no libraries. Two web fonts, Geist and Geist Mono (the portfolio's typefaces), come from Google Fonts.
+- Starts in Figma Design, then built in plain HTML, CSS and JavaScript. No build step and no libraries. One web font, Big Shoulders Display, is used for the name only and comes from Google Fonts; everything else is in the visitor's system font.
 - `index.html` holds both pages (the ten components, and a one-screen page that shows the shared language and the tools), `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
 - Publish as a static site, for example GitHub Pages from the `main` branch root.
 

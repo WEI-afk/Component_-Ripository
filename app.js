@@ -1127,7 +1127,7 @@ document.body.classList.add('reel-on');
    A bar the visitor waits on before the content shows: it searches (indeterminate), fills with a
    percentage (determinate), turns white (completed), and then the frame opens on the page. The
    pace is staged, about two and a half seconds with one stall, but the bar holds at its stall
-   until the two typefaces have arrived (for at most four seconds), so the page never opens in the
+   until the name's typeface has arrived (for at most four seconds), so the page never opens in the
    wrong type. Add ?noload to the address to skip it while working. */
 (() => {
   const boot = $('[data-boot]');
@@ -1144,7 +1144,7 @@ document.body.classList.add('reel-on');
   const gone = () => { if (stage === 3) return; stage = 3; booting = false; boot.remove(); if (off) off(); };
   off = Pad.onFrame(t => {
     if (!t0) t0 = last = t;
-    /* at the stall, the clock stops for as long as the typefaces are still on their way */
+    /* at the stall, the clock stops for as long as the typeface is still on its way */
     if (stage === 0 && !type && t - t0 - held >= WAIT + FILL * 0.38) held += t - last;
     last = t;
     const e = t - t0 - held;

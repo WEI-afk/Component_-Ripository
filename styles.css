@@ -9,8 +9,9 @@
   --bg:#090A10;--card:#12141C;--lit:#1A1D2A;--lit2:#242838;
   --edge:rgba(255,255,255,.09);--line:rgba(255,255,255,.3);
   --fg:#E9EBF3;--mute:rgba(233,235,243,.68);--glow:#8EA2FF;--white:#FFFFFF;--ink:#0B0C12;--danger:#FFA3A3;
-  --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --display:"Big Shoulders Display","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);--heavy:cubic-bezier(.7,0,.2,1);
 }
 @property --glow{syntax:"<color>";inherits:true;initial-value:#8EA2FF}
@@ -49,7 +50,7 @@ a{color:inherit;text-decoration:none}
 .boot{position:fixed;inset:0;z-index:14;display:grid;place-content:center;justify-items:center;gap:28px;background:radial-gradient(90% 70vh at 50% 0,#171B30 0,#090A10 70%) no-repeat #090A10;transition:opacity .5s var(--ease),visibility 0s .5s;animation:boot-safety 0s 12s forwards}
 .boot.is-out{opacity:0;visibility:hidden}
 @keyframes boot-safety{to{visibility:hidden}}
-.boot__name{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.boot__name{font-size:56px;line-height:1}
 .boot__row{display:grid;justify-items:center;gap:14px;width:min(420px,76vw)}
 .boot__bar{position:relative;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.13);overflow:hidden}
 .boot__bar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);border-radius:2px;background:var(--glow);transition:background .2s}
@@ -339,7 +340,7 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 [data-page="system"] .reel,[data-page="system"] .flat{display:none}
 [data-page="system"] .drum{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:100vh;max-width:1560px;margin:0 auto;padding:0 48px 84px}
 [data-page="system"] .top{padding-top:64px}
-[data-page="system"] .top__title{font-size:min(64px,10.6cqi)}
+[data-page="system"] .top__title{font-size:min(64px,11.6cqi)}
 [data-page="system"] .cards{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);min-height:0;max-height:680px;margin-top:28px}
 [data-page="system"] .card{grid-column:auto}
 body.reel-on [data-page="system"] .card:not(.is-current){opacity:1;filter:none}
@@ -445,7 +446,10 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 .top{padding-top:80px;container-type:inline-size}
 .top h1,.top__title{font-size:112px;font-weight:600;letter-spacing:-.045em;line-height:.92}
 /* a page title longer than the column shrinks to stay on one line */
-.top__title{font-size:min(112px,10.6cqi);white-space:nowrap}
+.top__title{font-size:min(112px,11.6cqi);white-space:nowrap}
+/* the name is the one thing set in the display face: tall, condensed, heavy */
+.top h1,.boot__name{font-family:var(--display);font-weight:800;letter-spacing:0;text-transform:uppercase}
+.top h1{font-size:136px;line-height:.86}
 .top__lede{max-width:42ch;margin-top:26px;font-size:21px;line-height:1.45;color:var(--mute)}
 .top__lede b{color:var(--fg);font-weight:500}
 
@@ -516,16 +520,16 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
   .drum{margin-left:0;max-width:none;padding:0 16px}
   .card{padding:22px}
   .top{padding-top:40px}
-  .top h1{font-size:54px}
-  .top__title{font-size:min(54px,10.6cqi)}
+  .top h1{font-size:72px}
+  .top__title{font-size:min(54px,11.6cqi)}
   [data-page="system"] .drum{display:block;height:auto;min-height:0;padding:0 16px 150px}
   [data-page="system"] .cards{max-height:none}
   .matrix{height:auto}
   [data-page="system"] .top{padding-top:40px}
-  [data-page="system"] .top__title{font-size:min(54px,10.6cqi)}
+  [data-page="system"] .top__title{font-size:min(54px,11.6cqi)}
   [data-page="system"] .cards{grid-template-columns:minmax(0,1fr)}
   .board,.mini{padding:22px}
-  .boot__name{font-size:34px}
+  .boot__name{font-size:44px}
   body{padding-top:52px}
   .flat{top:52px}
   .pages{left:50%;right:auto;top:10px;transform:translateX(-50%);white-space:nowrap}
