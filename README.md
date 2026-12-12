@@ -30,7 +30,7 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 | 06 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
 | 07 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
 | 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
-| 09 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector |
+| 09 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector; an on-screen keyboard when the field is opened with a controller |
 
 The page itself is driven by the controller. Nine of the components sit on a wheel at the left edge, a curved ruler with one tick per component; the loading bar plays before them. Up and down roll the wheel, and the card on the middle line is the one in focus; the cards above and below fall soft. A (or right) steps into that card and B steps back out. Scrolling the page rolls the wheel too, and on a narrow screen the same list lies flat across the top.
 

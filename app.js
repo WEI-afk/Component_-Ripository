@@ -54,6 +54,9 @@ const ICONS = {
   wifi: 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1',
   'wifi-off': 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1M4 4l16 16',
   pause: 'M8 5v14M16 5v14',
+  shift: 'M12 4l8 9h-4.500v6h-7v-6H4z',
+  space: 'M4 10v4h16v-4',
+  backspace: 'M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17 9.500l-5 5M12 9.500l5 5',
   'arrow-r': 'M4 12h15M13 6l6 6-6 6',
   branch: 'M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a9 9 0 0 1-9 9',
   gamepad: 'M7.500 7h9a5.500 5.500 0 0 1 5.500 5.500V14a3 3 0 0 1-5.600 1.500L15.500 14h-7l-.900 1.500A3 3 0 0 1 2 14v-1.500A5.500 5.500 0 0 1 7.500 7zM7.500 9.500v3M6 11h3M16 10.200v.1M18 12v.1',
@@ -870,11 +873,90 @@ $$('.slider').forEach(el => {
   const grow = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight, 144)}px`; };   // one line up to six
   ta.addEventListener('input', () => { grow(); refresh(); });
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  /* ── the keyboard, for a controller ──────────────────────────
+     A on a field with a controller opens it under the composer. The field keeps the caret, so letters
+     go in where it stands and a real keyboard still works alongside. The focus outline travels across
+     the keys: A types, X deletes, Y is space, B or Done puts it away. */
+  const osk = $('[data-osk]', c), oskKeys = $$('.osk__key', osk), shiftKey = $('[data-fn="shift"]', osk);
+  let target = null, home = null, shifted = false, lastKey = null, how = '';
+  const fire = () => target.dispatchEvent(new Event('input', { bubbles: true }));
+  function put(text) {
+    const s = target.selectionStart == null ? target.value.length : target.selectionStart, e = target.selectionEnd == null ? s : target.selectionEnd;
+    target.setRangeText(text, s, e, 'end');
+    fire();
+  }
+  function erase() {
+    const s = target.selectionStart, e = target.selectionEnd;
+    if (s !== e) target.setRangeText('', s, e, 'end'); else if (s > 0) target.setRangeText('', s - 1, s, 'end');
+    fire();
+  }
+  function setShift(on) {
+    shifted = on;
+    shiftKey.setAttribute('aria-pressed', String(on));
+    oskKeys.forEach(k => { if (k.dataset.k) k.firstElementChild.textContent = on ? (k.dataset.shift || k.dataset.k.toUpperCase()) : k.dataset.k; });
+  }
+  function openOsk(input, f) {
+    target = input; home = f;
+    osk.hidden = false;
+    input.focus({ preventScroll: true });
+    Pad.refit();
+    Pad.focus((input === ta && lastKey) || oskKeys.find(k => k.dataset.k === 'g'), { scroll: true });   // the pad's focus, not the browser's: the caret stays in the field
+  }
+  function closeOsk(giveBack) {
+    if (osk.hidden) return;
+    const f = home, input = target;
+    osk.hidden = true; target = home = null;
+    setShift(false);
+    if (giveBack) { input.blur(); Pad.focus(f, { dom: true, scroll: true }); }
+  }
+  oskKeys.forEach(k => k.addEventListener('click', () => {
+    if (!target) return;
+    const fn = k.dataset.fn;
+    if (fn !== 'done' && fn !== 'shift') lastKey = k;   // reopening on Done would close it again at the next A
+    if (fn === 'shift') setShift(!shifted);
+    else if (fn === 'space') put(' ');
+    else if (fn === 'delete') erase();
+    else if (fn === 'done') closeOsk(true);
+    else { put(k.firstElementChild.textContent); if (shifted) setShift(false); }
+  }));
+  osk.addEventListener('mousedown', e => e.preventDefault());   // a click on a key must not take the caret out of the field
+  osk.addEventListener('pad:back', e => { e.preventDefault(); e.stopPropagation(); closeOsk(true); });
+  osk.addEventListener('pad:key', e => {
+    if (!target) return;
+    const k = $(`[data-fn="${e.detail.key === 'X' ? 'delete' : 'space'}"]`, osk);
+    if (e.detail.key === 'X') erase(); else put(' ');
+    Pad.flash(k);
+  });
+  /* the keys are a grid: left and right wrap along a row, up and down keep the column */
+  osk.addEventListener('pad:dir', e => {
+    e.preventDefault();
+    const at = Pad.cur();
+    if (!osk.contains(at)) return;
+    const mid = k => k.offsetLeft + k.offsetWidth / 2, ax = mid(at);
+    const tops = [...new Set(oskKeys.map(k => k.offsetTop))].sort((p, q) => p - q);
+    const rowOf = k => tops.indexOf(k.offsetTop), r = rowOf(at);
+    let next = null;
+    if (e.detail.dx) {
+      const row = oskKeys.filter(k => rowOf(k) === r).sort((p, q) => p.offsetLeft - q.offsetLeft);
+      next = row[(row.indexOf(at) + e.detail.dx + row.length) % row.length];
+    } else if (r + e.detail.dy >= 0 && r + e.detail.dy < tops.length) {
+      const row = oskKeys.filter(k => rowOf(k) === r + e.detail.dy);
+      next = row.find(k => k.offsetLeft <= ax && k.offsetLeft + k.offsetWidth >= ax) || row.reduce((best, k) => Math.abs(mid(k) - ax) < Math.abs(mid(best) - ax) ? k : best);
+    }
+    if (next) Pad.focus(next, { scroll: true });
+  });
+  /* focus going anywhere else puts the keyboard away */
+  document.addEventListener('pad:focus', e => { if (!osk.hidden && !osk.contains(e.target)) closeOsk(false); });
+
   $$('[data-field]', c).forEach(f => {
     const input = $('textarea,input', f);
-    f.addEventListener('click', () => input.focus());
+    f.addEventListener('pad:down', e => { how = e.detail.src; });
+    f.addEventListener('click', () => { if (how === 'pad') openOsk(input, f); else input.focus(); how = ''; });
     input.addEventListener('focus', () => { shell.classList.add('is-editing'); f.dataset.a = 'Typing'; f.dataset.b = 'Done'; Pad.hud(); });
-    input.addEventListener('blur', () => { shell.classList.remove('is-editing'); f.dataset.a = 'Type'; delete f.dataset.b; Pad.hud(); });
+    input.addEventListener('blur', () => {
+      shell.classList.remove('is-editing'); f.dataset.a = 'Type'; delete f.dataset.b; Pad.hud();
+      if (!osk.hidden && target === input) { const back = home; closeOsk(false); Pad.focus(back, { scroll: true }); }   // Esc on a real keyboard, or the window losing focus
+    });
   });
 
   function pop(which, on) {
@@ -888,7 +970,7 @@ $$('.slider').forEach(el => {
   modelBtn.addEventListener('click', () => pop('model', modelPop.hidden));
   [['add', addPop, addBtn], ['model', modelPop, modelBtn]].forEach(([which, p, b]) => {
     p.addEventListener('pad:back', e => { e.preventDefault(); e.stopPropagation(); pop(which, false); Pad.focus(b, { dom: true }); });
-    document.addEventListener('pad:focus', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) pop(which, false); });
+    document.addEventListener('pad:focus', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b && !(target && p.contains(target) && osk.contains(e.target))) pop(which, false); });
   });
 
   function addItem(it) {
