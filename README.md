@@ -44,8 +44,11 @@ The page itself is driven by the controller. Nine of the components sit on a whe
 | Right stick: next or previous component, from anywhere | Page Down and Page Up | Right stick down and up | Click a name on the wheel |
 | L and R: change the page | Q and E | L and R | Click a page name at the top |
 | Shortcuts in the menu | X, Y | X, Y | |
+| Music on or off | M | Options | Click the note at the top |
 
 Typing in a text field takes over the keyboard; Esc hands it back.
+
+With a controller the page also answers through the hands: a tick when the focus moves, a thud under A, a kick when a choice lands, a rumble that grows while a hold fills, and a bump at an edge. The music is made in the browser with the Web Audio API, note by note, with no audio file; it starts at the first press, since a page may not make sound before that.
 
 ## Tools and technical plan
 

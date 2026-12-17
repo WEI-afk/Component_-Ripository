@@ -54,6 +54,8 @@ const ICONS = {
   wifi: 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1',
   'wifi-off': 'M3 9.6a13.2 13.2 0 0 1 18 0M6.6 13.2a8.4 8.4 0 0 1 10.8 0M10.2 16.8a3 3 0 0 1 3.6 0M12 19.8v.1M4 4l16 16',
   pause: 'M8 5v14M16 5v14',
+  note: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
+  'note-off': 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM3 3l18 18',
   shift: 'M12 4l8 9h-4.500v6h-7v-6H4z',
   space: 'M4 10v4h16v-4',
   backspace: 'M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17 9.500l-5 5M12 9.500l5 5',
@@ -124,7 +126,25 @@ const Pad = (() => {
     hudBWrap.hidden = !label;
     if (label) hudB.textContent = label;
   }
-  const source = text => { if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
+  const source = text => { byPad = text.startsWith('Gamepad'); if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
+
+  /* ── vibration ───────────────────────────────────────────────
+     The controller answers through the hands as well: a tick when the focus moves, a soft thud under A, a
+     kick when a choice lands, a rumble that grows while a hold fills, a firm beat when something is done or
+     taken hold of, and a dull bump at an edge the focus cannot pass. Only while the controller is the thing
+     in use, and only where the browser and the pad can do it; everywhere else this does nothing. */
+  let byPad = false, lastBuzz = 0;
+  function buzz(strong, weak, ms, gap) {
+    if (!byPad) return;
+    const t = performance.now();
+    if (gap && t - lastBuzz < gap) return;
+    lastBuzz = t;
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
+    const act = gp && gp.vibrationActuator;
+    if (!act || !act.playEffect) return;
+    try { const p = act.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak }); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+  }
+  const tick = () => buzz(0, 0.26, 14, 30), bump = () => buzz(0.38, 0, 28, 60);
 
   /* ── the one focus outline ──────────────────────────────────
      Focus is a single outline that travels. It eases from the control it was on to the control it is
@@ -211,6 +231,7 @@ const Pad = (() => {
       if (watch) { watch.disconnect(); watch.observe(el); }
       hud();
       emit(el, 'pad:focus', { from: prev });
+      tick();
     }
     if (opt.dom && document.activeElement !== el) el.focus({ preventScroll: true });
     if (opt.scroll) {
@@ -265,17 +286,19 @@ const Pad = (() => {
     let next = null;
     if (scope) {
       next = search(cur, dx, dy, pool.filter(el => scope.contains(el)));
-      if (!next && scope.dataset.scope === 'trap') return;
+      if (!next && scope.dataset.scope === 'trap') { bump(); return; }
     }
     next = next || search(cur, dx, dy, pool);
     if (next) focus(next, { dom: true, scroll: true });
     else if (!card && isCard(cur) && dx > 0) enter(cur);   // at the wheel, right steps into the card the arrow points at
+    else bump();
   }
 
   function press(src) {
     if (!cur || pressed || !usable(cur)) return;
     pressed = cur;
     cur.classList.add('is-pressed');
+    buzz(0.3, 0.34, 34);
     emit(cur, 'pad:down', { src });
   }
   function release(src, click) {
@@ -286,8 +309,8 @@ const Pad = (() => {
     emit(el, 'pad:up', { src });
     if (click && el === cur && usable(el)) el.click();
   }
-  const back = () => cur && emit(cur, 'pad:back', null, true);
-  const turnPage = dir => document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } }));   // L and R
+  const back = () => { if (!cur) return; buzz(0, 0.3, 20); emit(cur, 'pad:back', null, true); };
+  const turnPage = dir => { buzz(0.2, 0.5, 60); document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } })); };   // L and R
   const turnTopic = dir => document.dispatchEvent(new CustomEvent('pad:topic', { detail: { dir } }));   // the right stick rolls the wheel
   const face = k => cur && emit(cur, 'pad:key', { key: k });
 
@@ -299,18 +322,20 @@ const Pad = (() => {
     document.body.classList.toggle('is-busy', working.size > 0);
     $$('.card').forEach(s => s.classList.toggle('is-working', [...working].some(x => s.contains(x))));
   }
-  function busy(el, on) { el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
+  function busy(el, on) { if (on && !el.classList.contains('is-busy')) buzz(0.22, 0.16, 180); el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
   function fill(el, f) {
     const on = f != null;
     const r = el.querySelector(':scope > .ring .ring__fill');
     if (on && !el.classList.contains('is-filling')) fit(el);
     el.classList.toggle('is-filling', on);
+    if (on) buzz(0.12 + f * 0.6, 0.2 + f * 0.5, 120, 80);
     el.style.setProperty('--v', on ? f.toFixed(3) : '0');
     if (r) r.style.strokeDasharray = on ? `${(f * 100).toFixed(2)} ${(100 - f * 100).toFixed(2)}` : '';
     track(el);
   }
-  function done(el, on) { el.classList.toggle('is-done', !!on); if (on) fit(el); }
+  function done(el, on) { if (on && !el.classList.contains('is-done')) buzz(0.55, 0.45, 60); el.classList.toggle('is-done', !!on); if (on) fit(el); }
   function flash(el) {
+    buzz(0.75, 0.55, 70);
     fit(el);
     el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
     clearTimeout(el._flash); el._flash = setTimeout(() => el.classList.remove('is-flash'), 950);
@@ -393,6 +418,7 @@ const Pad = (() => {
     if (roll !== rolled.dir) { rolled = { dir: roll, next: t + 460 }; if (roll) { source('Gamepad: D-pad, sticks, A, B, L, R'); turnTopic(roll); } }
     else if (roll && t >= rolled.next) { rolled.next = t + 260; turnTopic(roll); }
     const now = { a: on(0), b: on(1), x: on(2), y: on(3), l: on(4), r: on(5) };
+    if ((now.b && !was.b) || (now.x && !was.x) || (now.y && !was.y) || (now.l && !was.l) || (now.r && !was.r)) source('Gamepad: D-pad, sticks, A, B, L, R');
     if (now.a && !was.a) { source('Gamepad: D-pad, sticks, A, B, L, R'); press('pad'); }
     if (!now.a && was.a) release('pad', true);
     if (now.b && !was.b) back();
@@ -411,7 +437,7 @@ const Pad = (() => {
   document.addEventListener('visibilitychange', wake);
   $$('[data-f]').forEach(adopt);
 
-  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, onFrame, cur: () => cur, typing, movedAt: () => movedAt };
+  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, onFrame, buzz, tick, bump, cur: () => cur, typing, movedAt: () => movedAt };
 })();
 
 /* ── shared pieces ─────────────────────────────────────────── */
@@ -622,7 +648,7 @@ $$('.slider').forEach(el => {
   el.addEventListener('pad:dir', e => {
     if (!grabbed) return;
     e.preventDefault();
-    if (e.detail.dx) set(value + e.detail.dx * step * (labels ? 1 : 1 + Math.min(4, Math.floor(e.detail.repeat / 5))));
+    if (e.detail.dx) { const was = value; set(value + e.detail.dx * step * (labels ? 1 : 1 + Math.min(4, Math.floor(e.detail.repeat / 5)))); if (value === was) Pad.bump(); else Pad.tick(); }
   });
   el.addEventListener('pad:back', e => { if (grabbed) { e.preventDefault(); grab(false, true); } });
   el.addEventListener('pad:blur', () => grab(false));
@@ -680,7 +706,8 @@ $$('.slider').forEach(el => {
     }
     function step(d) {
       const n = clamp(at + d, 0, opts.length - 1);
-      if (n === at) return;
+      if (n === at) { Pad.bump(); return; }
+      Pad.tick();
       at = n; paint();
       const arrow = arrows[d < 0 ? 0 : 1];
       if (arrow.animate && !reduceMotion) arrow.animate([{ transform: `translateX(${d * 4}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
@@ -972,7 +999,7 @@ $$('.slider').forEach(el => {
       const row = oskKeys.filter(k => rowOf(k) === r + e.detail.dy);
       next = row.find(k => k.offsetLeft <= ax && k.offsetLeft + k.offsetWidth >= ax) || row.reduce((best, k) => Math.abs(mid(k) - ax) < Math.abs(mid(best) - ax) ? k : best);
     }
-    if (next) Pad.focus(next, { scroll: true });
+    if (next) Pad.focus(next, { scroll: true }); else Pad.bump();
   });
   /* focus going anywhere else puts the keyboard away */
   document.addEventListener('pad:focus', e => { if (!osk.hidden && !osk.contains(e.target)) closeOsk(false); });
@@ -1269,6 +1296,141 @@ document.body.classList.add('reel-on');
     else if (stage === 2 && e >= WAIT + FILL + HOLD + OUT) gone();
   });
   setTimeout(gone, WAIT + FILL + HOLD + OUT + 3000);   // never leave the page covered if frames stop coming
+})();
+
+/* ── music ─────────────────────────────────────────────────────
+   Made in the browser, note by note, with no audio file: a slow bed of soft chords in a minor key, a low
+   note under them, and now and then one bright note falling into an echo. It grows darker and a little
+   quieter when you step into a topic and opens again at the wheel. A page may not make sound until the
+   visitor has pressed something, so it starts at the first press. M, the Options button on the controller
+   or the note at the top turns it off, and the choice is remembered. */
+(() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const pagesBar = $('[data-pages]');
+  if (!AC || !pagesBar) return;
+  const KEY = 'focus-mode-music';
+  let want = true;
+  try { want = localStorage.getItem(KEY) !== 'off'; } catch (_) {}
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pages__sound';
+  btn.title = 'Music: M, or the Options button';
+  const paint = () => {
+    btn.setAttribute('aria-pressed', String(want));
+    btn.setAttribute('aria-label', want ? 'Music is on. Turn it off' : 'Music is off. Turn it on');
+    btn.innerHTML = `<span class="ico">${icon(want ? 'note' : 'note-off')}</span>`;
+  };
+  paint();
+  pagesBar.append(btn);
+
+  /*<music-synth>*/
+  const BAR = 8;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const CHORDS = [[38, [53, 57, 60, 64]], [34, [50, 53, 57, 62]], [41, [52, 55, 57, 60]], [33, [52, 55, 60, 64]]];   // Dm9, B flat major 7, F major 9, A minor 7
+  const SPARK = [74, 77, 79, 81, 84, 86];   // D minor pentatonic, high
+  function playBar(ctx, bus, n, t, rnd) {
+    const [root, notes] = CHORDS[n % CHORDS.length];
+    notes.forEach((m, i) => {
+      [['sawtooth', -6, 0.5], ['triangle', 7, 1]].forEach(([type, cents, level]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.value = hz(m); o.detune.value = cents + i * 2;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.034 * level, t + 2.6);
+        g.gain.setValueAtTime(0.034 * level, t + BAR - 0.5);
+        g.gain.linearRampToValueAtTime(0, t + BAR + 3.4);
+        o.connect(g); g.connect(bus.pad);
+        o.start(t); o.stop(t + BAR + 3.6);
+      });
+    });
+    const b = ctx.createOscillator(), bg = ctx.createGain();
+    b.type = 'sine'; b.frequency.value = hz(root);
+    bg.gain.setValueAtTime(0, t);
+    bg.gain.linearRampToValueAtTime(0.16, t + 1.6);
+    bg.gain.setValueAtTime(0.16, t + BAR - 1);
+    bg.gain.linearRampToValueAtTime(0, t + BAR + 2);
+    b.connect(bg); bg.connect(bus.dry);
+    b.start(t); b.stop(t + BAR + 2.2);
+    const count = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < count; k++) {
+      const at = t + 0.8 + rnd() * (BAR - 2), m = SPARK[Math.floor(rnd() * SPARK.length)];
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = hz(m);
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(0.05, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0004, at + 1.8);
+      o.connect(g); g.connect(bus.dry); g.connect(bus.echo);
+      o.start(at); o.stop(at + 1.9);
+    }
+  }
+  function wire(ctx) {
+    const out = ctx.createGain(), comp = ctx.createDynamicsCompressor(), pad = ctx.createBiquadFilter(), dry = ctx.createGain(), echo = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
+    pad.type = 'lowpass'; pad.frequency.value = 1300; pad.Q.value = 0.4;
+    echo.delayTime.value = 0.42; fb.gain.value = 0.4; wet.gain.value = 0.55;
+    pad.connect(dry); echo.connect(fb); fb.connect(echo); echo.connect(wet);
+    dry.connect(out); wet.connect(out); out.connect(comp); comp.connect(ctx.destination);
+    out.gain.value = 0;
+    return { out, pad, dry, echo };
+  }
+  /*</music-synth>*/
+
+  const LEVEL = 0.55;   // a background level: it sits under the page, not on top of it
+  let ctx = null, bus = null, timer = 0, nextBar = 0, n = 0, running = false;
+  const inside = () => document.body.classList.contains('has-entered');
+  const level = () => LEVEL * (inside() ? 0.72 : 1);
+  function shade() {
+    if (!running) return;
+    bus.pad.frequency.setTargetAtTime(inside() ? 620 : 1300, ctx.currentTime, 0.6);
+    bus.out.gain.setTargetAtTime(level(), ctx.currentTime, 0.6);
+  }
+  const schedule = () => { while (nextBar < ctx.currentTime + 1.5) { playBar(ctx, bus, n++, nextBar, Math.random); nextBar += BAR; } };
+  function start() {
+    if (!want || running) return;
+    if (!ctx) { ctx = new AC(); bus = wire(ctx); }
+    const go = () => {
+      if (ctx.state !== 'running' || running || !want) return;
+      running = true;
+      nextBar = ctx.currentTime + 0.1;
+      bus.out.gain.cancelScheduledValues(ctx.currentTime);
+      bus.out.gain.setTargetAtTime(level(), ctx.currentTime, 1.2);
+      bus.pad.frequency.setTargetAtTime(inside() ? 620 : 1300, ctx.currentTime, 0.2);
+      schedule();
+      timer = setInterval(schedule, 500);
+    };
+    const p = ctx.resume();
+    if (p && p.then) p.then(go, () => {}); else go();
+  }
+  function stop() {
+    if (!ctx) return;
+    running = false;
+    clearInterval(timer);
+    bus.out.gain.cancelScheduledValues(ctx.currentTime);
+    bus.out.gain.setTargetAtTime(0, ctx.currentTime, 0.18);
+    setTimeout(() => { if (!running && ctx.state === 'running') ctx.suspend(); }, 900);
+  }
+  function set(v) {
+    want = v;
+    try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (_) {}
+    paint();
+    if (v) start(); else stop();
+  }
+  btn.addEventListener('click', () => set(!want));
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^m$/i.test(e.key) && !Pad.typing()) set(!want); else start();
+  }, true);
+  document.addEventListener('pointerdown', e => { if (!btn.contains(e.target)) start(); }, true);
+  document.addEventListener('pad:focus', shade);
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (want && running) ctx.resume(); });
+  /* the controller: Options turns the music on and off, and any button is a first press that lets it start */
+  let wasOpt = false, tried = 0;
+  Pad.onFrame(t => {
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
+    if (!gp) return;
+    const opt = !!(gp.buttons[9] && gp.buttons[9].pressed);
+    if (opt && !wasOpt) set(!want);
+    wasOpt = opt;
+    if (want && !running && t - tried > 800 && gp.buttons.some(b => b.pressed)) { tried = t; start(); }
+  });
 })();
 
 /* something is always in focus: the first card of the page that is showing */
