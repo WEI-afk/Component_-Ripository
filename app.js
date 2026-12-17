@@ -147,7 +147,7 @@ const Pad = (() => {
   }
   const tick = () => buzz(0, 0.26, 14, 30);
   const bump = () => { buzz(0.38, 0, 28, 60); sfx('bump'); };
-  const stepped = v => { tick(); sfx('step', v); };   // one notch of a slider or a row of choices; v is how far along, 0 to 1
+  const stepped = (kind, v) => { tick(); sfx(kind, v); };   // one notch of a slider or a row of choices, in that element's own sound; v is how far along, 0 to 1
 
   /* ── the one focus outline ──────────────────────────────────
      Focus is a single outline that travels. It eases from the control it was on to the control it is
@@ -235,7 +235,10 @@ const Pad = (() => {
       hud();
       emit(el, 'pad:focus', { from: prev });
       tick();
-      sfx(isCard(el) ? 'roll' : 'move');   // the wheel clicks round a notch; inside a card the focus only ticks
+      /* the wheel clicks round a notch when the topic changes; stepping into a card opens it; inside, the focus only ticks */
+      const from = prev ? (isCard(prev) ? prev : cardOf(prev)) : null;
+      if (isCard(el)) { if (from && from !== el && from.closest('.page') === el.closest('.page')) sfx('roll'); }
+      else sfx(prev && isCard(prev) ? 'enter' : 'move');
     }
     if (opt.dom && document.activeElement !== el) el.focus({ preventScroll: true });
     if (opt.scroll) {
@@ -303,7 +306,7 @@ const Pad = (() => {
     pressed = cur;
     cur.classList.add('is-pressed');
     buzz(0.3, 0.34, 34);
-    sfx('press');
+    if (cur.dataset.press !== 'none') sfx(cur.dataset.press || 'press');
     emit(cur, 'pad:down', { src });
   }
   function release(src, click) {
@@ -314,7 +317,7 @@ const Pad = (() => {
     emit(el, 'pad:up', { src });
     if (click && el === cur && usable(el)) el.click();
   }
-  const back = () => { if (!cur) return; buzz(0, 0.3, 20); sfx('back'); emit(cur, 'pad:back', null, true); };
+  const back = () => { if (!cur) return; buzz(0, 0.3, 20); emit(cur, 'pad:back', null, true); };   // whatever B closes makes its own sound
   const turnPage = dir => { buzz(0.2, 0.5, 60); document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } })); };   // L and R
   const turnTopic = dir => document.dispatchEvent(new CustomEvent('pad:topic', { detail: { dir } }));   // the right stick rolls the wheel
   const face = k => cur && emit(cur, 'pad:key', { key: k });
@@ -339,10 +342,10 @@ const Pad = (() => {
     if (r) r.style.strokeDasharray = on ? `${(f * 100).toFixed(2)} ${(100 - f * 100).toFixed(2)}` : '';
     track(el);
   }
-  function done(el, on) { if (on && !el.classList.contains('is-done')) { buzz(0.55, 0.45, 60); sfx('lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
-  function flash(el) {
+  function done(el, on, sound) { if (on && !el.classList.contains('is-done')) { buzz(0.55, 0.45, 60); if (sound !== null) sfx(sound || 'lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
+  function flash(el, sound) {   // sound: what this element sounds like when its choice lands; null for none
     buzz(0.75, 0.55, 70);
-    sfx('commit');
+    if (sound !== null) sfx(sound || 'choose');
     fit(el);
     el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
     clearTimeout(el._flash); el._flash = setTimeout(() => el.classList.remove('is-flash'), 950);
@@ -381,7 +384,7 @@ const Pad = (() => {
   document.addEventListener('pad:back', e => {
     if (e.defaultPrevented) return;
     const card = cardOf(e.target);
-    if (card && e.target !== card) { e.preventDefault(); focus(card, { dom: true, scroll: true }); }
+    if (card && e.target !== card) { e.preventDefault(); sfx('back'); focus(card, { dom: true, scroll: true }); }
   });
   document.addEventListener('focusin', e => {
     const el = e.target.closest && e.target.closest('[data-f]');
@@ -444,7 +447,7 @@ const Pad = (() => {
   document.addEventListener('visibilitychange', wake);
   $$('[data-f]').forEach(adopt);
 
-  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, onFrame, buzz, step: stepped, bump, cur: () => cur, typing, movedAt: () => movedAt };
+  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, onFrame, buzz, step: stepped, bump, sound: (kind, v) => sfx(kind, v), cur: () => cur, typing, movedAt: () => movedAt };
 })();
 
 /* ── shared pieces ─────────────────────────────────────────── */
@@ -456,24 +459,24 @@ function seg(root, onChange) {
     btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === val)));
     if (!silent && onChange) onChange(val);
   };
-  btns.forEach(b => b.addEventListener('click', () => { set(b.dataset.val); Pad.flash(b); }));
+  btns.forEach(b => b.addEventListener('click', () => { set(b.dataset.val); Pad.flash(b, 'seg'); }));
   return { set };
 }
 
 /* hold to confirm: the ring fills while A is down and drains when it is let go */
-function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone = () => {} } = {}) {
+function makeHold(el, { seconds = 1.8, drain = 2.2, sound = 'complete', onChange = () => {}, onDone = () => {} } = {}) {
   const s = { v: 0, holding: false, done: false, auto: 0 };
   let raf = 0, last = 0, armed = false;
   function paint() {
     Pad.fill(el, s.done || s.v <= 0 ? null : s.v / 100);
-    Pad.done(el, s.done);
+    Pad.done(el, s.done, null);
     onChange(s);
   }
   function tick(t) {
     const dt = Math.min(250, t - last) / 1000;
     last = t;
     s.v += (s.auto ? 100 / s.auto : (s.holding ? 1 : -drain) * 100 / seconds) * dt;
-    if (s.v >= 100) { s.v = 100; s.done = true; s.holding = false; s.auto = 0; raf = 0; armed = false; paint(); Pad.flash(el); onDone(); return; }
+    if (s.v >= 100) { s.v = 100; s.done = true; s.holding = false; s.auto = 0; raf = 0; armed = false; paint(); Pad.flash(el, sound); onDone(); return; }
     if (s.v <= 0) { s.v = 0; raf = 0; paint(); return; }
     paint();
     raf = requestAnimationFrame(tick);
@@ -487,8 +490,8 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
   });
   el.addEventListener('pad:up', let_go);
   el.addEventListener('pad:blur', let_go);
-  el.addEventListener('click', () => { if (s.done && armed) { armed = false; reset(); } });
-  el.addEventListener('pad:back', e => { if (s.done || s.v > 0) { e.preventDefault(); reset(); } });
+  el.addEventListener('click', () => { if (s.done && armed) { armed = false; reset(); Pad.sound('clear'); } });
+  el.addEventListener('pad:back', e => { if (s.done || s.v > 0) { e.preventDefault(); reset(); Pad.sound('clear'); } });
   return {
     state: s, reset,
     complete() { cancelAnimationFrame(raf); raf = 0; s.v = 100; s.done = true; s.holding = false; s.auto = 0; armed = false; paint(); },
@@ -514,7 +517,7 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
     tiles.forEach((t, k) => {
       const active = k === ind.tile && ind.state !== 'zero';
       Pad.busy(t, active && ind.state === 'progress');
-      Pad.done(t, active && ind.state === 'complete');
+      Pad.done(t, active && ind.state === 'complete', null);
       // while one file opens, the others cannot take focus: one thing at a time
       if (ind.state === 'progress' && !active) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
       t.dataset.a = !active ? 'Open' : ind.state === 'complete' ? 'Close' : 'Opening';
@@ -527,7 +530,7 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
     Pad.hud();
     sync();
   }
-  function finish() { if (ind.state !== 'progress') return; ind.state = 'complete'; paintInd(); Pad.flash(tiles[ind.tile]); }
+  function finish() { if (ind.state !== 'progress') return; ind.state = 'complete'; paintInd(); Pad.flash(tiles[ind.tile], 'complete'); }
   function open(k, ms) {
     clearTimeout(ind.timer);
     ind.state = 'progress'; ind.tile = k;
@@ -538,9 +541,9 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
   tiles.forEach((t, k) => {
     t.addEventListener('click', () => {
       if (ind.state === 'progress') return;
-      if (ind.state === 'complete' && k === ind.tile) close(); else open(k, rand(2600, 4600));
+      if (ind.state === 'complete' && k === ind.tile) { close(); Pad.sound('clear'); } else open(k, rand(2600, 4600));
     });
-    t.addEventListener('pad:back', e => { if (ind.state !== 'zero' && k === ind.tile) { e.preventDefault(); close(); } });
+    t.addEventListener('pad:back', e => { if (ind.state !== 'zero' && k === ind.tile) { e.preventDefault(); close(); Pad.sound('clear'); } });
   });
 
   function paintDet() {
@@ -571,9 +574,13 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, onChange = () => {}, onDone 
 $$('[data-badge]').forEach(b => b.addEventListener('click', () => {
   const on = b.classList.toggle('has-badge');
   $('[data-badge-text]', b).textContent = on ? `, ${b.dataset.badge || 'new activity'}` : '';
-  if (on) Pad.flash(b);
+  if (on) Pad.flash(b, 'notify'); else Pad.sound('clear');   // a badge arriving is a notification; one going is a small sweep
 }));
-document.addEventListener('pad:focus', e => $$('.tip').forEach(w => w.classList.toggle('is-open', w.contains(e.target))));
+document.addEventListener('pad:focus', e => $$('.tip').forEach(w => {
+  const on = w.contains(e.target);
+  if (on && !w.classList.contains('is-open')) Pad.sound('tip');
+  w.classList.toggle('is-open', on);
+}));
 $$('.tip').forEach(w => w.addEventListener('pad:back', e => {
   const anchor = $('[data-f]', w);
   if (Pad.cur() !== anchor) { e.preventDefault(); Pad.focus(anchor, { dom: true }); }
@@ -594,14 +601,15 @@ $$('.sel[role="switch"],.sel[role="checkbox"]').forEach(el => el.addEventListene
   el.setAttribute('aria-checked', String(on));
   el.dataset.a = el.matches('[role="switch"]') ? (on ? 'Turn off' : 'Turn on') : (on ? 'Uncheck' : 'Check');
   Pad.hud();
-  if (on) Pad.flash(el);
+  const sw = el.matches('[role="switch"]');   // a switch clacks over; a box takes a tick of the pen
+  if (on) Pad.flash(el, sw ? 'switchOn' : 'checkOn'); else Pad.sound(sw ? 'switchOff' : 'checkOff');
 }));
 $$('[role="radiogroup"]').forEach(g => {
   const radios = $$('[role="radio"]', g);
   radios.forEach(r => r.addEventListener('click', () => {
     if (r.getAttribute('aria-checked') === 'true') return;
     radios.forEach(x => x.setAttribute('aria-checked', String(x === r)));
-    Pad.flash(r);
+    Pad.flash(r, 'radio');
   }));
 });
 
@@ -612,6 +620,9 @@ $$('.slider').forEach(el => {
   const unit = el.dataset.unit || '';
   const out = $('.slider__out', el), bubble = $('.slider__bubble', el), trackEl = $('.slider__track', el), scale = $('.slider__scale', el);
   const stage = el.closest('.card');
+  /* what a step sounds like depends on what the slider is: one with named stops clicks into each stop; the
+     brightness one keeps its pitch and changes how bright the tone itself is */
+  const voice = el.dataset.effect === 'light' ? 'bright' : 'notch';
   let value = +el.dataset.value, grabbed = false, before = value, dragging = false, ticks = [], marks = [];
 
   if (labels) {
@@ -645,8 +656,8 @@ $$('.slider').forEach(el => {
     if (on === grabbed) return;
     grabbed = on;
     el.classList.toggle('is-grabbed', on);
-    Pad.done(el, on);
-    if (on) before = value; else if (revert) set(before);
+    Pad.done(el, on, 'grab');
+    if (on) before = value; else { if (revert) set(before); Pad.sound(revert ? 'putBack' : 'set'); }
     el.dataset.a = on ? 'Set' : 'Grab';
     if (on) el.dataset.b = 'Put back'; else delete el.dataset.b;
     Pad.hud();
@@ -655,7 +666,7 @@ $$('.slider').forEach(el => {
   el.addEventListener('pad:dir', e => {
     if (!grabbed) return;
     e.preventDefault();
-    if (e.detail.dx) { const was = value; set(value + e.detail.dx * step * (labels ? 1 : 1 + Math.min(4, Math.floor(e.detail.repeat / 5)))); if (value === was) Pad.bump(); else Pad.step((value - min) / (max - min)); }
+    if (e.detail.dx) { const was = value; set(value + e.detail.dx * step * (labels ? 1 : 1 + Math.min(4, Math.floor(e.detail.repeat / 5)))); if (value === was) Pad.bump(); else Pad.step(voice, (value - min) / (max - min)); }
   });
   el.addEventListener('pad:back', e => { if (grabbed) { e.preventDefault(); grab(false, true); } });
   el.addEventListener('pad:blur', () => grab(false));
@@ -669,7 +680,7 @@ $$('.slider').forEach(el => {
     grab(true);
     set(fromX(e.clientX));
   });
-  el.addEventListener('pointermove', e => { if (dragging) set(fromX(e.clientX)); });
+  el.addEventListener('pointermove', e => { if (!dragging) return; const was = value; set(fromX(e.clientX)); if (value !== was) Pad.sound(voice, (value - min) / (max - min)); });
   const drop = () => { if (dragging) { dragging = false; el.classList.remove('is-dragging'); grab(false); } };
   el.addEventListener('pointerup', drop);
   el.addEventListener('pointercancel', drop);
@@ -683,6 +694,7 @@ $$('.slider').forEach(el => {
   const levels = $$('.list__level', list);
   let origin = null;
   function show(name, dir, target) {
+    Pad.sound(dir === 'in' ? 'drillIn' : 'drillOut');
     levels.forEach(l => {
       const on = l.dataset.level === name;
       l.hidden = !on;
@@ -705,8 +717,8 @@ $$('.slider').forEach(el => {
       if (open === on) return;
       on = open;
       row.classList.toggle('is-picking', on);
-      Pad.done(row, on);
-      if (on) before = at; else if (revert) { at = before; paint(); }
+      Pad.done(row, on, 'grab');
+      if (on) before = at; else { if (revert) { at = before; paint(); } Pad.sound(revert ? 'putBack' : 'set'); }
       row.dataset.a = on ? 'Set' : 'Change';
       if (on) row.dataset.b = 'Put back'; else delete row.dataset.b;
       Pad.hud();
@@ -714,7 +726,7 @@ $$('.slider').forEach(el => {
     function step(d) {
       const n = clamp(at + d, 0, opts.length - 1);
       if (n === at) { Pad.bump(); return; }
-      Pad.step(n / (opts.length - 1));
+      Pad.step('notch', n / (opts.length - 1));
       at = n; paint();
       const arrow = arrows[d < 0 ? 0 : 1];
       if (arrow.animate && !reduceMotion) arrow.animate([{ transform: `translateX(${d * 4}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
@@ -727,7 +739,7 @@ $$('.slider').forEach(el => {
   });
   $$('[data-expand]', list).forEach(b => {
     const sub = document.getElementById(b.getAttribute('aria-controls'));
-    const toggle = on => { b.setAttribute('aria-expanded', String(on)); sub.hidden = !on; b.dataset.a = on ? 'Collapse' : 'Expand'; Pad.hud(); };
+    const toggle = on => { Pad.sound(on ? 'unfold' : 'fold'); b.setAttribute('aria-expanded', String(on)); sub.hidden = !on; b.dataset.a = on ? 'Collapse' : 'Expand'; Pad.hud(); };
     b.addEventListener('click', () => toggle(b.getAttribute('aria-expanded') !== 'true'));
     b.addEventListener('pad:back', e => { if (b.getAttribute('aria-expanded') === 'true') { e.preventDefault(); toggle(false); } });
     sub.addEventListener('pad:back', e => { e.preventDefault(); toggle(false); Pad.focus(b, { dom: true }); });
@@ -742,11 +754,13 @@ $$('.slider').forEach(el => {
   const parent = $('[data-sub]', menu), sub = $('[data-submenu]', menu), fav = $('[data-fav]', menu);
   const say = t => { status.textContent = t; };   // for screen readers only
   function openSub(on, focusFirst) {
+    if (sub.hidden === on) Pad.sound(on ? 'flyOut' : 'flyIn');
     sub.hidden = !on;
     parent.setAttribute('aria-expanded', String(on));
     if (on && focusFirst) Pad.focus($('[data-f]', sub), { dom: true });
   }
   function open(on) {
+    if (menu.hidden === on) Pad.sound(on ? 'menuOpen' : 'menuClose');
     menu.hidden = !on;
     trigger.setAttribute('aria-expanded', String(on));
     trigger.dataset.a = on ? 'Close' : 'Open';
@@ -765,7 +779,7 @@ $$('.slider').forEach(el => {
   let closing = 0;
   $$('[data-act]', menu).forEach(i => i.addEventListener('click', () => {
     say(i.dataset.act);
-    Pad.flash(i);
+    Pad.flash(i, i.matches('.mi--danger') ? 'danger' : 'choose');
     const badge = $('.badge', i);
     if (badge) badge.classList.add('is-cleared');
     clearTimeout(closing);
@@ -775,7 +789,7 @@ $$('.slider').forEach(el => {
     const on = fav.getAttribute('aria-checked') !== 'true';
     fav.setAttribute('aria-checked', String(on));
     say(on ? 'Marked as a favorite.' : 'No longer a favorite.');
-    if (on) Pad.flash(fav);
+    if (on) Pad.flash(fav, 'star'); else Pad.sound('unstar');
   });
   /* face-button shortcuts work while the menu has focus */
   demo.addEventListener('pad:key', e => {
@@ -790,17 +804,17 @@ $$('.slider').forEach(el => {
   if (!bar) return;
   const status = $('[data-tb-status]');
   const say = t => { status.textContent = t; };   // for screen readers only
-  $$('[data-act]', bar).forEach(b => b.addEventListener('click', () => { say(b.dataset.act); Pad.flash(b); }));
+  $$('[data-act]', bar).forEach(b => b.addEventListener('click', () => { say(b.dataset.act); Pad.flash(b, b.dataset.sound || 'choose'); }));
   $$('[data-group]', bar).forEach(b => b.addEventListener('click', () => {
     $$(`[data-group="${b.dataset.group}"]`, bar).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     say(`${b.getAttribute('aria-label')}.`);
-    Pad.flash(b);
+    Pad.flash(b, 'seg');
   }));
   $$('[data-toggle]', bar).forEach(b => b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', String(on));
     say(`${b.getAttribute('aria-label')}: ${on ? 'on' : 'off'}.`);
-    if (on) Pad.flash(b);
+    if (on) Pad.flash(b, 'toggleOn'); else Pad.sound('toggleOff');
   }));
 })();
 
@@ -819,8 +833,8 @@ $$('.slider').forEach(el => {
     if (ico && ico.classList.contains('ico--state') && !on) { ico.remove(); ico = null; }
     else if (ico) ico.innerHTML = icon(on ? (ico.dataset.on || 'check') : ico.dataset.icon);
     else if (on) { ico = document.createElement('span'); ico.className = 'ico ico--state'; ico.innerHTML = icon('check'); b.prepend(ico); }
-    Pad.done(b, on);
-    Pad.flash(b);
+    Pad.done(b, on, null);
+    Pad.flash(b, on ? (b.dataset.sound || 'choose') : (b.dataset.soundOff || 'toggleOff'));   // each button says what it does
     say(`${b.dataset.say}: ${on ? 'on' : 'off'}.`);
   }));
   seg($('[data-seg="view"]', root), v => say(`View: ${v}.`));
@@ -828,6 +842,7 @@ $$('.slider').forEach(el => {
   let touched = false;
   makeHold(del, {
     seconds: 1.6,
+    sound: 'delete',
     onChange: s => {
       label.textContent = s.done ? 'Deleted' : 'Hold to delete';
       const a = s.done ? 'Restore' : 'Hold';
@@ -859,13 +874,14 @@ $$('.slider').forEach(el => {
     });
     titles.forEach(t => { t.textContent = name; });
   }
-  dests.forEach(d => d.addEventListener('click', () => go(d.dataset.dest)));
+  dests.forEach(d => d.addEventListener('click', () => { go(d.dataset.dest); Pad.sound('go'); }));
 
   wifi.addEventListener('click', () => {
     const on = wifi.getAttribute('aria-pressed') !== 'true';
     wifi.setAttribute('aria-pressed', String(on));
     wifi.dataset.a = on ? 'Turn off' : 'Turn on';
     wifiIcon.innerHTML = icon(on ? 'wifi' : 'wifi-off');
+    Pad.sound(on ? 'connect' : 'disconnect');
     Pad.hud();
   });
 
@@ -873,6 +889,7 @@ $$('.slider').forEach(el => {
      open until it is closed, so the rows do not jump under the pointer */
   const inline = () => getComputedStyle(sub).position !== 'absolute';
   function openSub(on, focusIn) {
+    if (sub.hidden === on) Pad.sound(on ? 'flyOut' : 'flyIn');
     sub.hidden = !on;
     accent.setAttribute('aria-expanded', String(on));
     accent.dataset.a = on && inline() ? 'Close' : 'Open';
@@ -891,6 +908,7 @@ $$('.slider').forEach(el => {
   colors.forEach(o => o.addEventListener('click', () => {
     document.documentElement.style.setProperty('--glow', o.dataset.color);   // the focus colour, everywhere
     colors.forEach(x => x.setAttribute('aria-checked', String(x === o)));
+    Pad.sound('paint', colors.indexOf(o) / (colors.length - 1));   // each colour has its own note
   }));
 
   /* Y is the Library's shortcut while you are in this card */
@@ -918,6 +936,7 @@ $$('.slider').forEach(el => {
     toggle.setAttribute('aria-label', collapsed ? 'Expand the sidebar' : 'Collapse the sidebar');
     toggle.dataset.a = collapsed ? 'Expand' : 'Collapse';
     $('.nv__t', toggle).textContent = collapsed ? 'Expand' : 'Collapse';
+    Pad.sound(collapsed ? 'fold' : 'unfold');
     Pad.hud();
   });
 })();
@@ -961,6 +980,7 @@ $$('.slider').forEach(el => {
   function openOsk(input, f) {
     target = input; home = f;
     osk.hidden = false;
+    Pad.sound('kbdOpen');
     input.focus({ preventScroll: true });
     Pad.refit();
     Pad.focus((input === ta && lastKey) || oskKeys.find(k => k.dataset.k === 'g'), { scroll: true });   // the pad's focus, not the browser's: the caret stays in the field
@@ -969,6 +989,7 @@ $$('.slider').forEach(el => {
     if (osk.hidden) return;
     const f = home, input = target;
     osk.hidden = true; target = home = null;
+    Pad.sound('kbdClose');
     setShift(false);
     if (giveBack) { input.blur(); Pad.focus(f, { dom: true, scroll: true }); }
   }
@@ -976,11 +997,11 @@ $$('.slider').forEach(el => {
     if (!target) return;
     const fn = k.dataset.fn;
     if (fn !== 'done' && fn !== 'shift') lastKey = k;   // reopening on Done would close it again at the next A
-    if (fn === 'shift') setShift(!shifted);
-    else if (fn === 'space') put(' ');
-    else if (fn === 'delete') erase();
+    if (fn === 'shift') { setShift(!shifted); Pad.sound('shift'); }
+    else if (fn === 'space') { put(' '); Pad.sound('space'); }
+    else if (fn === 'delete') { erase(); Pad.sound('del'); }
     else if (fn === 'done') closeOsk(true);
-    else { put(k.firstElementChild.textContent); if (shifted) setShift(false); }
+    else { put(k.firstElementChild.textContent); Pad.sound('key'); if (shifted) setShift(false); }
   }));
   osk.addEventListener('mousedown', e => e.preventDefault());   // a click on a key must not take the caret out of the field
   osk.addEventListener('pad:back', e => { e.preventDefault(); e.stopPropagation(); closeOsk(true); });
@@ -988,7 +1009,7 @@ $$('.slider').forEach(el => {
     if (!target) return;
     const k = $(`[data-fn="${e.detail.key === 'X' ? 'delete' : 'space'}"]`, osk);
     if (e.detail.key === 'X') erase(); else put(' ');
-    Pad.flash(k);
+    Pad.flash(k, e.detail.key === 'X' ? 'del' : 'space');
   });
   /* the keys are a grid: left and right wrap along a row, up and down keep the column */
   osk.addEventListener('pad:dir', e => {
@@ -1024,6 +1045,7 @@ $$('.slider').forEach(el => {
 
   function pop(which, on) {
     const p = which === 'add' ? addPop : modelPop, b = which === 'add' ? addBtn : modelBtn;
+    if (p.hidden === on) Pad.sound(on ? 'menuOpen' : 'menuClose');
     p.hidden = !on;
     b.setAttribute('aria-expanded', String(on));
     if (which === 'add' && !on) linkRow.hidden = true;
@@ -1053,11 +1075,13 @@ $$('.slider').forEach(el => {
     x.addEventListener('click', () => {
       items.splice(items.indexOf(it), 1);
       chip.remove();
+      Pad.sound('clear');
       if (it.kind === 'image') URL.revokeObjectURL(it.url);
       refresh();
       Pad.focus(field, { dom: true });
     });
     files.appendChild(chip);
+    Pad.sound('attach');
     refresh();
   }
   $('[data-add-image]', c).addEventListener('click', () => fileInput.click());
@@ -1085,6 +1109,7 @@ $$('.slider').forEach(el => {
   linkInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } });
 
   $$('[data-model-opt]', c).forEach(o => o.addEventListener('click', () => {
+    Pad.sound('choose');
     model = o.dataset.modelOpt;
     modelLabel.textContent = model;
     $$('[data-model-opt]', c).forEach(x => x.setAttribute('aria-checked', String(x === o)));
@@ -1097,13 +1122,14 @@ $$('.slider').forEach(el => {
     if (sending || (!text && !items.length)) return;
     sending = true;
     const n = items.length;
+    Pad.sound('send');
     Pad.busy(sendBtn, true);
     sendBtn.setAttribute('aria-busy', 'true');
     setTimeout(() => {
       sending = false;
       Pad.busy(sendBtn, false);
       sendBtn.removeAttribute('aria-busy');
-      Pad.flash(sendBtn);
+      Pad.flash(sendBtn, 'sent');
       const note = document.createElement('div');
       note.className = 'note';
       if (text) note.append(text);
@@ -1307,11 +1333,13 @@ document.body.classList.add('reel-on');
 })();
 
 /* ── sound ─────────────────────────────────────────────────────
-   Every action has a sound, made in the browser as it happens, with no audio file. The wheel clicks round
-   a notch like a ratchet; the focus ticks as it moves inside a card; A lands with a soft thud and a choice
-   with two rising notes; B answers with two falling ones; an edge is a dull knock; a slider or a row of
-   choices ticks higher the further along it is; a hold hums upward as its ring fills; and the page turns
-   with a breath of air. A page may not make sound until the visitor has pressed something, so the first
+   Each kind of element has its own sound, made in the browser as it happens, with no audio file, and chosen
+   for what the element is. A switch clacks over and a checkbox takes a tick of the pen; a radio pops; a new
+   badge rings like a notification and a cleared one is swept away; a stepped slider clicks into each stop,
+   while the brightness slider keeps its pitch and makes the tone itself brighter; undo winds down and redo
+   winds up; each accent colour is a different note; the keyboard's keys, space and delete each sound like
+   themselves. Under them all the wheel clicks round like a ratchet and A lands with a soft thud.
+   A page may not make sound until the visitor has pressed something, so the first
    press unlocks it. M, the Options button on the controller or the speaker at the top turns it off, and
    the choice is remembered. */
 (() => {
@@ -1343,7 +1371,8 @@ document.body.classList.add('reel-on');
     for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
     return { ctx, out, echo, noise };
   }
-  /* a pitched note that dies away, and a burst of filtered noise: everything is built from these two */
+  /* three building blocks: a pitched note that dies away (it can glide from one pitch to another), a burst of
+     filtered noise (it can sweep), and a note whose brightness is set rather than its pitch */
   function tone(bus, t, f0, f1, dur, gain, type, echo) {
     const o = bus.ctx.createOscillator(), g = bus.ctx.createGain();
     o.type = type || 'sine';
@@ -1368,21 +1397,96 @@ document.body.classList.add('reel-on');
     src.connect(flt); flt.connect(g); g.connect(bus.out);
     src.start(t, (t * 7.3) % 0.3); src.stop(t + dur + 0.02);
   }
+  function glint(bus, t, v) {
+    const k = Math.max(0, Math.min(1, v || 0));
+    const o = bus.ctx.createOscillator(), flt = bus.ctx.createBiquadFilter(), g = bus.ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 330;                       // the pitch never moves
+    flt.type = 'lowpass'; flt.Q.value = 0.7; flt.frequency.value = 340 * Math.pow(2, k * 4.5);   // dull at 0, glassy at 1
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.2 - 0.08 * k, t + 0.006);          // and it does not get louder as it brightens
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.09);
+    o.connect(flt); flt.connect(g); g.connect(bus.out);
+    o.start(t); o.stop(t + 0.11);
+  }
+  const click = (bus, t, gain) => hiss(bus, t, 'highpass', 3000, 3000, 0.7, 0.007, gain);
+  const PAINT = [523.25, 587.33, 659.25, 783.99];
+  /* one sound for each thing an element can do, named for the element or the act */
   const SOUNDS = {
+    /* getting about */
     roll(bus, t) { hiss(bus, t, 'highpass', 2400, 2400, 0.7, 0.022, 0.26); tone(bus, t, 210, 150, 0.06, 0.18, 'triangle'); },   // the wheel: a ratchet's click and its small knock
-    move(bus, t) { hiss(bus, t, 'bandpass', 3400, 3400, 1.2, 0.016, 0.27); tone(bus, t, 920, 920, 0.022, 0.05); },
-    step(bus, t, v) { const f = 560 * Math.pow(2, Math.max(0, Math.min(1, v || 0))); hiss(bus, t, 'bandpass', 3000, 3000, 1.4, 0.012, 0.18); tone(bus, t, f, f, 0.05, 0.13, 'triangle'); },
-    press(bus, t) { tone(bus, t, 190, 120, 0.08, 0.22); hiss(bus, t, 'lowpass', 900, 900, 0.5, 0.03, 0.08); },
-    commit(bus, t) { tone(bus, t, 660, 660, 0.07, 0.13, 'triangle', true); tone(bus, t + 0.06, 990, 990, 0.16, 0.13, 'triangle', true); },
-    back(bus, t) { tone(bus, t, 520, 520, 0.06, 0.11, 'triangle'); tone(bus, t + 0.055, 390, 390, 0.12, 0.11, 'triangle'); },
-    bump(bus, t) { tone(bus, t, 115, 70, 0.13, 0.28); hiss(bus, t, 'lowpass', 320, 320, 0.5, 0.06, 0.14); },
-    lock(bus, t) { tone(bus, t, 523, 523, 0.14, 0.115, 'sine', true); hiss(bus, t, 'highpass', 3000, 3000, 0.7, 0.012, 0.12); },
-    page(bus, t) { hiss(bus, t, 'bandpass', 380, 2600, 0.9, 0.3, 0.5); },
-    busy(bus, t) { tone(bus, t, 196, 262, 0.35, 0.1, 'sine', true); },
+    move(bus, t) { hiss(bus, t, 'bandpass', 3400, 3400, 1.2, 0.014, 0.2); tone(bus, t, 920, 920, 0.02, 0.035); },             // the focus, moving inside a card
+    enter(bus, t) { tone(bus, t, 196, 294, 0.11, 0.1); },                                                                      // stepping into a card: a small rise
+    back(bus, t) { tone(bus, t, 294, 196, 0.12, 0.1); },                                                                       // and stepping back out: the same, falling
+    bump(bus, t) { tone(bus, t, 115, 70, 0.13, 0.28); hiss(bus, t, 'lowpass', 320, 320, 0.5, 0.06, 0.14); },                   // an edge: a dull knock
+    page(bus, t) { hiss(bus, t, 'bandpass', 380, 2600, 0.9, 0.3, 0.5); },                                                      // the page turning: air
+    press(bus, t) { tone(bus, t, 180, 120, 0.07, 0.11); hiss(bus, t, 'lowpass', 900, 900, 0.5, 0.025, 0.04); },                // A going down, under everything else
+    /* choosing */
+    choose(bus, t) { tone(bus, t, 740, 740, 0.07, 0.11, 'triangle'); },                                                        // a plain choice: one note
+    confirm(bus, t) { tone(bus, t, 660, 660, 0.07, 0.13, 'triangle', true); tone(bus, t + 0.06, 990, 990, 0.16, 0.13, 'triangle', true); },   // the main button: two notes up
+    create(bus, t) { [784, 988, 1175].forEach((f, i) => tone(bus, t + i * 0.045, f, f, i === 2 ? 0.16 : 0.05, 0.1, 'triangle', i === 2)); },  // something new: three quick steps up
+    seg(bus, t) { hiss(bus, t, 'bandpass', 1800, 1800, 1.4, 0.014, 0.24); tone(bus, t, 440, 440, 0.03, 0.11, 'triangle'); },   // a segment sliding across
+    lock(bus, t) { tone(bus, t, 523, 523, 0.14, 0.115, 'sine', true); click(bus, t, 0.12); },
+    /* selectors: three different mechanisms, three different sounds */
+    switchOn(bus, t) { click(bus, t, 0.12); tone(bus, t, 300, 430, 0.05, 0.15, 'triangle'); click(bus, t + 0.04, 0.16); },      // a switch thrown over: tk-TOCK, rising
+    switchOff(bus, t) { click(bus, t, 0.15); tone(bus, t, 430, 280, 0.06, 0.14, 'triangle'); click(bus, t + 0.045, 0.1); },   // and thrown back: falling
+    checkOn(bus, t) { hiss(bus, t, 'bandpass', 1500, 5200, 2, 0.07, 0.44); tone(bus, t + 0.05, 1320, 1320, 0.04, 0.05); },      // a box ticked: the pen's upstroke
+    checkOff(bus, t) { hiss(bus, t, 'bandpass', 4200, 1200, 2, 0.06, 0.3); },                                                  // and rubbed out: a downstroke
+    radio(bus, t) { tone(bus, t, 480, 760, 0.045, 0.17); hiss(bus, t, 'bandpass', 2600, 2600, 1.2, 0.008, 0.08); },            // one of a set: a round pop
+    toggleOn(bus, t) { click(bus, t, 0.14); tone(bus, t, 520, 700, 0.05, 0.1, 'triangle'); },                                  // a tool or button left on
+    toggleOff(bus, t) { click(bus, t, 0.1); tone(bus, t, 700, 500, 0.05, 0.08, 'triangle'); },
+    star(bus, t) { tone(bus, t, 1568, 1568, 0.06, 0.07, 'sine', true); tone(bus, t + 0.05, 2093, 2093, 0.18, 0.07, 'sine', true); },   // a favourite: two bright notes
+    unstar(bus, t) { tone(bus, t, 1175, 880, 0.1, 0.1); },
+    /* badges and tooltips */
+    notify(bus, t) { [[1318.5, 0], [1760, 0.11]].forEach(([f, d]) => { tone(bus, t + d, f, f, 0.3, 0.1, 'sine', true); tone(bus, t + d, f * 2.76, f * 2.76, 0.12, 0.03); }); },   // a badge arriving: a small bell, twice
+    clear(bus, t) { hiss(bus, t, 'bandpass', 3200, 700, 1.2, 0.1, 0.22); tone(bus, t, 880, 620, 0.08, 0.04); },                // a badge, a file or a hold cleared: swept away
+    tip(bus, t) { tone(bus, t, 700, 1000, 0.035, 0.08); },                                                                     // a tooltip appearing: barely a pop
+    /* sliders and rows of choices */
+    grab(bus, t) { tone(bus, t, 240, 310, 0.07, 0.12); hiss(bus, t, 'lowpass', 700, 700, 0.6, 0.04, 0.1); },                   // taken hold of
+    set(bus, t) { tone(bus, t, 310, 230, 0.08, 0.11); click(bus, t + 0.02, 0.12); },                                           // set down where it now is
+    putBack(bus, t) { tone(bus, t, 330, 200, 0.15, 0.1); },                                                                    // put back where it was: a slide
+    notch(bus, t) { hiss(bus, t, 'bandpass', 2000, 2000, 1.6, 0.01, 0.4); tone(bus, t, 320, 320, 0.025, 0.14, 'triangle'); },  // a stop on a stepped slider: the same firm click each time
+    bright(bus, t, v) { glint(bus, t, v); },                                                                                   // brightness: the tone itself gets brighter, not higher or louder
+    /* list */
+    drillIn(bus, t) { hiss(bus, t, 'bandpass', 500, 2600, 1, 0.16, 0.3); tone(bus, t, 196, 262, 0.12, 0.06); },                // going a level deeper
+    drillOut(bus, t) { hiss(bus, t, 'bandpass', 2600, 500, 1, 0.16, 0.26); tone(bus, t, 262, 196, 0.12, 0.06); },              // and coming back up
+    unfold(bus, t) { hiss(bus, t, 'bandpass', 600, 2000, 1.4, 0.09, 0.52); },                                                   // a section opening
+    fold(bus, t) { hiss(bus, t, 'bandpass', 2000, 600, 1.4, 0.09, 0.4); },
+    /* menus */
+    menuOpen(bus, t) { tone(bus, t, 300, 520, 0.07, 0.11); click(bus, t, 0.1); },                                              // a menu popping open
+    menuClose(bus, t) { tone(bus, t, 520, 300, 0.07, 0.1); },
+    flyOut(bus, t) { hiss(bus, t, 'bandpass', 900, 3000, 1.2, 0.08, 0.42); },                                                  // a submenu flying out beside its row
+    flyIn(bus, t) { hiss(bus, t, 'bandpass', 3000, 900, 1.2, 0.07, 0.3); },
+    danger(bus, t) { tone(bus, t, 150, 110, 0.1, 0.18); tone(bus, t + 0.13, 150, 100, 0.14, 0.18); },                          // a row that would delete: two low warnings
+    /* toolbar and buttons */
+    undo(bus, t) { tone(bus, t, 520, 330, 0.11, 0.12); },                                                                      // undo winds back down
+    redo(bus, t) { tone(bus, t, 330, 520, 0.11, 0.12); },                                                                      // redo winds forward
+    play(bus, t) { tone(bus, t, 392, 392, 0.05, 0.11, 'triangle'); tone(bus, t + 0.05, 587, 587, 0.12, 0.11, 'triangle'); },
+    pause(bus, t) { tone(bus, t, 587, 587, 0.05, 0.09, 'triangle'); tone(bus, t + 0.05, 392, 392, 0.12, 0.09, 'triangle'); },
+    skip(bus, t) { tone(bus, t, 700, 1100, 0.045, 0.09); tone(bus, t + 0.06, 900, 1400, 0.05, 0.09); },                        // skip: two quick hops forward
+    load(bus, t) { tone(bus, t, 330, 494, 0.18, 0.09, 'sine', true); },                                                        // load: one slow rise
+    delete(bus, t) { hiss(bus, t, 'lowpass', 2400, 180, 0.7, 0.26, 0.34); tone(bus, t, 140, 60, 0.22, 0.22); },                 // deleted: it crumples and drops
+    /* navigation */
+    go(bus, t) { tone(bus, t, 392, 523, 0.09, 0.1); hiss(bus, t, 'bandpass', 1200, 2400, 1, 0.07, 0.1); },                     // arriving at a place
+    connect(bus, t) { [660, 880, 1109].forEach((f, i) => tone(bus, t + i * 0.05, f, f, 0.05, 0.09, 'triangle')); },            // Wi-Fi on: three bars rising
+    disconnect(bus, t) { tone(bus, t, 880, 880, 0.05, 0.08, 'triangle'); tone(bus, t + 0.06, 587, 587, 0.09, 0.08, 'triangle'); },
+    paint(bus, t, v) { const f = PAINT[Math.round(Math.max(0, Math.min(1, v || 0)) * 3)]; tone(bus, t, f * 0.55, f, 0.05, 0.1); tone(bus, t + 0.04, f, f, 0.24, 0.09, 'sine', true); },   // a colour chosen: a drop, one note per colour
+    /* text input */
+    key(bus, t) { hiss(bus, t, 'bandpass', 2500, 2500, 1.2, 0.011, 0.26); tone(bus, t, 310, 310, 0.022, 0.06, 'triangle'); },  // a key
+    space(bus, t) { hiss(bus, t, 'lowpass', 1100, 1100, 0.7, 0.022, 0.2); tone(bus, t, 170, 140, 0.04, 0.13); },               // the space bar: wider, lower
+    del(bus, t) { tone(bus, t, 720, 420, 0.045, 0.12, 'triangle'); hiss(bus, t, 'bandpass', 1800, 1800, 1.2, 0.008, 0.12); },  // delete: a tick that falls
+    shift(bus, t) { tone(bus, t, 500, 820, 0.05, 0.12, 'triangle'); },
+    kbdOpen(bus, t) { hiss(bus, t, 'bandpass', 400, 1800, 1, 0.14, 0.26); tone(bus, t, 147, 196, 0.12, 0.09); },               // the keyboard rising
+    kbdClose(bus, t) { hiss(bus, t, 'bandpass', 1800, 400, 1, 0.12, 0.22); tone(bus, t, 196, 147, 0.12, 0.08); },
+    send(bus, t) { hiss(bus, t, 'bandpass', 600, 4200, 1, 0.22, 0.34); tone(bus, t, 440, 880, 0.18, 0.08); },                  // a note sent: off it goes
+    sent(bus, t) { tone(bus, t, 880, 880, 0.07, 0.1, 'sine', true); tone(bus, t + 0.07, 1320, 1320, 0.24, 0.1, 'sine', true); },   // and delivered
+    attach(bus, t) { tone(bus, t, 600, 900, 0.04, 0.09); click(bus, t, 0.1); },
+    /* work in progress */
+    busy(bus, t) { tone(bus, t, 196, 262, 0.35, 0.1, 'sine', true); },                                                         // something starting to work
+    complete(bus, t) { [523.25, 659.25, 783.99].forEach((f, i) => tone(bus, t + i * 0.07, f, f, i === 2 ? 0.34 : 0.1, 0.11, 'sine', true)); },   // and finishing: three notes up
   };
   /*</sound-synth>*/
 
-  const GAP = { roll: 0.02, move: 0.02, step: 0.02, bump: 0.08, press: 0.02 };
+  const GAP = { roll: 0.02, move: 0.02, notch: 0.02, bright: 0.03, key: 0.02, bump: 0.08, press: 0.02, tip: 0.05 };
   let ctx = null, bus = null, pending = null, tried = 0;
   const last = {};
   const live = () => !!ctx && ctx.state === 'running';
@@ -1407,7 +1511,7 @@ document.body.classList.add('reel-on');
     const t = ctx.currentTime;
     if (GAP[kind] && t - (last[kind] === undefined ? -1 : last[kind]) < GAP[kind]) return;
     last[kind] = t;
-    SOUNDS[kind](bus, t, v);
+    if (SOUNDS[kind]) SOUNDS[kind](bus, t, v);
   }
   sfx = (kind, v, el) => {
     if (!want) return;
@@ -1426,7 +1530,7 @@ document.body.classList.add('reel-on');
     want = v;
     try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (_) {}
     paint();
-    if (v) { unlock(); sfx('commit'); }
+    if (v) { unlock(); sfx('choose'); }
     else if (ctx) { if (hum) fillTone(null, humEl); if (live()) ctx.suspend(); }
   }
   btn.addEventListener('click', () => set(!want));

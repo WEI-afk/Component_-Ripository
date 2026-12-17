@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;display=block">
 <link rel="stylesheet" href="styles.css?v=43">
-<script src="app.js?v=31" defer></script>
+<script src="app.js?v=33" defer></script>
 </head>
 <body>
 <i class="bar bar--top" aria-hidden="true"></i>
@@ -250,18 +250,18 @@
 <section class="card" id="toolbar" data-f data-card data-a="Enter" tabindex="0" aria-label="Toolbar">
   <div class="toolbar" role="toolbar" aria-label="Files" data-toolbar>
     <div class="tb-group">
-      <button type="button" class="tb" data-f data-a="Select" data-act="Went back."><span class="ico" data-icon="chev-l"></span>Back</button>
+      <button data-sound="drillOut" type="button" class="tb" data-f data-a="Select" data-act="Went back."><span class="ico" data-icon="chev-l"></span>Back</button>
     </div>
     <div class="tb-group tb-group--center">
-      <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Undid the last change." aria-label="Undo"><span class="ico" data-icon="undo"></span></button>
-      <button type="button" class="tb tb--icon" data-f data-a="Select" data-act="Redid it." aria-label="Redo"><span class="ico" data-icon="redo"></span></button>
+      <button data-sound="undo" type="button" class="tb tb--icon" data-f data-a="Select" data-act="Undid the last change." aria-label="Undo"><span class="ico" data-icon="undo"></span></button>
+      <button data-sound="redo" type="button" class="tb tb--icon" data-f data-a="Select" data-act="Redid it." aria-label="Redo"><span class="ico" data-icon="redo"></span></button>
       <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="true" aria-label="Grid view"><span class="ico" data-icon="grid"></span></button>
       <button type="button" class="tb tb--icon" data-f data-a="Choose" data-group="view" aria-pressed="false" aria-label="List view"><span class="ico" data-icon="rows"></span></button>
       <button type="button" class="tb tb--icon" data-f data-a="Toggle" data-toggle aria-pressed="false" aria-label="Favorites only"><span class="ico" data-icon="star"></span></button>
     </div>
     <div class="tb-group tb-group--trail">
       <button type="button" class="tb" data-f data-a="Select" data-act="Sorted by date.">Sort</button>
-      <button type="button" class="tb" data-f data-a="Select" data-act="Made a new file."><span class="ico" data-icon="plus"></span>New</button>
+      <button data-sound="create" type="button" class="tb" data-f data-a="Select" data-act="Made a new file."><span class="ico" data-icon="plus"></span>New</button>
     </div>
   </div>
   <p class="sr" aria-live="polite" data-tb-status></p>
@@ -271,21 +271,21 @@
 <section class="card" id="buttons" data-f data-card data-a="Enter" tabindex="0" aria-label="Buttons" data-buttons>
   <div class="btn-rows">
     <div class="btn-row">
-      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="New file, primary" aria-pressed="false"><span class="ico" data-icon="plus"></span>New file</button>
-      <button type="button" class="btn btn--primary" data-f data-a="Press" data-say="Continue, primary" aria-pressed="false">Continue</button>
-      <button type="button" class="btn btn--primary btn--icon" data-f data-a="Press" data-say="Play, primary" aria-pressed="false" aria-label="Play"><span class="ico" data-icon="play" data-on="pause"></span></button>
+      <button data-sound="create" type="button" class="btn btn--primary" data-f data-a="Press" data-say="New file, primary" aria-pressed="false"><span class="ico" data-icon="plus"></span>New file</button>
+      <button data-sound="confirm" type="button" class="btn btn--primary" data-f data-a="Press" data-say="Continue, primary" aria-pressed="false">Continue</button>
+      <button data-sound="play" data-sound-off="pause" type="button" class="btn btn--primary btn--icon" data-f data-a="Press" data-say="Play, primary" aria-pressed="false" aria-label="Play"><span class="ico" data-icon="play" data-on="pause"></span></button>
       <button type="button" class="btn btn--primary" disabled>Continue</button>
     </div>
     <div class="btn-row">
-      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Share, secondary" aria-pressed="false"><span class="ico" data-icon="share"></span>Share</button>
-      <button type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Load, secondary" aria-pressed="false">Load</button>
-      <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Press" data-say="Edit, secondary" aria-pressed="false" aria-label="Edit"><span class="ico" data-icon="edit"></span></button>
+      <button data-sound="send" type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Share, secondary" aria-pressed="false"><span class="ico" data-icon="share"></span>Share</button>
+      <button data-sound="load" type="button" class="btn btn--secondary" data-f data-a="Press" data-say="Load, secondary" aria-pressed="false">Load</button>
+      <button data-sound="toggleOn" type="button" class="btn btn--secondary btn--icon" data-f data-a="Press" data-say="Edit, secondary" aria-pressed="false" aria-label="Edit"><span class="ico" data-icon="edit"></span></button>
       <button type="button" class="btn btn--secondary" disabled>Load</button>
     </div>
     <div class="btn-row">
       <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Details, tertiary" aria-pressed="false"><span class="ico" data-icon="file"></span>Details</button>
-      <button type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Skip, tertiary" aria-pressed="false">Skip</button>
-      <button type="button" class="btn btn--tertiary btn--icon" data-f data-a="Press" data-say="Favorite, tertiary" aria-pressed="false" aria-label="Favorite"><span class="ico" data-icon="star" data-on="star"></span></button>
+      <button data-sound="skip" type="button" class="btn btn--tertiary" data-f data-a="Press" data-say="Skip, tertiary" aria-pressed="false">Skip</button>
+      <button data-sound="star" data-sound-off="unstar" type="button" class="btn btn--tertiary btn--icon" data-f data-a="Press" data-say="Favorite, tertiary" aria-pressed="false" aria-label="Favorite"><span class="ico" data-icon="star" data-on="star"></span></button>
       <button type="button" class="btn btn--tertiary" disabled>Skip</button>
     </div>
     <div class="btn-row">
@@ -329,51 +329,51 @@
       <button type="button" class="mi" role="menuitemradio" aria-checked="false" data-f data-a="Choose" data-model-opt="Deep"><span class="mi__text">Deep</span><span class="ico mi__check" data-icon="check"></span></button>
     </div>
     <div class="osk" role="group" aria-label="Keyboard" data-osk data-scope="trap" data-b="Done" hidden>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="1"><span>1</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="2"><span>2</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="3"><span>3</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="4"><span>4</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="5"><span>5</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="6"><span>6</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="7"><span>7</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="8"><span>8</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="9"><span>9</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="0"><span>0</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="q"><span>q</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="w"><span>w</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="e"><span>e</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="r"><span>r</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="t"><span>t</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="y"><span>y</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="u"><span>u</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="i"><span>i</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="o"><span>o</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="p"><span>p</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="a"><span>a</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="s"><span>s</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="d"><span>d</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="f"><span>f</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="g"><span>g</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="h"><span>h</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="j"><span>j</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="k"><span>k</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="l"><span>l</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="'" data-shift="&quot;"><span>'</span></button>
-      <button type="button" class="osk__key osk__key--fn" tabindex="-1" data-f data-a="Shift" data-fn="shift" aria-pressed="false" aria-label="Shift"><span class="ico" data-icon="shift"></span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="z"><span>z</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="x"><span>x</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="c"><span>c</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="v"><span>v</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="b"><span>b</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="n"><span>n</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="m"><span>m</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="," data-shift="!"><span>,</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="." data-shift="?"><span>.</span></button>
-      <button type="button" class="osk__key osk__key--w4 osk__key--fn" tabindex="-1" data-f data-a="Space" data-fn="space" aria-label="Space"><span class="ico" data-icon="space"></span><span class="glyph" aria-hidden="true">Y</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="-" data-shift="_"><span>-</span></button>
-      <button type="button" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="/" data-shift=":"><span>/</span></button>
-      <button type="button" class="osk__key osk__key--w2 osk__key--fn" tabindex="-1" data-f data-a="Delete" data-fn="delete" aria-label="Delete"><span class="ico" data-icon="backspace"></span><span class="glyph" aria-hidden="true">X</span></button>
-      <button type="button" class="osk__key osk__key--w2 osk__key--fn" tabindex="-1" data-f data-a="Done" data-fn="done" aria-label="Done"><span class="ico" data-icon="check"></span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="1"><span>1</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="2"><span>2</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="3"><span>3</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="4"><span>4</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="5"><span>5</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="6"><span>6</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="7"><span>7</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="8"><span>8</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="9"><span>9</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="0"><span>0</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="q"><span>q</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="w"><span>w</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="e"><span>e</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="r"><span>r</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="t"><span>t</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="y"><span>y</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="u"><span>u</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="i"><span>i</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="o"><span>o</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="p"><span>p</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="a"><span>a</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="s"><span>s</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="d"><span>d</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="f"><span>f</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="g"><span>g</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="h"><span>h</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="j"><span>j</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="k"><span>k</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="l"><span>l</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="'" data-shift="&quot;"><span>'</span></button>
+      <button type="button" data-press="none" class="osk__key osk__key--fn" tabindex="-1" data-f data-a="Shift" data-fn="shift" aria-pressed="false" aria-label="Shift"><span class="ico" data-icon="shift"></span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="z"><span>z</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="x"><span>x</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="c"><span>c</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="v"><span>v</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="b"><span>b</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="n"><span>n</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="m"><span>m</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="," data-shift="!"><span>,</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="." data-shift="?"><span>.</span></button>
+      <button type="button" data-press="none" class="osk__key osk__key--w4 osk__key--fn" tabindex="-1" data-f data-a="Space" data-fn="space" aria-label="Space"><span class="ico" data-icon="space"></span><span class="glyph" aria-hidden="true">Y</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="-" data-shift="_"><span>-</span></button>
+      <button type="button" data-press="none" class="osk__key" tabindex="-1" data-f data-a="Type" data-k="/" data-shift=":"><span>/</span></button>
+      <button type="button" data-press="none" class="osk__key osk__key--w2 osk__key--fn" tabindex="-1" data-f data-a="Delete" data-fn="delete" aria-label="Delete"><span class="ico" data-icon="backspace"></span><span class="glyph" aria-hidden="true">X</span></button>
+      <button type="button" data-press="none" class="osk__key osk__key--w2 osk__key--fn" tabindex="-1" data-f data-a="Done" data-fn="done" aria-label="Done"><span class="ico" data-icon="check"></span></button>
     </div>
     <input type="file" accept="image/*" hidden data-file>
   </div>
