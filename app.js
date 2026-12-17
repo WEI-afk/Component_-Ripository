@@ -466,7 +466,7 @@ function seg(root, onChange) {
 
 /* hold to confirm: the ring fills while A is down and drains when it is let go */
 function makeHold(el, { seconds = 1.8, drain = 2.2, sound = 'complete', onChange = () => {}, onDone = () => {} } = {}) {
-  const s = { v: 0, holding: false, done: false, auto: 0 };
+  const s = { v: 0, holding: false, done: false };
   let raf = 0, last = 0, armed = false;
   function paint() {
     Pad.fill(el, s.done || s.v <= 0 ? null : s.v / 100);
@@ -476,42 +476,34 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, sound = 'complete', onChange
   function tick(t) {
     const dt = Math.min(250, t - last) / 1000;
     last = t;
-    s.v += (s.auto ? 100 / s.auto : (s.holding ? 1 : -drain) * 100 / seconds) * dt;
-    if (s.v >= 100) { s.v = 100; s.done = true; s.holding = false; s.auto = 0; raf = 0; armed = false; paint(); Pad.flash(el, sound); onDone(); return; }
+    s.v += (s.holding ? 1 : -drain) * 100 / seconds * dt;
+    if (s.v >= 100) { s.v = 100; s.done = true; s.holding = false; raf = 0; armed = false; paint(); Pad.flash(el, sound); onDone(); return; }
     if (s.v <= 0) { s.v = 0; raf = 0; paint(); return; }
     paint();
     raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   const let_go = () => { if (s.holding) { s.holding = false; paint(); wake(); } };
-  function reset() { cancelAnimationFrame(raf); raf = 0; s.v = 0; s.done = false; s.holding = false; s.auto = 0; paint(); }
+  function reset() { cancelAnimationFrame(raf); raf = 0; s.v = 0; s.done = false; s.holding = false; paint(); }
   el.addEventListener('pad:down', () => {
     if (s.done) { armed = true; return; }   // a fresh press after it finished: the release resets it
-    s.auto = 0; s.holding = true; paint(); wake();
+    s.holding = true; paint(); wake();
   });
   el.addEventListener('pad:up', let_go);
   el.addEventListener('pad:blur', let_go);
   el.addEventListener('click', () => { if (s.done && armed) { armed = false; reset(); Pad.sound('clear'); } });
   el.addEventListener('pad:back', e => { if (s.done || s.v > 0) { e.preventDefault(); reset(); Pad.sound('clear'); } });
-  return {
-    state: s, reset,
-    complete() { cancelAnimationFrame(raf); raf = 0; s.v = 100; s.done = true; s.holding = false; s.auto = 0; armed = false; paint(); },
-    demo(sec) { reset(); s.auto = sec; s.v = 0.01; paint(); wake(); },
-  };
+  return { state: s, reset };
 }
 
-/* ── 01 progress ───────────────────────────────────────────── */
+/* ── progress: a file that loads, and a hold to confirm ────── */
 (() => {
   const root = $('#progress');
   if (!root) return;
   const tiles = $$('[data-tile]', root);
   const indStatus = $('[data-ind-status]', root), detStatus = $('[data-det-status]', root);
   const holdEl = $('[data-hold]', root), holdLabel = $('[data-hold-label]', root), num = $('[data-num]', root);
-  const ind = { state: 'zero', tile: 1, timer: 0 };
-  let stateSeg, hold;
-
-  const detState = () => hold.state.done ? 'complete' : hold.state.v > 0 ? 'progress' : 'zero';
-  const sync = () => stateSeg.set(ind.state === detState() ? ind.state : '', true);
+  const ind = { state: 'zero', tile: 1, timer: 0 };   // loading: nothing open, one file opening, one file open
 
   function paintInd() {
     const name = `File 0${ind.tile + 1}`;
@@ -529,14 +521,13 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, sound = 'complete', onChange
     indStatus.setAttribute('aria-valuetext', text);
     indStatus.setAttribute('aria-busy', String(ind.state === 'progress'));
     Pad.hud();
-    sync();
   }
   function finish() { if (ind.state !== 'progress') return; ind.state = 'complete'; paintInd(); Pad.flash(tiles[ind.tile], 'complete'); }
   function open(k, ms) {
     clearTimeout(ind.timer);
     ind.state = 'progress'; ind.tile = k;
     paintInd();
-    if (ms) ind.timer = setTimeout(finish, ms);
+    ind.timer = setTimeout(finish, ms);
   }
   function close() { clearTimeout(ind.timer); ind.state = 'zero'; paintInd(); }
   tiles.forEach((t, k) => {
@@ -551,23 +542,14 @@ function makeHold(el, { seconds = 1.8, drain = 2.2, sound = 'complete', onChange
     const s = hold.state, v = Math.round(s.v);
     num.textContent = s.done ? 100 : v;
     holdLabel.textContent = s.done ? 'Confirmed' : 'Hold to confirm';
-    const text = s.done ? 'Confirmed.' : s.v <= 0 ? 'Hold, and mean it.' : s.holding || s.auto ? 'Don’t let go.' : 'Slipping away.';
+    const text = s.done ? 'Confirmed.' : s.v <= 0 ? 'Hold, and mean it.' : s.holding ? 'Don’t let go.' : 'Slipping away.';
     detStatus.textContent = text;
     detStatus.setAttribute('aria-valuenow', String(s.done ? 100 : v));
     detStatus.setAttribute('aria-valuetext', `${s.done ? 100 : v}%, ${text}`);
     const a = s.done ? 'Reset' : 'Hold';
     if (holdEl.dataset.a !== a) { holdEl.dataset.a = a; Pad.hud(); }
-    if (stateSeg) sync();
   }
-  hold = makeHold(holdEl, { seconds: 1.8, onChange: paintDet, onDone: finishIfDemo });
-  function finishIfDemo() { if (ind.state === 'progress' && !ind.timer) finish(); }
-
-  /* the switch drives both at once; the hold plays slowly so the state can be seen */
-  stateSeg = seg($('[data-seg="progress"]', root), v => {
-    if (v === 'zero') { close(); hold.reset(); }
-    else if (v === 'progress') { clearTimeout(ind.timer); ind.timer = 0; open(ind.tile, 0); hold.demo(5); }
-    else { clearTimeout(ind.timer); ind.state = 'complete'; paintInd(); hold.complete(); }
-  });
+  const hold = makeHold(holdEl, { seconds: 1.8, onChange: paintDet });
   paintInd(); paintDet();
 })();
 

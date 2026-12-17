@@ -13,7 +13,7 @@ Every piece is designed for a controller first: four directions and two buttons.
 1. **One focus.** Exactly one thing is lit. The D-pad, the arrow keys or the pointer move the light. Hover is focus.
 2. **The ring is the signal.** Steady means focused. A running light means working. A filling ring means holding. White means done or chosen.
 3. **Two buttons.** A acts and B backs out. A press is A held down.
-4. **Staged, not decorated.** What is not in focus steps back, the frame narrows while something is in progress, and every commit lands like a cut.
+4. **Staged, not decorated.** What is not in focus steps back, and every commit lands like a cut.
 
 Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), white for done and chosen, system sans with monospace for small labels, 2 px ring set 4 px outside the element.
 
@@ -21,16 +21,17 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 
 | # | Component | Brief | What it covers |
 |---|-----------|-------|----------------|
-| – | Loading | Week 1 | A loading page on first landing: a ruler of ticks searches (indeterminate), fills with a percentage on its needle (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does. The ring-based version (file tiles, hold to confirm; zero, progress, completed) is the Progress card on the second page |
+| – | Loading | Week 1 | A loading page on first landing: a ruler of ticks searches (indeterminate), fills with a percentage on its needle (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does |
 | 01 | Navigation | Week 9 | Quick-access deck that folds to a rail; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
-| 02 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action |
-| 03 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
-| 04 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
-| 05 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand; rows with a choice of values, stepped with left and right |
-| 06 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
-| 07 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
-| 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
-| 09 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector; an on-screen keyboard when the field is opened with a controller |
+| 02 | Progress | Week 1 | Loading: a file tile opens with a running ring (indeterminate), finishes on its own and turns white, while the other files wait. Holding: hold A to fill the ring with a percentage (determinate); let go early and it drains, hold through and it confirms |
+| 03 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action |
+| 04 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
+| 05 | Sliders | Week 4 | Stepped and continuous; hover, pressed, drag; value always shown |
+| 06 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand; rows with a choice of values, stepped with left and right |
+| 07 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
+| 08 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
+| 09 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
+| 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector; an on-screen keyboard when the field is opened with a controller |
 
 The page itself is driven by the controller. On a wide screen it does not scroll: a wheel at the left edge, a curved ruler with one tick per component, is the knob the page turns on. One component at a time takes the space beside it, scaled to fill it, and every card is mounted on the wheel, so rolling it swings the next one up into the middle while the one before swings on up and off the screen. A card is never faded: it is in view for the whole of its swing and leaves by going off the edge. Up and down, the right stick, or a mouse wheel roll it; A (or right) steps into the card and B steps back out. Being in the middle is all that marks a card as selected. On a narrow screen the same list lies flat across the top and the cards scroll.
 

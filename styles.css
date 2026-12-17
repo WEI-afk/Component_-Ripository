@@ -125,7 +125,7 @@ body.has-entered .reel__item:not(.is-at) .reel__label:hover{opacity:1;filter:non
 .drum{margin-left:364px;max-width:900px;padding-right:32px}
 .cards{display:grid;gap:26px;margin-top:56px}
 /* only once the reel is running: without script every card stays readable */
-body.reel-on .page:not(.is-staged) .card:not(.is-current){opacity:.45}
+body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opacity:.45}
 
 /* ── pages: L and R switch between them ─────────────────────── */
 .page.is-arriving .drum{animation:page-in .65s var(--ease)}
@@ -175,7 +175,7 @@ body.reel-on .page:not(.is-staged) .card:not(.is-current){opacity:.45}
 .tile.is-done{background:var(--lit2);color:var(--white)}
 .tile__no::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--white);vertical-align:1px;scale:0;transition:scale .5s var(--ease)}
 .tile.is-done .tile__no::after{scale:1}
-.tile[aria-disabled="true"]{opacity:.22;filter:blur(2.5px)}
+.tile[aria-disabled="true"]{opacity:.3}
 .tile__no{font:500 12px/1 var(--mono);letter-spacing:.08em}
 .tile__name{display:block;font-size:16px;font-weight:600}
 .hold{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;height:60px;padding:0 20px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);color:var(--mute)}
@@ -184,6 +184,8 @@ body.reel-on .page:not(.is-staged) .card:not(.is-current){opacity:.45}
 .hold.is-done{color:var(--fg);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
 .hold__label{flex:1;font-size:17px;font-weight:600}
 .hold__pct{min-width:4ch;text-align:right;font:500 14px/1 var(--mono);font-variant-numeric:tabular-nums}
+/* side by side, the hold sits level with the middle of the files */
+#progress .duo{align-items:center}
 
 /* ── 02 badges and tooltips ─────────────────────────────────── */
 .dock{display:flex;flex-wrap:wrap;gap:12px}
@@ -379,25 +381,18 @@ body.reel-on .page:not(.is-staged) .card:not(.is-current){opacity:.45}
 @container (max-width:520px){.osk{gap:4px}.osk__key{height:42px;font-size:15px;border-radius:9px}.osk__key .glyph{display:none}}
 
 /* ── the second page: one screen, no wheel, pictures in place of sentences ───
-   The cards sit side by side and fit the window. The first shows the signals
-   the components share, each one live. The second is the plan as icons and
-   chips. The third is the ring-based progress card. */
+   The two cards sit side by side and fit the window. The first shows the
+   signals the components share, each one live. The second is the plan as icons
+   and chips. */
 [data-page="system"] .reel,[data-page="system"] .flat{display:none}
 [data-page="system"] .drum{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:100vh;max-width:1560px;margin:0 auto;padding:0 48px 84px}
 [data-page="system"] .top{padding-top:64px}
 [data-page="system"] .top__title{font-size:min(64px,11.6cqi)}
-[data-page="system"] .cards{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);min-height:0;max-height:680px;margin-top:28px}
+[data-page="system"] .cards{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);min-height:0;max-height:680px;margin-top:28px}
 [data-page="system"] .card{grid-column:auto}
-body.reel-on [data-page="system"] .card:not(.is-current){opacity:1;filter:none}
 body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 .board{grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:20px;padding:26px 28px}
-.board h3,.mini h3{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
-/* the ring-based progress card, set small to sit beside the other two */
-.mini{align-content:start;gap:20px;padding:26px 28px}
-.mini .seg button{padding:0 11px;font-size:14px}
-.mini .tiles{gap:10px}
-.mini .tile{min-height:96px;gap:16px;padding:12px}
-.mini .hold{padding:0 16px;gap:12px}
+.board h3{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
 /* the eight signals every component shares, each shown the way a control shows it */
 #language{grid-template-rows:auto minmax(0,1fr) auto}
 .signals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(112px,1fr);gap:8px;min-height:0;margin:0;padding:0;list-style:none}
@@ -445,10 +440,10 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 .pill{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 11px 0 9px;border-radius:10px;background:var(--lit);box-shadow:inset 0 0 0 1px var(--edge);font:500 12.5px/1 var(--mono);color:var(--fg);white-space:nowrap}
 .pill .ico{width:16px;height:16px;color:var(--mute)}
 .pill b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mute);font-size:11px;font-weight:600;color:var(--fg)}
-/* a window too narrow for three columns: the progress card drops below the other two, and the page scrolls */
-@media (max-width:1180px){[data-page="system"] .cards{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);max-height:none}[data-page="system"] #progress{grid-column:1 / -1}}
+/* a narrower window: the cards may grow past one screen, and the page scrolls */
+@media (max-width:1180px){[data-page="system"] .cards{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);max-height:none}}
 @container (max-width:400px){.signals{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:300px){.board h3,.mini h3{font-size:20px}.plan{gap:18px}.plan dt{margin-bottom:10px}.flow{gap:6px}.flow__to{width:14px;height:14px}.appicon{width:44px;height:44px}.pill{height:32px;gap:6px;padding:0 8px 0 7px;font-size:12px}.mini .tile{padding:10px}.mini .tile__name{font-size:15px}}
+@container (max-width:300px){.board h3{font-size:20px}.plan{gap:18px}.plan dt{margin-bottom:10px}.flow{gap:6px}.flow__to{width:14px;height:14px}.appicon{width:44px;height:44px}.pill{height:32px;gap:6px;padding:0 8px 0 7px;font-size:12px}}
 
 /* ── 10 text input ──────────────────────────────────────────── */
 .composer-wrap{position:relative;max-width:680px;width:100%}
@@ -592,7 +587,7 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
   [data-page="system"] .top{padding-top:40px}
   [data-page="system"] .top__title{font-size:min(54px,11.6cqi)}
   [data-page="system"] .cards{grid-template-columns:minmax(0,1fr)}
-  .board,.mini{padding:22px}
+  .board{padding:22px}
   .boot__name{font-size:40px}
   body{padding-top:52px}
   .flat{top:52px}
