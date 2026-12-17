@@ -1253,7 +1253,17 @@ function makeReel(page) {
     const head = Math.max(topEl ? topEl.getBoundingClientRect().bottom + 18 : 0, hudEl ? vh - hudEl.getBoundingClientRect().top + 18 : 0, 96);
     const room = Math.max(240, vh - head * 2);
     /* each card is scaled to take the space: up to half as big again, or down until all of it fits */
-    cards.forEach(c => c.style.setProperty('--fit', Math.max(0.5, Math.min(1.5, w * 0.94 / W, room / Math.max(1, c.offsetHeight))).toFixed(3)));
+    const fits = cards.map(c => Math.max(0.5, Math.min(1.5, w * 0.94 / W, room / Math.max(1, c.offsetHeight))));
+    cards.forEach((c, k) => c.style.setProperty('--fit', fits[k].toFixed(3)));
+    /* how far one topic turns the cards: far enough that the card before and the card after are wholly off the
+       window. A card then leaves by swinging out of sight, in view the whole way, and never has to be faded */
+    const D = left + w / 2 - cx;
+    let deg = 36;
+    for (; deg < 88; deg += 2) {
+      const a = deg * Math.PI / 180;
+      if (cards.every((c, k) => vh / 2 - D * Math.sin(a) + (W * fits[k] / 2) * Math.sin(a) + (c.offsetHeight * fits[k] / 2) * Math.cos(a) < -24)) break;
+    }
+    page.style.setProperty('--turn', `${deg}deg`);
   }
   if (stageable) {
     addEventListener('resize', layout);

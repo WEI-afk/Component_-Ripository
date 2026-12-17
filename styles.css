@@ -536,9 +536,10 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 /* ── the stage (wide screens) ─────────────────────────────────
    One component at a time takes the space beside the wheel, and the page no
    longer scrolls. Every card is mounted on the wheel and turns about the
-   wheel's own centre, so rolling it swings the next one into the middle.
-   Being in the middle is the whole of "selected" for a card: nothing else is
-   blurred, dimmed or outlined to say it twice. */
+   wheel's own centre, so rolling it swings the next one up into the middle
+   while the one before swings on up and out. Being in the middle is the whole
+   of "selected" for a card: nothing else is blurred, dimmed or outlined to say
+   it twice. */
 @media (min-width:1001px){
   body:has(.is-staged:not([hidden])){padding-bottom:0}
   .is-staged .drum{position:fixed;inset:0;max-width:none;margin:0;padding:0}
@@ -546,8 +547,13 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
   .is-staged .top h1{flex:none;font-size:60px;line-height:.86}
   .is-staged .top__lede{max-width:60ch;margin:0;font-size:14px;line-height:1.4}
   .is-staged .cards{display:block;margin:0}
-  .is-staged .card{position:absolute;left:calc(var(--sx) - var(--card-w) / 2);top:50%;width:var(--card-w);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(calc(var(--dx) * -1)) rotate(calc((var(--i) - var(--at,0)) * 24deg)) translateX(var(--dx)) scale(var(--fit,1));transition:transform .85s var(--heavy),opacity .4s,visibility 0s linear .45s,scale .4s var(--ease),border-color .4s}
-  .is-staged .card.is-current{opacity:1;visibility:visible;pointer-events:auto;transition:transform .85s var(--heavy),opacity .55s .1s,visibility 0s,scale .4s var(--ease),border-color .4s}
+  /* a card is never faded in or out: it is in view for the whole of its swing, and it leaves by going off the
+     edge of the window. One topic turns it far enough (--turn, worked out from the window) that the card before
+     and the card after are wholly out of sight; cards further round wait a second turn away. Only once a card
+     has finished leaving is it switched off, so nothing off screen can take the focus. The swing takes as long
+     as the wheel's own turn, so the names and the cards move as one piece. */
+  .is-staged .card{position:absolute;left:calc(var(--sx) - var(--card-w) / 2);top:50%;width:var(--card-w);visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(calc(var(--dx) * -1)) rotate(calc(max(-2, min(2, var(--i) - var(--at,0))) * var(--turn,60deg))) translateX(var(--dx)) scale(var(--fit,1));transition:transform .8s var(--heavy),visibility 0s linear .8s,scale .4s var(--ease),border-color .4s}
+  .is-staged .card.is-current{visibility:visible;pointer-events:auto;transition:transform .8s var(--heavy),visibility 0s,scale .4s var(--ease),border-color .4s}
   .is-staged .card.is-focus{background:rgba(255,255,255,.025);border-color:var(--edge)}
 }
 @media (min-width:1001px) and (max-height:799px){
