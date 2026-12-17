@@ -142,7 +142,7 @@ body.reel-on .card:not(.is-current){opacity:.4;filter:blur(2.5px)}
 .pages button{height:30px;padding:0 13px;border-radius:999px;font-weight:500;color:var(--mute);transition:color .4s,background .4s}
 .pages button:hover{color:var(--fg)}
 .pages button[aria-current="page"]{background:var(--fg);color:var(--ink)}
-/* the note: music on or off */
+/* the speaker: sound on or off */
 .pages .pages__sound{display:inline-grid;place-items:center;width:30px;padding:0;margin-left:4px;color:var(--fg)}
 .pages .pages__sound[aria-pressed="false"]{color:var(--mute)}
 .pages__sound .ico{width:16px;height:16px}
