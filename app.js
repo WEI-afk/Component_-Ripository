@@ -324,12 +324,11 @@ const Pad = (() => {
   const turnTopic = dir => document.dispatchEvent(new CustomEvent('pad:topic', { detail: { dir } }));   // the right stick rolls the wheel
   const face = k => cur && emit(cur, 'pad:key', { key: k });
 
-  /* working set drives the letterbox and the "everything else steps back" look */
+  /* the working set drives the "everything else in the card steps back" look */
   function track(el) {
     const on = el.classList.contains('is-busy') || el.classList.contains('is-filling');
     if (on === working.has(el)) return;
     on ? working.add(el) : working.delete(el);
-    document.body.classList.toggle('is-busy', working.size > 0);
     $$('.card').forEach(s => s.classList.toggle('is-working', [...working].some(x => s.contains(x))));
   }
   function busy(el, on) { if (on && !el.classList.contains('is-busy')) { buzz(0.22, 0.16, 180); sfx('busy'); } el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
