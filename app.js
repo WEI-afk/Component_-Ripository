@@ -176,14 +176,16 @@ const Pad = (() => {
     const dt = clamp(t - lastFrame, 1, 48);
     lastFrame = t; lastWall = performance.now();
     const a = aimAt, el = a && a.el;
-    const r = el && el === cur && a.node.isConnected && !el.classList.contains('is-busy') && !el.classList.contains('is-filling') ? a.node.getBoundingClientRect() : null;
+    const quiet = el && isCard(el) && el.closest('.is-staged');   // on the stage the wheel says which card it is; the card needs no outline as well
+    const r = el && el === cur && !quiet && a.node.isConnected && !el.classList.contains('is-busy') && !el.classList.contains('is-filling') ? a.node.getBoundingClientRect() : null;
     if (!r || (!r.width && !r.height)) {   // nothing to outline: working controls show their own light instead
       if (shown) { glider.classList.remove('on'); shown = false; }
       jump = true;
       return;
     }
-    const w = r.width + a.ro * 2, h = r.height + a.ro * 2;
-    const to = { x: r.left + scrollX - a.ro, y: r.top + scrollY - a.ro, w, h, r: Math.min(a.pct ? Math.min(w, h) * a.pct + a.ro : a.rad + a.ro, Math.min(w, h) / 2) };
+    const k = a.node.offsetWidth ? r.width / a.node.offsetWidth : 1, ro = a.ro * k;   // a card on the stage is scaled; the outline's gap and corners scale with it
+    const w = r.width + ro * 2, h = r.height + ro * 2;
+    const to = { x: r.left + scrollX - ro, y: r.top + scrollY - ro, w, h, r: Math.min(a.pct ? Math.min(w, h) * a.pct + ro : a.rad * k + ro, Math.min(w, h) / 2) };
     if (jump || !at || reduceMotion) { at = to; jump = false; }
     else { const k = 1 - Math.exp(-dt / 58); for (const p in to) at[p] = Math.abs(to[p] - at[p]) < 0.05 ? to[p] : at[p] + (to[p] - at[p]) * k; }
     const next = `${at.x.toFixed(2)}|${at.y.toFixed(2)}|${at.w.toFixed(2)}|${at.h.toFixed(2)}|${at.r.toFixed(2)}`;
@@ -1212,6 +1214,7 @@ function makeReel(page) {
     if (i < 0 || i === at) return;
     at = i;
     reel.style.setProperty('--at', i);
+    page.style.setProperty('--at', i);
     items.forEach((it, k) => { it.classList.toggle('is-at', k === i); it.style.setProperty('--d', Math.abs(k - i)); });
     cards.forEach((c, k) => c.classList.toggle('is-current', k === i));
     spans.forEach((s, k) => s.classList.toggle('is-at', k === i));
@@ -1220,12 +1223,65 @@ function makeReel(page) {
   document.addEventListener('pad:focus', e => { if (page.contains(e.target)) setCurrent(e.target.closest('[data-card]')); });
   addEventListener('resize', layFlat);
 
-  /* the right stick turns the wheel one topic at a time, from the wheel or from inside a card */
-  document.addEventListener('pad:topic', e => {
-    if (page.hidden) return;
-    const i = Math.min(cards.length - 1, Math.max(0, Math.max(0, at) + e.detail.dir));
-    if (cards[i] !== Pad.cur()) Pad.focus(cards[i], { dom: true, scroll: true });
+  /* ── the stage ────────────────────────────────────────────────
+     On a wide screen the page does not scroll. One component at a time takes the space beside the wheel,
+     scaled to fill it, and every card is mounted on the wheel: each turns about the wheel's own centre,
+     so rolling the wheel swings the next one into the middle. Being in the middle is the whole of
+     "selected" for a card; nothing is blurred, dimmed or outlined to say it twice. */
+  const stageable = page.dataset.page === 'components';
+  const wide = matchMedia('(min-width:1001px)');
+  const staged = () => stageable && wide.matches;
+  cards.forEach((c, k) => c.style.setProperty('--i', k));
+  function layout() {
+    const on = staged();
+    page.classList.toggle('is-staged', on);
+    if (!on) { reel.style.removeProperty('--R'); reel.style.removeProperty('--cx'); reel.style.removeProperty('width'); return; }
+    const vw = innerWidth, vh = innerHeight;
+    const R = Math.min(Math.max(440, vh * 0.6), 700), cx = -0.4 * R;     // the wheel grows with the window: it is the knob the page turns on
+    const left = 0.6 * R + 116, w = Math.max(320, vw - 56 - left);       // the space beside it
+    const W = Math.min(860, w);
+    reel.style.setProperty('--R', `${R}px`);
+    reel.style.setProperty('--cx', `${cx}px`);
+    reel.style.width = `${0.6 * R + 110}px`;
+    page.style.setProperty('--sx', `${left + w / 2}px`);
+    page.style.setProperty('--sw', `${w}px`);
+    page.style.setProperty('--dx', `${left + w / 2 - cx}px`);            // from the wheel's centre to the middle of the stage
+    page.style.setProperty('--card-w', `${W}px`);
+    /* the card sits on the wheel's line, the middle of the window, so the room it has is what is left above
+       and below once the title at the top and the hints at the bottom are allowed for, whichever is nearer */
+    const topEl = $('.top', page), hudEl = $('[data-hud]');
+    const head = Math.max(topEl ? topEl.getBoundingClientRect().bottom + 18 : 0, hudEl ? vh - hudEl.getBoundingClientRect().top + 18 : 0, 96);
+    const room = Math.max(240, vh - head * 2);
+    /* each card is scaled to take the space: up to half as big again, or down until all of it fits */
+    cards.forEach(c => c.style.setProperty('--fit', Math.max(0.5, Math.min(1.5, w * 0.94 / W, room / Math.max(1, c.offsetHeight))).toFixed(3)));
+  }
+  if (stageable) {
+    addEventListener('resize', layout);
+    if (wide.addEventListener) wide.addEventListener('change', layout);
+    if ('ResizeObserver' in window) { const sizes = new ResizeObserver(layout); [...cards, $('.top', page), $('[data-hud]')].filter(Boolean).forEach(el => sizes.observe(el)); }
+    layout();
+  }
+
+  /* turning the wheel one topic: the right stick from anywhere; on the stage also up and down at the wheel,
+     and a mouse wheel or trackpad, one topic to a flick */
+  const turn = dir => {
+    const i = Math.min(cards.length - 1, Math.max(0, Math.max(0, at) + dir));
+    if (cards[i] !== Pad.cur()) Pad.focus(cards[i], { dom: true, scroll: true }); else Pad.bump();
+  };
+  document.addEventListener('pad:topic', e => { if (!page.hidden) turn(e.detail.dir); });
+  page.addEventListener('pad:dir', e => {
+    if (!staged() || !e.target.hasAttribute('data-card')) return;
+    e.preventDefault();
+    if (e.detail.dy) turn(e.detail.dy); else if (e.detail.dx > 0) e.target.click(); else Pad.bump();   // right steps into the card the arrow points at
   });
+  let spun = 0, rest = 0;
+  addEventListener('wheel', e => {
+    if (!staged() || page.hidden || booting || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const now = performance.now();
+    if (now < rest) return;
+    spun += e.deltaY;
+    if (Math.abs(spun) > 40) { turn(spun > 0 ? 1 : -1); spun = 0; rest = now + 380; }
+  }, { passive: true });
 
   /* scrolling the page by hand rolls the wheel: the card nearest the middle takes the focus */
   let queued = 0;

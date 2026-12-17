@@ -32,7 +32,7 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 | 08 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
 | 09 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector; an on-screen keyboard when the field is opened with a controller |
 
-The page itself is driven by the controller. Nine of the components sit on a wheel at the left edge, a curved ruler with one tick per component; the loading bar plays before them. Up and down roll the wheel, and the card on the middle line is the one in focus; the cards above and below fall soft. A (or right) steps into that card and B steps back out. Scrolling the page rolls the wheel too, and on a narrow screen the same list lies flat across the top.
+The page itself is driven by the controller. On a wide screen it does not scroll: a wheel at the left edge, a curved ruler with one tick per component, is the knob the page turns on. One component at a time takes the space beside it, scaled to fill it, and every card is mounted on the wheel, so rolling it swings the next one into the middle. Up and down, the right stick, or a mouse wheel roll it; A (or right) steps into the card and B steps back out. Being in the middle is all that marks a card as selected. On a narrow screen the same list lies flat across the top and the cards scroll.
 
 ## Controls
 
