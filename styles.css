@@ -74,7 +74,7 @@ a{color:inherit;text-decoration:none}
 .boot.is-done .boot__bar i{background:repeating-linear-gradient(90deg,var(--white) 0 2px,transparent 2px 10px) left bottom/482px 9px no-repeat,repeating-linear-gradient(90deg,var(--white) 0 2px,transparent 2px 50px) left bottom/482px 100% no-repeat}
 .boot.is-done .boot__bar i::after{background:var(--white)}
 .boot.is-done .boot__pct{color:var(--white)}
-body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages{visibility:hidden}
+body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages,body:has(.boot:not(.is-out)) .ctl{visibility:hidden}
 /* a narrow screen has no room for the labels round the drawing: the drawing fills the width and the same six
    meanings sit in a list under it */
 @media (max-width:700px){
@@ -96,6 +96,46 @@ body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages{visibility
 .key{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font:600 11px/1 var(--mono);color:var(--fg)}
 .ico{display:inline-grid;place-items:center;flex:none;width:20px;height:20px}
 .ico svg,.glyph svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── frame: the controller in the corner ────────────────────────
+   For a room that is watching and not holding the pad. A line drawing of the controller sits in the bottom
+   right corner. What is pressed turns white and steps forward, a stick's cap leans the way it is pushed, and
+   a vibration is drawn as the pad gives it: the body shakes, and each grip lights with arcs for its own
+   motor, the heavy one on the left and the light one on the right, more arcs for more force. */
+.ctl{position:fixed;right:24px;bottom:12px;z-index:19;height:var(--ctl-h,96px);aspect-ratio:392/184;max-width:calc(25vw - 40px);pointer-events:none}
+.ctl svg{display:block;width:100%;height:100%;overflow:visible}
+.ctl__shell{fill:#0C0E16;stroke:var(--fg);stroke-opacity:.5;stroke-width:1.5px;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke-opacity .3s}
+.ctl__well,.ctl__dot,.ctl__cap,.ctl__arm,.ctl__btn>:first-child{fill:#0C0E16;stroke:var(--fg);stroke-opacity:.5;stroke-width:1.25px;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .12s,stroke-opacity .12s}
+.ctl__arm{fill:none;stroke:none}
+.ctl__cap{fill:#1A1D2A;transition:fill .12s,stroke-opacity .12s,translate .09s linear}
+.ctl__btn{transform-box:fill-box;transform-origin:center;transition:scale .22s var(--ease)}
+.ctl text{font:600 13px/1 var(--mono);text-anchor:middle;dominant-baseline:central;fill:var(--fg);fill-opacity:.72;transition:fill .12s}
+.ctl [data-c="l"] text,.ctl [data-c="r"] text{font-size:10px}
+.ctl__btn.is-on{scale:1.3}
+.ctl__btn[data-c="l"].is-on,.ctl__btn[data-c="r"].is-on{scale:1.12}
+.ctl__btn.is-on>:first-child{fill:var(--white);stroke:var(--white);stroke-opacity:1}
+.ctl__btn.is-on text{fill:var(--ink);fill-opacity:1}
+.ctl__arm.is-on,.ctl__cap.is-on,.ctl__dot.is-on{fill:var(--white);stroke:var(--white)}
+/* vibration: --l is the heavy motor in the left grip and --r the light one in the right, each 0 to 1 */
+.ctl__waves path{fill:none;stroke:var(--glow);stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:calc((var(--m,0) - var(--t)) * 5);transition:opacity .34s}
+.ctl__waves--l{--m:var(--l,0)}
+.ctl__waves--l path{stroke-width:2.25px}
+.ctl__waves--r{--m:var(--r,0)}
+.ctl__waves--r path{stroke-width:1.25px}
+.ctl__motor{fill:url(#ctl-motor);opacity:var(--m,0);transition:opacity .34s}
+.ctl__motor--l{--m:var(--l,0)}
+.ctl__motor--r{--m:var(--r,0)}
+.ctl.is-buzz .ctl__waves path,.ctl.is-buzz .ctl__motor{transition-duration:.05s}
+.ctl.is-buzz .ctl__shell{stroke-opacity:.9}
+.ctl.is-buzz .ctl__body{animation:ctl-shake var(--beat,.09s) linear infinite}
+@keyframes ctl-shake{
+  0%,100%{translate:0 0}
+  25%{translate:calc(var(--amp,1) * -1px) calc(var(--amp,1) * .6px)}
+  50%{translate:calc(var(--amp,1) * .8px) calc(var(--amp,1) * -.7px)}
+  75%{translate:calc(var(--amp,1) * -.5px) calc(var(--amp,1) * -.4px)}
+}
+/* a phone has no room for it, and no controller to stand in for */
+@media (max-width:520px){.ctl{display:none}}
 
 
 
@@ -391,6 +431,13 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
 [data-page="system"] .cards{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);min-height:0;max-height:680px;margin-top:28px}
 [data-page="system"] .card{grid-column:auto}
 body:has([data-page="system"]:not([hidden])){padding-bottom:0}
+/* the two cards keep clear of the controller drawing in the corner: it takes the space under them where the
+   window is tall enough to spare it, and sits smaller beside the hints where it is not */
+body:has([data-page="system"]:not([hidden])) .ctl{height:62px}
+@media (min-width:1001px) and (min-height:800px){
+  body:has([data-page="system"]:not([hidden])) .ctl{height:108px}
+  [data-page="system"] .drum{padding-bottom:134px}
+}
 .board{grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:20px;padding:26px 28px}
 .board h3{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
 /* the eight signals every component shares, each shown the way a control shows it */
@@ -570,6 +617,8 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
 
 
 @media (max-width:1000px){
+  /* the controller drawing sits above the hints, which run the width of a narrow window */
+  .ctl,body:has([data-page="system"]:not([hidden])) .ctl{height:70px;max-width:none;right:12px;bottom:calc(var(--hud-top,84px) + 8px)}
   /* the reel laid flat: the same list on a strip across the top */
   .reel{display:none}
   .flat{display:block;position:sticky;z-index:12;height:60px;overflow:hidden;pointer-events:none;background:linear-gradient(#090A10 65%,rgba(9,10,16,0))}
@@ -602,6 +651,7 @@ body:has([data-page="system"]:not([hidden])){padding-bottom:0}
   .sig__bloom{opacity:.5;transform:scale(1.3)}
   *,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}
   .is-busy>.ring .ring__run{animation:none;opacity:1}
+  .ctl.is-buzz .ctl__body{animation:none!important}
   .is-busy{animation:rm-pulse 2s ease-in-out infinite!important}
 }
 @keyframes rm-pulse{50%{opacity:.6}}

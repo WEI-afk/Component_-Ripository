@@ -69,6 +69,83 @@ const ICONS = {
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
 $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 
+/* ── the controller in the corner ────────────────────────────
+   For a room that is watching and not holding the pad: a drawing of the controller that shows what the hands
+   are doing. Whatever is pressed lights for as long as it is down, whether it came from the pad itself or
+   from the key or the click that stands in for it; a stick's cap leans the way it is pushed; and every
+   vibration the page asks for is drawn, pad or no pad, with the heavy motor in the left grip and the light
+   one in the right. A tap stays lit just long enough to be seen. */
+const ctl = (() => {
+  const root = $('[data-ctl]'), none = () => {};
+  if (!root) return { set: none, lean: none, tap: none, flick: none, rumble: none, pad: none, clear: none };
+  const parts = {}, since = {}, off = {}, pose = {}, SEEN = 150;
+  $$('[data-c]', root).forEach(el => { parts[el.dataset.c] = el; });
+  const later = (name, fn) => {
+    clearTimeout(off[name]);
+    const left = SEEN - (performance.now() - (since[name] || 0));
+    if (left > 0) off[name] = setTimeout(fn, left); else fn();
+  };
+  function set(name, on) {
+    const el = parts[name];
+    if (!el) return;
+    if (on) { clearTimeout(off[name]); if (!el.classList.contains('is-on')) since[name] = performance.now(); el.classList.add('is-on'); }
+    else if (el.classList.contains('is-on')) later(name, () => el.classList.remove('is-on'));
+  }
+  /* a stick: x and y run from -1 to 1; the cap travels a third of its own width and lights once it is pushed far enough to act */
+  function lean(name, x, y) {
+    const el = parts[name];
+    if (!el) return;
+    const key = `${x.toFixed(2)},${y.toFixed(2)}`;
+    if (pose[name] === key) return;
+    pose[name] = key;
+    const put = () => { el.style.translate = `${(x * 8).toFixed(1)}px ${(y * 8).toFixed(1)}px`; el.classList.toggle('is-on', Math.hypot(x, y) > 0.5); };
+    if (x || y) { clearTimeout(off[name]); if (!since[name] || !el.classList.contains('is-on')) since[name] = performance.now(); put(); }
+    else later(name, put);
+  }
+  const tap = name => { set(name, true); set(name, false); };
+  const flick = (name, x, y) => { lean(name, x, y); lean(name, 0, 0); };
+  /* the pad itself, read each frame: only what changed touches the drawing */
+  const BTN = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 4: 'l', 5: 'r', 9: 'opt', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  const was = {};
+  const dead = v => Math.abs(v) < 0.14 ? 0 : Math.round(v * 20) / 20;
+  function pad(gp) {
+    for (const n in BTN) {
+      const on = !!(gp.buttons[n] && gp.buttons[n].pressed);
+      if (on !== !!was[n]) { was[n] = on; set(BTN[n], on); }
+    }
+    lean('ls', dead(gp.axes[0] || 0), dead(gp.axes[1] || 0));
+    lean('rs', dead(gp.axes[2] || 0), dead(gp.axes[3] || 0));
+  }
+  function clear() {
+    for (const n in was) was[n] = false;
+    for (const name in parts) { clearTimeout(off[name]); parts[name].classList.remove('is-on'); parts[name].style.translate = ''; pose[name] = ''; }
+  }
+  /* a vibration: how hard each motor runs, and for how long. The pad's own are often too short to see, so the
+     drawing holds each one a moment; the heavy motor shakes it slowly and widely, the light one quickly and finely */
+  let calm = 0;
+  function rumble(strong, weak, ms) {
+    const most = Math.max(strong, weak);
+    if (!(most > 0)) return;
+    root.style.setProperty('--l', strong.toFixed(2));
+    root.style.setProperty('--r', weak.toFixed(2));
+    root.style.setProperty('--amp', (1 + most * 4.5).toFixed(2));
+    root.style.setProperty('--beat', strong >= weak ? '.11s' : '.07s');
+    root.classList.add('is-buzz');
+    clearTimeout(calm);
+    calm = setTimeout(() => { root.classList.remove('is-buzz'); root.style.setProperty('--l', '0'); root.style.setProperty('--r', '0'); }, Math.max(ms, 240));
+  }
+  /* on a narrow window the drawing sits above the hints, so it has to know how tall they stand */
+  const hints = $('[data-hud]');
+  if (hints) {
+    const measure = () => root.style.setProperty('--hud-top', `${Math.round(innerHeight - hints.getBoundingClientRect().top)}px`);
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(hints);
+    addEventListener('resize', measure);
+    measure();
+  }
+  addEventListener('blur', clear);
+  return { set, lean, tap, flick, rumble, pad, clear };
+})();
+
 /* ── the pad: one focus, A, B, directions ──────────────────── */
 const Pad = (() => {
   const NS = 'http://www.w3.org/2000/svg';
@@ -132,14 +209,16 @@ const Pad = (() => {
   /* ── vibration ───────────────────────────────────────────────
      The controller answers through the hands as well: a tick when the focus moves, a soft thud under A, a
      kick when a choice lands, a rumble that grows while a hold fills, a firm beat when something is done or
-     taken hold of, and a dull bump at an edge the focus cannot pass. Only while the controller is the thing
-     in use, and only where the browser and the pad can do it; everywhere else this does nothing. */
+     taken hold of, and a dull bump at an edge the focus cannot pass. The pad itself shakes only while it is
+     the thing in use, and only where the browser and the pad can do it; the drawing of it in the corner shows
+     every one, so a room watching a keyboard or a mouse still sees what the hands would feel. */
   let byPad = false, lastBuzz = 0;
   function buzz(strong, weak, ms, gap) {
-    if (!byPad) return;
     const t = performance.now();
     if (gap && t - lastBuzz < gap) return;
     lastBuzz = t;
+    ctl.rumble(strong, weak, ms);   // the drawing in the corner shows every one, whatever is driving the page
+    if (!byPad) return;
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
     const act = gp && gp.vibrationActuator;
     if (!act || !act.playEffect) return;
@@ -236,7 +315,7 @@ const Pad = (() => {
       if (watch) { watch.disconnect(); watch.observe(el); }
       hud();
       emit(el, 'pad:focus', { from: prev });
-      tick();
+      if (prev) tick();   // the focus a page opens with is not a move
       /* the wheel clicks round a notch when the topic changes; stepping into a card opens it; inside, the focus only ticks */
       const from = prev ? (isCard(prev) ? prev : cardOf(prev)) : null;
       if (isCard(el)) { if (from && from !== el && from.closest('.page') === el.closest('.page')) sfx('roll'); }
@@ -370,8 +449,9 @@ const Pad = (() => {
     if (isCard(el) && cur && cur !== el && el.contains(cur)) return;
     focus(el);
     press('pointer');
+    ctl.set('a', true);
   });
-  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => release('pointer', false)));
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { release('pointer', false); ctl.set('a', false); }));
 
   /* A on a card steps into it, onto the thing you last used there; B with nothing left to undo steps back out */
   function enter(card) {
@@ -394,12 +474,20 @@ const Pad = (() => {
 
   /* keyboard */
   const DIRS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  /* the control each key stands in for, for the drawing in the corner */
+  const STANDS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', ' ': 'a', Escape: 'b', Backspace: 'b', x: 'x', y: 'y', q: 'l', '[': 'l', e: 'r', ']': 'r', m: 'opt' };
+  const stands = e => STANDS[e.key] || STANDS[e.key.toLowerCase()];
+  const mirror = (e, on) => {
+    if (e.key === 'PageDown' || e.key === 'PageUp') ctl.lean('rs', 0, on ? (e.key === 'PageDown' ? 1 : -1) : 0);
+    else if (stands(e)) ctl.set(stands(e), on);
+  };
   document.addEventListener('keydown', e => {
     if (booting || e.metaKey || e.ctrlKey || e.altKey) return;
     if (typing()) {
       if (e.key === 'Escape') { e.preventDefault(); document.activeElement.blur(); }
       return;
     }
+    mirror(e, true);
     const d = DIRS[e.key];
     if (d) { e.preventDefault(); source('Arrows, Enter, Esc, Q, E, PgUp, PgDn'); repeat = e.repeat ? repeat + 1 : 0; move(d[0], d[1]); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); source('Arrows, Enter, Esc, Q, E, PgUp, PgDn'); if (!e.repeat) press('key'); }
@@ -409,6 +497,7 @@ const Pad = (() => {
     else if (/^[qe[\]]$/i.test(e.key)) { source('Arrows, Enter, Esc, Q, E, PgUp, PgDn'); turnPage(/^[q[]$/i.test(e.key) ? -1 : 1); }   // Q and E stand in for L and R
   });
   document.addEventListener('keyup', e => {
+    mirror(e, false);
     if ((e.key === 'Enter' || e.key === ' ') && pressed) { e.preventDefault(); release('key', true); }
   });
 
@@ -416,8 +505,9 @@ const Pad = (() => {
   let padOn = false, was = {}, held = { key: '', next: 0 }, rolled = { dir: 0, next: 0 };
   function poll(t) {
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
-    if (!gp) { padOn = false; return; }
+    if (!gp) { padOn = false; ctl.clear(); return; }
     if (booting) { requestAnimationFrame(poll); return; }
+    ctl.pad(gp);
     const on = n => !!(gp.buttons[n] && gp.buttons[n].pressed);
     const x = gp.axes[0] || 0, y = gp.axes[1] || 0;
     const dir = on(14) || x < -0.55 ? 'l' : on(15) || x > 0.55 ? 'r' : on(12) || y < -0.55 ? 'u' : on(13) || y > 0.55 ? 'd' : '';
@@ -1216,7 +1306,7 @@ function makeReel(page) {
   function layout() {
     const on = staged();
     page.classList.toggle('is-staged', on);
-    if (!on) { reel.style.removeProperty('--R'); reel.style.removeProperty('--cx'); reel.style.removeProperty('width'); return; }
+    if (!on) { reel.style.removeProperty('--R'); reel.style.removeProperty('--cx'); reel.style.removeProperty('width'); document.documentElement.style.removeProperty('--ctl-h'); return; }
     const vw = innerWidth, vh = innerHeight;
     const R = Math.min(Math.max(440, vh * 0.6), 700), cx = -0.4 * R;     // the wheel grows with the window: it is the knob the page turns on
     const left = 0.6 * R + 116, w = Math.max(320, vw - 56 - left);       // the space beside it
@@ -1233,6 +1323,8 @@ function makeReel(page) {
     const topEl = $('.top', page), hudEl = $('[data-hud]');
     const head = Math.max(topEl ? topEl.getBoundingClientRect().bottom + 18 : 0, hudEl ? vh - hudEl.getBoundingClientRect().top + 18 : 0, 96);
     const room = Math.max(240, vh - head * 2);
+    /* the controller drawing takes the band under the card, the same height as the band the title has above it */
+    document.documentElement.style.setProperty('--ctl-h', `${Math.round(clamp(head - 22, 72, 140))}px`);
     /* each card is scaled to take the space: up to half as big again, or down until all of it fits */
     const fits = cards.map(c => Math.max(0.5, Math.min(1.5, w * 0.94 / W, room / Math.max(1, c.offsetHeight))));
     cards.forEach((c, k) => c.style.setProperty('--fit', fits[k].toFixed(3)));
@@ -1271,7 +1363,7 @@ function makeReel(page) {
     const now = performance.now();
     if (now < rest) return;
     spun += e.deltaY;
-    if (Math.abs(spun) > 40) { turn(spun > 0 ? 1 : -1); spun = 0; rest = now + 380; }
+    if (Math.abs(spun) > 40) { ctl.flick('rs', 0, spun > 0 ? 1 : -1); turn(spun > 0 ? 1 : -1); spun = 0; rest = now + 380; }
   }, { passive: true });
 
   /* scrolling the page by hand rolls the wheel: the card nearest the middle takes the focus */

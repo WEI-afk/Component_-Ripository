@@ -51,6 +51,8 @@ Typing in a text field takes over the keyboard; Esc hands it back.
 
 With a controller the page also answers through the hands: a tick when the focus moves, a thud under A, a kick when a choice lands, a rumble that grows while a hold fills, and a bump at an edge. Each kind of element also has its own sound, chosen for what it is: a switch clacks over, a checkbox takes a tick of the pen, a radio pops, a new badge rings like a notification, a stepped slider clicks into each stop while the brightness slider makes the tone itself brighter, undo winds down and redo winds up, each accent colour is a different note, and the keyboard's keys, space and delete each sound like themselves. The sounds are made in the browser with the Web Audio API as they happen, with no audio file; they start at the first press, since a page may not make sound before that.
 
+For a room that is watching and not holding the pad, a drawing of the controller sits in the bottom right corner. Whatever is pressed turns white and steps forward for as long as it is down, whether it came from the pad or from the key or click that stands in for it, and a stick's cap leans the way it is pushed. Every vibration is drawn on it too, with or without a pad connected: the body shakes and each grip lights with arcs for its own motor, the heavy one on the left and the light one on the right, with more arcs for more force. It is hidden on a phone.
+
 ## Tools and technical plan
 
 - Starts in Figma Design, then built in plain HTML, CSS and JavaScript. No build step and no libraries. One web font, Big Shoulders Display, is used for the name only and comes from Google Fonts; everything else is in the visitor's system font.

@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;display=block">
-<link rel="stylesheet" href="styles.css?v=51">
-<script src="app.js?v=38" defer></script>
+<link rel="stylesheet" href="styles.css?v=53">
+<script src="app.js?v=39" defer></script>
 </head>
 <body>
 <div class="boot is-waiting" data-boot>
@@ -434,6 +434,49 @@
 </section>
 </div>
 </div>
+</div>
+
+<div class="ctl" aria-hidden="true" data-ctl>
+  <svg viewBox="4 0 392 184" preserveAspectRatio="xMaxYMax meet">
+    <defs>
+      <clipPath id="ctl-shell"><path d="M96 22C72 22 58 36 52 60L34 130C26 158 42 174 60 171C76 168 86 156 94 147L99 142H301L306 147C314 156 324 168 340 171C358 174 374 158 366 130L348 60C342 36 328 22 304 22Z"/></clipPath>
+      <radialGradient id="ctl-motor"><stop offset="0" stop-color="#8EA2FF" stop-opacity=".85"/><stop offset="1" stop-color="#8EA2FF" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g class="ctl__waves ctl__waves--l">
+      <path style="--t:.02" d="M27.2 119.1A40 40 0 0 0 31.7 170.3"/>
+      <path style="--t:.3" d="M22.3 115.6A46 46 0 0 0 27.5 174.5"/>
+      <path style="--t:.5" d="M17.4 112.2A52 52 0 0 0 23.2 178.8"/>
+    </g>
+    <g class="ctl__waves ctl__waves--r">
+      <path style="--t:.02" d="M371.9 119.6A39 39 0 0 1 367.6 169.6"/>
+      <path style="--t:.3" d="M376 116.8A44 44 0 0 1 371.1 173.1"/>
+      <path style="--t:.5" d="M380.1 113.9A49 49 0 0 1 374.6 176.6"/>
+    </g>
+    <g class="ctl__body">
+      <g class="ctl__btn" data-c="l"><rect x="86" y="3" width="62" height="15" rx="7.5"/><text x="117" y="10.500">L</text></g>
+      <g class="ctl__btn" data-c="r"><rect x="252" y="3" width="62" height="15" rx="7.5"/><text x="283" y="10.500">R</text></g>
+      <path class="ctl__shell" d="M96 22C72 22 58 36 52 60L34 130C26 158 42 174 60 171C76 168 86 156 94 147L99 142H301L306 147C314 156 324 168 340 171C358 174 374 158 366 130L348 60C342 36 328 22 304 22Z"/>
+      <g clip-path="url(#ctl-shell)">
+        <circle class="ctl__motor ctl__motor--l" cx="60" cy="142" r="54"/>
+        <circle class="ctl__motor ctl__motor--r" cx="340" cy="142" r="54"/>
+      </g>
+      <circle class="ctl__well" cx="100" cy="66" r="24"/>
+      <circle class="ctl__cap" data-c="ls" cx="100" cy="66" r="15"/>
+      <path class="ctl__well" d="M145 89h14v14h14v14h-14v14h-14v-14h-14v-14h14z"/>
+      <rect class="ctl__arm" data-c="up" x="145" y="89" width="14" height="14"/>
+      <rect class="ctl__arm" data-c="left" x="131" y="103" width="14" height="14"/>
+      <rect class="ctl__arm" data-c="right" x="159" y="103" width="14" height="14"/>
+      <rect class="ctl__arm" data-c="down" x="145" y="117" width="14" height="14"/>
+      <circle class="ctl__well" cx="248" cy="110" r="22"/>
+      <circle class="ctl__cap" data-c="rs" cx="248" cy="110" r="14"/>
+      <g class="ctl__btn" data-c="y"><circle cx="300" cy="42" r="13"/><text x="300" y="42">Y</text></g>
+      <g class="ctl__btn" data-c="x"><circle cx="276" cy="66" r="13"/><text x="276" y="66">X</text></g>
+      <g class="ctl__btn" data-c="b"><circle cx="324" cy="66" r="13"/><text x="324" y="66">B</text></g>
+      <g class="ctl__btn" data-c="a"><circle cx="300" cy="90" r="13"/><text x="300" y="90">A</text></g>
+      <circle class="ctl__dot" cx="186" cy="52" r="5"/>
+      <circle class="ctl__dot" data-c="opt" cx="214" cy="52" r="5"/>
+    </g>
+  </svg>
 </div>
 
 <div class="hud" aria-hidden="true" data-hud>
