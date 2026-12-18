@@ -618,14 +618,14 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
 
 /* ── top ────────────────────────────────────────────────────── */
 .top{padding-top:80px;container-type:inline-size}
-.top h1,.top__title{font-size:112px;font-weight:600;letter-spacing:-.045em;line-height:.92}
+.top__title{font-size:112px;font-weight:600;letter-spacing:-.045em;line-height:.92}
 /* a page title longer than the column shrinks to stay on one line */
 .top__title{font-size:min(112px,11.6cqi);white-space:nowrap}
 /* the name is the one thing set in the display face: tall, condensed, heavy */
-.top h1,.boot__name{font-family:var(--display);font-weight:800;letter-spacing:0;text-transform:uppercase}
-.top h1{font-size:136px;line-height:.86}
-.top__lede{max-width:42ch;margin-top:26px;font-size:21px;line-height:1.45;color:var(--mute)}
-.top__lede b{color:var(--fg);font-weight:500}
+.intro h1,.boot__name{font-family:var(--display);font-weight:800;letter-spacing:0;text-transform:uppercase}
+.intro h1{font-size:136px;line-height:.86}
+.intro__lede{max-width:42ch;margin-top:26px;font-size:21px;line-height:1.45;color:var(--mute)}
+.intro__lede b{color:var(--fg);font-weight:500}
 
 /* ── the page is a grid of cards ────────────────────────────────
    The D-pad moves between cards. A steps into the card in focus, and then the
@@ -674,9 +674,6 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
 @media (min-width:1001px){
   body:has(.is-staged:not([hidden])){padding-bottom:0}
   .is-staged .drum{position:fixed;inset:0;max-width:none;margin:0;padding:0}
-  .is-staged .top{position:absolute;left:calc(var(--sx) - var(--sw) / 2);top:calc(5.5vh + 22px);width:var(--sw);padding:0;display:flex;align-items:flex-end;gap:30px}
-  .is-staged .top h1{flex:none;font-size:60px;line-height:.86}
-  .is-staged .top__lede{max-width:60ch;margin:0;font-size:14px;line-height:1.4}
   .is-staged .cards{display:block;margin:0}
   /* a card is never faded in or out: it is in view for the whole of its swing, and it leaves by going off the
      edge of the window. One topic turns it far enough (--turn, worked out from the window) that the card before
@@ -687,9 +684,21 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   .is-staged .card.is-current{visibility:visible;pointer-events:auto;transition:transform .8s var(--heavy),visibility 0s,scale .4s var(--ease),border-color .4s}
   .is-staged .card.is-focus{background:rgba(255,255,255,.025);border-color:var(--edge)}
 }
-@media (min-width:1001px) and (max-height:799px){
-  .is-staged .top h1{font-size:46px}
-  .is-staged .top__lede{display:none}
+/* ── the opening section ──────────────────────────────────────
+   Focus Mode's own section and the first stop on the wheel: its name, what it is in a few lines, and a hint
+   whose arrow keeps travelling the way to go. It has no card round it: on the stage it is the stage. A, or a
+   click, rolls on to the first component. */
+.intro,.intro.is-focus,.is-staged .intro.is-focus{gap:0;padding:0;border-color:transparent;background:none}
+.intro::before{display:none}
+.intro__hint{display:flex;align-items:center;gap:14px;margin-top:46px;font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}
+.intro__arrow{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+.intro__arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:roll-down 1.6s cubic-bezier(.45,0,.2,1) infinite}
+/* the arrow comes in from above, rests a moment in the ring, and goes on down out of it */
+@keyframes roll-down{
+  0%{transform:translateY(-120%);opacity:0}
+  28%{transform:translateY(0);opacity:1}
+  62%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(120%);opacity:0}
 }
 
 /* a press is A held down: the control sinks and dims while it is held.
@@ -724,7 +733,7 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   .drum{margin-left:0;max-width:none;padding:0 16px}
   .card{padding:22px}
   .top{padding-top:40px}
-  .top h1{font-size:72px}
+  .intro h1{font-size:72px}
   .top__title{font-size:min(54px,11.6cqi)}
   .page--boards .drum{display:block;height:auto;min-height:0;padding:0 16px 150px}
   .page--boards .cards{max-height:none}
@@ -736,7 +745,7 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   body{padding-top:52px}
   .flat{top:52px}
   .pages{left:50%;right:auto;top:10px;transform:translateX(-50%);white-space:nowrap}
-  .top__lede{font-size:18px}
+  .intro__lede{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){
   .sig,.sig *{animation:none!important}
@@ -748,6 +757,7 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   .is-busy>.ring .ring__run{animation:none;opacity:1}
   .ctl.is-buzz .ctl__body{animation:none!important}
   .is-filling .trash__can{animation:none!important}
+  .intro__arrow svg{animation:none!important}
   .is-busy{animation:rm-pulse 2s ease-in-out infinite!important}
 }
 @keyframes rm-pulse{50%{opacity:.6}}

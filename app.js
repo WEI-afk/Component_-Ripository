@@ -1315,7 +1315,9 @@ function makeReel(page) {
   const cards = $$('[data-card]', page);
   const STEP = 12, MINOR = 3;
   const names = cards.map(c => c.getAttribute('aria-label'));
-  const numbers = cards.map((c, i) => String(i + 1).padStart(2, '0'));
+  /* the opening section is on the wheel but is not one of the numbered components */
+  let count = 0;
+  const numbers = cards.map(c => c.hasAttribute('data-intro') ? '' : String(++count).padStart(2, '0'));
 
   const wheel = document.createElement('div');
   wheel.className = 'reel__wheel';
@@ -1334,7 +1336,7 @@ function makeReel(page) {
     b.type = 'button'; b.className = 'reel__label'; b.tabIndex = -1;
     const name = document.createElement('span'), no = document.createElement('small');
     name.textContent = names[i]; no.textContent = numbers[i];
-    b.append(name, no);
+    if (numbers[i]) b.append(name, no); else b.append(name);
     b.addEventListener('click', () => Pad.focus(card, { dom: true, scroll: true }));
     item.appendChild(b);
     wheel.appendChild(item);
@@ -1396,9 +1398,12 @@ function makeReel(page) {
     page.style.setProperty('--dx', `${left + w / 2 - cx}px`);            // from the wheel's centre to the middle of the stage
     page.style.setProperty('--card-w', `${W}px`);
     /* the card sits on the wheel's line, the middle of the window, so the room it has is what is left above
-       and below once the title at the top and the hints at the bottom are allowed for, whichever is nearer */
-    const topEl = $('.top', page), hudEl = $('[data-hud]');
-    const head = Math.max(topEl ? topEl.getBoundingClientRect().bottom + 18 : 0, hudEl ? vh - hudEl.getBoundingClientRect().top + 18 : 0, 96);
+       and below once a band is kept clear: at the bottom for the hints and the controller drawing, and the same
+       at the top. The band deepens with the window; it is the depth the title took when it sat up there, before
+       it had a section of its own, so every component keeps the size it had */
+    const hudEl = $('[data-hud]');
+    const band = vh * 0.055 + (vh < 800 ? 79.6 : 98.8);
+    const head = Math.max(band, hudEl ? vh - hudEl.getBoundingClientRect().top + 18 : 0, 96);
     const room = Math.max(240, vh - head * 2);
     /* the controller drawing takes the band under the card, the same height as the band the title has above it */
     document.documentElement.style.setProperty('--ctl-h', `${Math.round(clamp(head - 22, 72, 140))}px`);
@@ -1418,7 +1423,7 @@ function makeReel(page) {
   if (stageable) {
     addEventListener('resize', layout);
     if (wide.addEventListener) wide.addEventListener('change', layout);
-    if ('ResizeObserver' in window) { const sizes = new ResizeObserver(layout); [...cards, $('.top', page), $('[data-hud]')].filter(Boolean).forEach(el => sizes.observe(el)); }
+    if ('ResizeObserver' in window) { const sizes = new ResizeObserver(layout); [...cards, $('[data-hud]')].filter(Boolean).forEach(el => sizes.observe(el)); }
     layout();
   }
 
@@ -1429,6 +1434,7 @@ function makeReel(page) {
     if (cards[i] !== Pad.cur()) Pad.focus(cards[i], { dom: true, scroll: true }); else Pad.bump();
   };
   document.addEventListener('pad:topic', e => { if (!page.hidden) turn(e.detail.dir); });
+  cards.filter(c => c.hasAttribute('data-intro')).forEach(c => c.addEventListener('click', () => turn(1)));   // the opening section: A rolls on to the first component
   page.addEventListener('pad:dir', e => {
     if (!staged() || !e.target.hasAttribute('data-card')) return;
     e.preventDefault();
