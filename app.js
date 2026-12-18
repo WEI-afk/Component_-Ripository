@@ -1613,8 +1613,9 @@ document.body.classList.add('reel-on');
 })();
 
 /* ── loading: the first thing on landing ───────────────────────
-   A bar the visitor waits on before the content shows: it searches (indeterminate), fills with a
-   percentage (determinate), turns white (completed), and then the frame opens on the page. The
+   A bar the visitor waits on before the content shows, in the same language as every control on the page:
+   its ring runs (indeterminate), fills with a percentage (determinate), turns white (completed), and then
+   the frame opens on the page. The
    wait is used to show the controller and what each button does, so it is unhurried: the pace is
    staged, about five seconds with one stall, and the bar holds at its stall
    until the name's typeface has arrived (for at most four seconds), so the page never opens in the
@@ -1623,11 +1624,18 @@ document.body.classList.add('reel-on');
   const boot = $('[data-boot]');
   if (!boot) { booting = false; return; }
   if (/[?&]noload\b/.test(location.search)) { boot.remove(); booting = false; return; }
-  const bar = $('[data-boot-bar]', boot), pct = $('[data-boot-pct]', boot);
+  const bar = $('[data-boot-bar]', boot), pct = $('[data-boot-pct]', boot), label = $('[data-boot-label]', boot), ring = $('.ring__fill', bar);
+  Pad.fit(bar);   // the ring is drawn to the bar's size, as it is for anything that takes the focus
   const WAIT = reduceMotion ? 0 : 600, FILL = reduceMotion ? 1600 : 3300, HOLD = 500, OUT = 520;
   const pace = [[0, 0], [0.22, 0.31], [0.38, 0.36], [0.66, 0.82], [0.8, 0.86], [1, 1]];
   const at = u => { for (let i = 1; i < pace.length; i++) if (u <= pace[i][0]) { const [u0, p0] = pace[i - 1], [u1, p1] = pace[i]; return p0 + (p1 - p0) * ((u - u0) / (u1 - u0)); } return 1; };
-  const set = p => { boot.style.setProperty('--p', p.toFixed(4)); const n = Math.round(p * 100); pct.textContent = n; bar.setAttribute('aria-valuenow', String(n)); };
+  const set = p => {
+    const n = Math.round(p * 100);
+    bar.style.setProperty('--v', p.toFixed(4));
+    ring.style.strokeDasharray = `${(p * 100).toFixed(2)} ${(100 - p * 100).toFixed(2)}`;
+    pct.textContent = n;
+    bar.setAttribute('aria-valuenow', String(n));
+  };
   let t0 = 0, stage = 0, off = null;   // 0 searching or filling · 1 done, held a moment · 2 opening · 3 gone
   let type = !(document.fonts && document.fonts.ready), held = 0, last = 0;
   if (!type) { document.fonts.ready.then(() => { type = true; }); setTimeout(() => { type = true; }, 4000); }
@@ -1639,10 +1647,10 @@ document.body.classList.add('reel-on');
     last = t;
     const e = t - t0 - held;
     if (stage === 0 && e >= WAIT) {
-      boot.classList.remove('is-waiting');
+      if (!bar.classList.contains('is-filling') && stage === 0) { boot.classList.remove('is-waiting'); bar.classList.remove('is-busy'); bar.classList.add('is-filling'); }
       const u = Math.min(1, (e - WAIT) / FILL);
       set(at(u));
-      if (u >= 1) { boot.classList.add('is-done'); stage = 1; }
+      if (u >= 1) { boot.classList.add('is-done'); bar.classList.remove('is-filling'); bar.classList.add('is-done', 'is-flash'); label.textContent = 'Ready'; stage = 1; }
     } else if (stage === 1 && e >= WAIT + FILL + HOLD) { boot.classList.add('is-out'); booting = false; stage = 2; }
     else if (stage === 2 && e >= WAIT + FILL + HOLD + OUT) gone();
   });

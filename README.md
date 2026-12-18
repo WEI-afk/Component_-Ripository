@@ -11,7 +11,7 @@ Every piece is designed for a controller first: four directions and two buttons.
 ## The rules every piece shares
 
 1. **One focus.** Exactly one thing is lit. The D-pad, the arrow keys or the pointer move the light. Hover is focus.
-2. **The ring is the signal.** Steady means focused. A running light means working. A filling ring means holding. White means done or chosen.
+2. **The ring is the signal.** Steady means focused. A running light means working. A filling ring means holding. White means done or chosen. The loading bar and the topic selected on the wheel carry the same ring; the ruler of ticks is only the wheel's dial.
 3. **Two buttons.** Cross acts and Circle backs out. A press is Cross held down.
 4. **Staged, not decorated.** What is not in focus steps back, and every commit lands like a cut.
 5. **An icon moves only when it has something to say.** How far (the bin's lid follows the hold, Wi-Fi comes up an arc at a time), which way (undo winds back, redo winds on, the send arrow leaves with the note), what the control will do next (the plus becomes the cross that closes its menu), or that something arrived (the bell swings when its badge lands, and a finished save drops its arrow into the tray). A control whose own mark already moves, a row that only takes you somewhere, and an icon that is a label are left still. A button whose icon becomes a check when pressed makes that change in one motion, and has no second one.
@@ -22,7 +22,7 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 
 | # | Component | Brief | What it covers |
 |---|-----------|-------|----------------|
-| – | Loading | Week 1 | A loading page on first landing: a ruler of ticks searches (indeterminate), fills with a percentage on its needle (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does |
+| – | Loading | Week 1 | A loading page on first landing: a bar with the same ring every control has: the ring runs (indeterminate), fills with a percentage (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does |
 | 01 | Navigation | Week 9 | Quick-access deck that folds to a rail; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
 | 02 | Progress | Week 1 | Loading: a file tile opens with a running ring (indeterminate), finishes on its own and turns white, while the other files wait. Holding: hold Cross to fill the ring with a percentage (determinate); let go early and it drains, hold through and it confirms |
 | 03 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action; the two buttons they belong to turn on and off and stay marked |

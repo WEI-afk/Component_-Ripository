@@ -64,17 +64,12 @@ a{color:inherit;text-decoration:none}
 .pad__sym{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.86}
 .pad .pad__view{font-size:11px;opacity:.7}
 .boot__keys{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;list-style:none;margin:0;padding:0}
-.boot__bar{position:relative;width:min(482px,82vw);height:18px;margin-top:26px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,transparent 2px 10px) left bottom/100% 9px no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,transparent 2px 50px) left bottom/100% 100% no-repeat}
-.boot__bar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);background:repeating-linear-gradient(90deg,var(--fg) 0 2px,transparent 2px 10px) left bottom/482px 9px no-repeat,repeating-linear-gradient(90deg,var(--fg) 0 2px,transparent 2px 50px) left bottom/482px 100% no-repeat}
-.boot__bar i::after{content:"";position:absolute;right:-1px;top:-7px;bottom:0;width:2px;border-radius:1px;background:var(--glow);transition:background .2s}
-.boot__pct{position:absolute;right:0;bottom:calc(100% + 13px);translate:50% 0;font:500 13px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap}
-/* searching: a window of lit ticks sweeps the ruler; the ticks themselves stay put */
-.boot.is-waiting .boot__bar i{width:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent) 0 0/96px 100% no-repeat;mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent) 0 0/96px 100% no-repeat;animation:boot-sweep 1.15s cubic-bezier(.5,0,.5,1) infinite}
-.boot.is-waiting .boot__bar i::after,.boot.is-waiting .boot__pct{opacity:0}
-@keyframes boot-sweep{from{-webkit-mask-position:-96px 0;mask-position:-96px 0}to{-webkit-mask-position:calc(100% + 96px) 0;mask-position:calc(100% + 96px) 0}}
-.boot.is-done .boot__bar i{background:repeating-linear-gradient(90deg,var(--white) 0 2px,transparent 2px 10px) left bottom/482px 9px no-repeat,repeating-linear-gradient(90deg,var(--white) 0 2px,transparent 2px 50px) left bottom/482px 100% no-repeat}
-.boot.is-done .boot__bar i::after{background:var(--white)}
-.boot.is-done .boot__pct{color:var(--white)}
+/* the loading bar is the page's own language before the page is there: a bar with a ring, the same one every
+   control has. The ring runs while it is finding its feet, fills with the percentage as the page loads, and
+   turns white when it is done. It is not being pressed, so it does not sink the way a held bar does. */
+.boot .boot__bar{position:relative;width:min(420px,82vw);margin-top:26px;color:var(--fg)}
+.boot .boot__bar.is-filling{transform:none}
+.boot.is-waiting .hold__pct{opacity:0}
 body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages,body:has(.boot:not(.is-out)) .ctl{visibility:hidden}
 /* a narrow screen has no room for the labels round the drawing: the drawing fills the width and the same six
    meanings sit in a list under it */
@@ -160,9 +155,12 @@ body.has-entered .reel__item:not(.is-at) .reel__label:hover{opacity:1;filter:non
 .reel__label{position:absolute;left:0;top:0;transform:translate(calc(var(--R) - 12px),-50%) translateX(-100%);display:flex;align-items:baseline;gap:8px;padding:9px 12px;border-radius:10px;font:500 12px/1 var(--mono);text-transform:uppercase;white-space:nowrap;color:var(--mute);pointer-events:auto;opacity:max(.12,calc(1 - var(--d,0) * .2));transition:color .5s,opacity .5s,background-color .5s,font-size .5s var(--heavy),padding .5s var(--heavy)}
 .reel__label small{font-size:10px;transition:font-size .5s var(--heavy)}
 .reel__label:hover{color:var(--fg);opacity:1;filter:none}
-/* the selected topic is filled white, the way every chosen thing here is, and set larger */
-.reel__item.is-at .reel__label{padding:11px 14px;background:var(--white);color:var(--ink);font-size:15px;font-weight:600}
+/* the selected topic carries the ring, as anything in focus does, and is set larger. At the wheel the focus is
+   on the topic itself, so its ring is the focus ring; step into the card and the focus goes with you, and the
+   topic keeps a white ring, the mark of what is chosen */
+.reel__item.is-at .reel__label{padding:11px 14px;background:var(--lit);color:var(--white);font-size:15px;font-weight:600;box-shadow:inset 0 0 0 2px var(--glow),0 0 12px color-mix(in srgb,var(--glow) 45%,transparent);transition:color .5s,opacity .5s,background-color .5s,box-shadow .4s,font-size .5s var(--heavy),padding .5s var(--heavy)}
 .reel__item.is-at .reel__label small{font-size:11px;opacity:.62}
+body.has-entered .reel__item.is-at .reel__label{background:none;box-shadow:inset 0 0 0 2px var(--white)}
 .reel__mark{position:absolute;left:calc(var(--cx) + var(--R) - 4px);top:50%;width:30px;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--white)}
 .reel__arrow{position:absolute;left:calc(var(--cx) + var(--R) + 38px);top:50%;width:46px;height:18px;margin-top:-9px;color:var(--white)}
 .reel__arrow svg,.flat__arrow svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -780,8 +778,8 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   .flat{display:block;position:sticky;z-index:12;height:60px;overflow:hidden;pointer-events:none;background:linear-gradient(#090A10 65%,rgba(9,10,16,0))}
   .flat__arrow{position:absolute;left:50%;top:7px;width:14px;height:14px;margin-left:-7px;color:var(--white)}
   .flat__track{position:absolute;left:0;top:24px;display:flex;gap:10px;white-space:nowrap;transition:transform .7s var(--heavy)}
-  .flat__track span{padding:8px 10px;border-radius:8px;font:500 12px/1 var(--mono);text-transform:uppercase;color:var(--mute);opacity:.5;transition:color .5s,opacity .5s,background-color .5s}
-  .flat__track span.is-at{background:var(--white);color:var(--ink);opacity:1}
+  .flat__track span{padding:8px 10px;border-radius:8px;font:500 12px/1 var(--mono);text-transform:uppercase;color:var(--mute);opacity:.5;transition:color .5s,opacity .5s,background-color .5s,box-shadow .4s}
+  .flat__track span.is-at{background:var(--lit);color:var(--white);opacity:1;box-shadow:inset 0 0 0 2px var(--glow)}
   .drum{margin-left:0;max-width:none;padding:0 16px}
   .card{padding:22px}
   .top{padding-top:40px}
@@ -801,7 +799,6 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
 }
 @media (prefers-reduced-motion:reduce){
   .sig,.sig *{animation:none!important}
-  .boot.is-waiting .boot__bar i{animation:none;-webkit-mask-position:40% 0;mask-position:40% 0}
   .sig__run{stroke-dasharray:24 76}
   .sig__fill{stroke-dasharray:62 100}
   .sig__bloom{opacity:.5;transform:scale(1.3)}
