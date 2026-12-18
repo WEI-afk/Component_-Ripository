@@ -67,7 +67,7 @@ a{color:inherit;text-decoration:none}
 /* the loading bar is the page's own language before the page is there: a bar with a ring, the same one every
    control has. The ring runs while it is finding its feet, fills with the percentage as the page loads, and
    turns white when it is done. It is not being pressed, so it does not sink the way a held bar does. */
-.boot .boot__bar{position:relative;width:min(420px,82vw);margin-top:26px;color:var(--fg)}
+.boot .boot__bar{position:relative;width:min(420px,82vw);height:auto;min-height:60px;margin-top:26px;padding:17px 20px;color:var(--fg)}
 .boot .boot__bar.is-filling{transform:none}
 .boot.is-waiting .hold__pct{opacity:0}
 body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages,body:has(.boot:not(.is-out)) .ctl{visibility:hidden}
@@ -158,9 +158,9 @@ body.has-entered .reel__item:not(.is-at) .reel__label:hover{opacity:1;filter:non
 /* the selected topic carries the ring, as anything in focus does, and is set larger. At the wheel the focus is
    on the topic itself, so its ring is the focus ring; step into the card and the focus goes with you, and the
    topic keeps a white ring, the mark of what is chosen */
-.reel__item.is-at .reel__label{padding:11px 14px;background:var(--lit);color:var(--white);font-size:15px;font-weight:600;box-shadow:inset 0 0 0 2px var(--glow),0 0 12px color-mix(in srgb,var(--glow) 45%,transparent);transition:color .5s,opacity .5s,background-color .5s,box-shadow .4s,font-size .5s var(--heavy),padding .5s var(--heavy)}
+.reel__item.is-at .reel__label{padding:11px 14px;background:var(--lit);color:var(--white);font-size:15px;font-weight:600;box-shadow:inset 0 0 0 2px var(--glow);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--glow) 70%,transparent));transition:color .5s,opacity .5s,background-color .5s,box-shadow .4s,filter .4s,font-size .5s var(--heavy),padding .5s var(--heavy)}
 .reel__item.is-at .reel__label small{font-size:11px;opacity:.62}
-body.has-entered .reel__item.is-at .reel__label{background:none;box-shadow:inset 0 0 0 2px var(--white)}
+body.has-entered .reel__item.is-at .reel__label{background:none;box-shadow:inset 0 0 0 2px var(--white);filter:none}
 .reel__mark{position:absolute;left:calc(var(--cx) + var(--R) - 4px);top:50%;width:30px;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--white)}
 .reel__arrow{position:absolute;left:calc(var(--cx) + var(--R) + 38px);top:50%;width:46px;height:18px;margin-top:-9px;color:var(--white)}
 .reel__arrow svg,.flat__arrow svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
