@@ -70,6 +70,23 @@ const ICONS = {
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
 $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 
+/* ── the four face buttons ───────────────────────────────────
+   The controller is a PS5 one, so the buttons are shown by its symbols. In the code they keep the names of
+   their places: A is the bottom one (Cross), B the right (Circle), X the left (Square), Y the top (Triangle).
+   Wherever the page marks a button with one of those letters, the symbol is drawn in its place. */
+const FACE = {
+  A: ['Cross', '<path d="M8.4 8.4l7.2 7.2M15.6 8.4l-7.2 7.2"/>'],
+  B: ['Circle', '<circle cx="12" cy="12" r="4.3"/>'],
+  X: ['Square', '<rect x="8" y="8" width="8" height="8" rx=".6"/>'],
+  Y: ['Triangle', '<path d="M12 7.3l4.7 8.2H7.3z"/>'],
+};
+$$('.glyph:not(.glyph--stick)').forEach(el => {
+  const face = FACE[el.textContent.trim()];
+  if (!face) return;
+  el.dataset.face = face[0];
+  el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${face[1]}</svg>`;
+});
+
 /* ── the controller in the corner ────────────────────────────
    For a room that is watching and not holding the pad: a drawing of the controller that shows what the hands
    are doing. Whatever is pressed lights for as long as it is down, whether it came from the pad itself or
@@ -205,7 +222,8 @@ const Pad = (() => {
     hudBWrap.hidden = !label;
     if (label) hudB.textContent = label;
   }
-  const source = text => { byPad = text.startsWith('Gamepad'); if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
+  const PAD_SOURCE = 'Controller: D-pad, sticks, \u2715, \u25CB, L1, R1';
+  const source = text => { byPad = text === PAD_SOURCE; if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
 
   /* ── vibration ───────────────────────────────────────────────
      The controller answers through the hands as well: a tick when the focus moves, a notch as the wheel turns
@@ -553,11 +571,11 @@ const Pad = (() => {
     /* right stick: down is the next topic, up the one before; held, it keeps rolling at a slower pace */
     const y2 = gp.axes[3] || 0;
     const roll = y2 > 0.6 ? 1 : y2 < -0.6 ? -1 : Math.abs(y2) < 0.35 ? 0 : rolled.dir;
-    if (roll !== rolled.dir) { rolled = { dir: roll, next: t + 460 }; if (roll) { source('Gamepad: D-pad, sticks, A, B, L, R'); turnTopic(roll); } }
+    if (roll !== rolled.dir) { rolled = { dir: roll, next: t + 460 }; if (roll) { source(PAD_SOURCE); turnTopic(roll); } }
     else if (roll && t >= rolled.next) { rolled.next = t + 260; turnTopic(roll); }
     const now = { a: on(0), b: on(1), x: on(2), y: on(3), l: on(4), r: on(5) };
-    if ((now.b && !was.b) || (now.x && !was.x) || (now.y && !was.y) || (now.l && !was.l) || (now.r && !was.r)) source('Gamepad: D-pad, sticks, A, B, L, R');
-    if (now.a && !was.a) { source('Gamepad: D-pad, sticks, A, B, L, R'); press('pad'); }
+    if ((now.b && !was.b) || (now.x && !was.x) || (now.y && !was.y) || (now.l && !was.l) || (now.r && !was.r)) source(PAD_SOURCE);
+    if (now.a && !was.a) { source(PAD_SOURCE); press('pad'); }
     if (!now.a && was.a) release('pad', true);
     if (now.b && !was.b) back();
     if (now.x && !was.x) face('X');
@@ -567,7 +585,7 @@ const Pad = (() => {
     was = now;
     requestAnimationFrame(poll);
   }
-  function step(dir) { source('Gamepad: D-pad, sticks, A, B, L, R'); const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir]; move(d[0], d[1]); }
+  function step(dir) { source(PAD_SOURCE); const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir]; move(d[0], d[1]); }
   addEventListener('gamepadconnected', () => { if (!padOn) { padOn = true; requestAnimationFrame(poll); } });
 
   addEventListener('resize', refit);
@@ -1553,7 +1571,7 @@ document.body.classList.add('reel-on');
     b.addEventListener('click', () => go(i));
     return b;
   });
-  bar.append(cap('L'), ...tabs, cap('R'));
+  bar.append(cap('L1'), ...tabs, cap('R1'));
   const mark = () => tabs.forEach((t, k) => { if (k === at) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
   function go(i, quiet) {
     i = (i + pages.length) % pages.length;

@@ -12,7 +12,7 @@ Every piece is designed for a controller first: four directions and two buttons.
 
 1. **One focus.** Exactly one thing is lit. The D-pad, the arrow keys or the pointer move the light. Hover is focus.
 2. **The ring is the signal.** Steady means focused. A running light means working. A filling ring means holding. White means done or chosen.
-3. **Two buttons.** A acts and B backs out. A press is A held down.
+3. **Two buttons.** Cross acts and Circle backs out. A press is Cross held down.
 4. **Staged, not decorated.** What is not in focus steps back, and every commit lands like a cut.
 5. **An icon moves only when it has something to say.** How far (the bin's lid follows the hold, Wi-Fi comes up an arc at a time), which way (undo winds back, redo winds on, the send arrow leaves with the note), what the control will do next (the plus becomes the cross that closes its menu), or that something arrived (the bell swings when its badge lands, and a finished save drops its arrow into the tray). A control whose own mark already moves, a row that only takes you somewhere, an icon that is a label, and a button whose icon turns into a check are left still.
 
@@ -24,7 +24,7 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 |---|-----------|-------|----------------|
 | – | Loading | Week 1 | A loading page on first landing: a ruler of ticks searches (indeterminate), fills with a percentage on its needle (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does |
 | 01 | Navigation | Week 9 | Quick-access deck that folds to a rail; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
-| 02 | Progress | Week 1 | Loading: a file tile opens with a running ring (indeterminate), finishes on its own and turns white, while the other files wait. Holding: hold A to fill the ring with a percentage (determinate); let go early and it drains, hold through and it confirms |
+| 02 | Progress | Week 1 | Loading: a file tile opens with a running ring (indeterminate), finishes on its own and turns white, while the other files wait. Holding: hold Cross to fill the ring with a percentage (determinate); let go early and it drains, hold through and it confirms |
 | 03 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action; the two buttons they belong to turn on and off and stay marked |
 | 04 | Selectors | Week 3 | Switch, checkbox, radio in labelled lists |
 | 05 | Sliders | Week 4 | Stepped and continuous (the continuous one is the page's own volume); hover, pressed, drag; value always shown |
@@ -34,18 +34,20 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 | 09 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete, where the bin's lid lifts as the ring fills and drops shut when it lands |
 | 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector; an on-screen keyboard when the field is opened with a controller |
 
-The page itself is driven by the controller. On a wide screen it does not scroll: a wheel at the left edge, a curved ruler with one tick per component, is the knob the page turns on. The wheel opens on Focus Mode's own section, ahead of the ten components and not numbered with them: the name, a few lines on what it is, and a hint whose arrow keeps travelling downward to say roll down. A, a click or right rolls on to the first component. One component at a time takes the space beside it, scaled to fill it, and every card is mounted on the wheel, so rolling it swings the next one up into the middle while the one before swings on up and off the screen. A card is never faded: it is in view for the whole of its swing and leaves by going off the edge. Up and down, the right stick, or a mouse wheel roll it; A (or right) steps into the card and B steps back out. Being in the middle is all that marks a card as selected. On a narrow screen the same list lies flat across the top and the cards scroll.
+The page itself is driven by the controller. On a wide screen it does not scroll: a wheel at the left edge, a curved ruler with one tick per component, is the knob the page turns on. The wheel opens on Focus Mode's own section, ahead of the ten components and not numbered with them: the name, a few lines on what it is, and a hint whose arrow keeps travelling downward to say roll down. Cross, a click or right rolls on to the first component. One component at a time takes the space beside it, scaled to fill it, and every card is mounted on the wheel, so rolling it swings the next one up into the middle while the one before swings on up and off the screen. A card is never faded: it is in view for the whole of its swing and leaves by going off the edge. Up and down, the right stick, or a mouse wheel roll it; Cross (or right) steps into the card and Circle steps back out. Being in the middle is all that marks a card as selected. On a narrow screen the same list lies flat across the top and the cards scroll.
 
 ## Controls
 
-| | Keyboard | Gamepad | Pointer |
+The controller is a PS5 one. Every hint on the page shows its symbols, and the drawing in the corner and on the loading page is that controller. In the code the four face buttons keep the names of their places: A is Cross, B is Circle, X is Square and Y is Triangle.
+
+| | Keyboard | PS5 controller | Pointer |
 |---|---|---|---|
 | Roll the wheel, move focus | Arrow keys | D-pad or left stick | Hover, scroll, or click a name on the wheel |
-| A: step into a card, or act | Enter or Space | A | Click or press |
-| B: undo, close, or step out of the card | Esc | B | |
+| Step into a card, or act | Enter or Space | Cross | Click or press |
+| Undo, close, or step out of the card | Esc | Circle | |
 | Right stick: next or previous component, from anywhere | Page Down and Page Up | Right stick down and up | Click a name on the wheel |
-| L and R: change the page | Q and E | L and R | Click a page name at the top |
-| Shortcuts in the menu | X, Y | X, Y | |
+| Change the page | Q and E | L1 and R1 | Click a page name at the top |
+| Shortcuts in the menu | X, Y | Square, Triangle | |
 | Sound on or off | M | Options | Click the speaker at the top |
 
 Typing in a text field takes over the keyboard; Esc hands it back.
