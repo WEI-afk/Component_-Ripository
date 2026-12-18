@@ -68,6 +68,15 @@ const ICONS = {
   resize: 'M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7',
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
+/* an icon that has two states, drawn so that one becomes the other in a single motion and is never swapped.
+   A plus and a check are both two strokes, so the strokes themselves turn and slide from one to the other.
+   Any other pair is handed over as a line: the first runs out along its own path while the second runs in. An
+   icon with nothing to start from (a button that is only words) is just the second half. */
+const morph = (off, on) => {
+  if (off === 'plus' && on === 'check') return '<svg class="morph morph--strokes" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke stroke--a" d="M-7 0h14"/><path class="stroke stroke--b" d="M-7 0h14"/></svg>';
+  const line = (cls, name) => name ? `<path class="${cls}" pathLength="1" d="${ICONS[name] || ''}"/>` : '';
+  return `<svg class="morph" viewBox="0 0 24 24" aria-hidden="true">${line('morph__off', off)}${line('morph__on', on)}</svg>`;
+};
 $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 
 /* ── the four face buttons ───────────────────────────────────
@@ -992,14 +1001,18 @@ $$('.slider').forEach(el => {
   const status = $('[data-btn-status]', root);
   const say = t => { if (status.textContent !== t) status.textContent = t; };   // for screen readers only
   /* a click leaves the button marked, so you can see it has been pressed: its icon becomes a check (or its
-     own "on" icon), a text-only button gains a check, and the ring stays white. Pressing again clears it. */
+     own "on" icon), a text-only button gains a check, and the ring stays white. Pressing again clears it.
+     The icon is drawn once with both states in it, so the change is one motion and never a swap: a button
+     with only words carries a check that is folded away until it is needed. */
+  $$('[data-say]', root).forEach(b => {
+    let ico = $('.ico', b);
+    if (!ico) { ico = document.createElement('span'); ico.className = 'ico ico--state'; b.prepend(ico); }
+    const off = ico.dataset.icon || null, on = ico.dataset.on || 'check';
+    if (off !== on) ico.innerHTML = morph(off, on);   // an icon that only fills in, like the star, stays as it is
+  });
   $$('[data-say]', root).forEach(b => b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', String(on));
-    let ico = $('.ico', b);
-    if (ico && ico.classList.contains('ico--state') && !on) { ico.remove(); ico = null; }
-    else if (ico) ico.innerHTML = icon(on ? (ico.dataset.on || 'check') : ico.dataset.icon);
-    else if (on) { ico = document.createElement('span'); ico.className = 'ico ico--state'; ico.innerHTML = icon('check'); b.prepend(ico); }
     Pad.done(b, on, null);
     Pad.flash(b, on ? (b.dataset.sound || 'choose') : (b.dataset.soundOff || 'toggleOff'));   // each button says what it does
     say(`${b.dataset.say}: ${on ? 'on' : 'off'}.`);
@@ -1660,8 +1673,8 @@ document.body.classList.add('reel-on');
   const paint = () => {
     btn.setAttribute('aria-pressed', String(want));
     btn.setAttribute('aria-label', want ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on');
-    btn.innerHTML = `<span class="ico">${icon(want ? 'sound' : 'sound-off')}</span>`;
   };
+  btn.innerHTML = '<span class="ico"><svg class="morph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4V5.5l-5 4z"/><path class="morph__on" pathLength="1" d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="morph__off" pathLength="1" d="M16.5 9.5l4.5 5M21 9.5l-4.5 5"/></svg></span>';
   paint();
   pagesBar.append(btn);
 

@@ -211,7 +211,7 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
    up), which way (undo and redo, the note leaving), what the control will do next (the plus that becomes a
    cross), or that something has arrived (the bell, a save landing in its tray). Everything else keeps still: a control whose own mark
    already moves (a switch, a tick, a slider), a row that only takes you somewhere, an icon that is a label,
-   and a button whose icon is replaced by a check when it is pressed. */
+   and a button whose icon becomes a check when it is pressed, which is its one motion (see icons with two states). */
 /* how far: the bin's lid lifts as the ring fills and the can trembles harder the further it goes; let go early
    and the lid settles back as the ring drains; held to the end, the lid drops shut with a small bounce and the
    can takes the knock */
@@ -290,8 +290,29 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
 /* a clicked button stays marked: a check (or its own "on" icon), a lit surface and a white ring, until it is pressed again */
 .btn[aria-pressed="true"].btn--secondary,.btn[aria-pressed="true"].btn--tertiary{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px var(--white)}
 .btn[aria-pressed="true"] [data-on="star"] svg{fill:currentColor}
-.btn .ico--state{animation:state-in .35s var(--ease)}
-@keyframes state-in{from{scale:0;opacity:0}}
+/* ── icons with two states ────────────────────────────────────
+   When a press changes what an icon is, the icon is not swapped: it becomes the other one in a single motion.
+   A plus and a check are both two strokes, so the two strokes turn and slide into place. Any other pair is a
+   hand-over along the line: the first runs out along its own path as the second runs in. Each state is drawn
+   with the button's aria-pressed, so the motion plays both ways. */
+.morph{overflow:visible}
+.morph__off,.morph__on{stroke-dasharray:1 1}
+.morph__off{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s var(--ease) .14s,opacity 0s .14s}
+.morph__on{stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .22s cubic-bezier(.5,0,.8,.4),opacity 0s .22s}
+[aria-pressed="true"]>.ico>.morph>.morph__off{stroke-dashoffset:-1;opacity:0;transition:stroke-dashoffset .22s cubic-bezier(.5,0,.8,.4),opacity 0s .22s}
+[aria-pressed="true"]>.ico>.morph>.morph__on{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s var(--ease) .14s,opacity 0s .14s}
+/* plus to check: each stroke is one line, 14 long, laid on the origin. Where it sits, which way it points and
+   how much of it shows are all that change */
+.stroke{stroke-dasharray:14 14;stroke-dashoffset:0;transition:transform .46s var(--ease),stroke-dasharray .46s var(--ease),stroke-dashoffset .46s var(--ease)}
+.stroke--a{transform:translate(12px,12px) rotate(90deg)}
+.stroke--b{transform:translate(12px,12px) rotate(0deg)}
+[aria-pressed="true"]>.ico>.morph>.stroke--a{transform:translate(7.25px,14.75px) rotate(45deg);stroke-dasharray:6.36 14;stroke-dashoffset:-3.82}
+[aria-pressed="true"]>.ico>.morph>.stroke--b{transform:translate(14.25px,12.25px) rotate(-45deg);stroke-dasharray:13.44 14;stroke-dashoffset:-.28}
+/* a button that is only words keeps its check folded away, and opens room for it as it is drawn */
+.btn .ico--state{width:0;margin-right:-10px;transition:width .34s var(--ease),margin-right .34s var(--ease)}
+.btn[aria-pressed="true"] .ico--state{width:20px;margin-right:0}
+/* a star only fills in, so it does that gradually */
+[data-icon="star"] svg{transition:fill .3s}
 .btn:disabled{opacity:.36;cursor:not-allowed}
 .btn.is-focus{transform:translateY(-2px)}
 .seg{display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);--ro:0px;justify-self:start}
