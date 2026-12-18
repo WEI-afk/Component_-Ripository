@@ -14,6 +14,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let booting = !!document.querySelector('[data-boot]');   // the loading bar is up: the pad waits for it
 let sfx = () => {};   // the sound of an action; the sound section below fills this in
+let loud = () => {};  // how loud every sound is, 0 to 1; the sound section fills this in too
 
 /* ── icons ─────────────────────────────────────────────────── */
 const ICONS = {
@@ -709,10 +710,10 @@ $$('.slider').forEach(el => {
   const labels = el.dataset.labels ? el.dataset.labels.split('|') : null;
   const unit = el.dataset.unit || '';
   const out = $('.slider__out', el), bubble = $('.slider__bubble', el), trackEl = $('.slider__track', el), scale = $('.slider__scale', el);
-  const stage = el.closest('.card');
   /* what a step sounds like depends on what the slider is: one with named stops clicks into each stop; the
-     brightness one keeps its pitch and changes how bright the tone itself is */
-  const voice = el.dataset.effect === 'light' ? 'bright' : 'notch';
+     volume one plays the same note every time, so the one thing that changes is how loud it is */
+  const volume = el.dataset.effect === 'volume';
+  const voice = volume ? 'level' : 'notch';
   let value = +el.dataset.value, grabbed = false, before = value, dragging = false, ticks = [], marks = [];
 
   if (labels) {
@@ -739,7 +740,7 @@ $$('.slider').forEach(el => {
     const at = Math.round((value - min) / step);
     ticks.forEach((t, i) => t.classList.toggle('is-under', i < at));
     marks.forEach((m, i) => m.classList.toggle('is-at', i === at));
-    if (el.dataset.effect === 'light' && stage) stage.style.setProperty('--light', (0.15 + p * 1.6).toFixed(3));
+    if (volume) loud(p);   // the volume slider is real: it sets how loud everything on the page is
   }
   /* held: the ring turns white, left and right move it, B puts it back */
   function grab(on, revert) {
@@ -1551,7 +1552,8 @@ document.body.classList.add('reel-on');
    Each kind of element has its own sound, made in the browser as it happens, with no audio file, and chosen
    for what the element is. A switch clacks over and a checkbox takes a tick of the pen; a radio pops; a new
    badge rings like a notification and a cleared one is swept away; a stepped slider clicks into each stop,
-   while the brightness slider keeps its pitch and makes the tone itself brighter; undo winds down and redo
+   while the volume slider plays one steady note that is only louder or quieter, and really does set how
+   loud every sound on the page is; undo winds down and redo
    winds up; each accent colour is a different note; the keyboard's keys, space and delete each sound like
    themselves. Under them all the wheel clicks round like a ratchet and A lands with a soft thud.
    A page may not make sound until the visitor has pressed something, so the first
@@ -1575,10 +1577,14 @@ document.body.classList.add('reel-on');
   paint();
   pagesBar.append(btn);
 
+  /* how loud it all is: the Volume slider sets this, 0 to 1. Loudness is heard in ratios, so the gain follows
+     the square of the setting, scaled so the slider's resting 80% is the level the sounds were tuned at */
+  let level = 0.8;
+  const gainAt = v => v * v * 1.25;
   /*<sound-synth>*/
   function wire(ctx) {
     const out = ctx.createGain(), comp = ctx.createDynamicsCompressor(), echo = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
-    out.gain.value = 0.8; echo.delayTime.value = 0.19; fb.gain.value = 0.28; wet.gain.value = 0.35;
+    out.gain.value = gainAt(level); echo.delayTime.value = 0.19; fb.gain.value = 0.28; wet.gain.value = 0.35;
     echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(out);
     out.connect(comp); comp.connect(ctx.destination);
     const len = Math.floor(ctx.sampleRate * 0.5), noise = ctx.createBuffer(1, len, ctx.sampleRate), d = noise.getChannelData(0);
@@ -1586,8 +1592,8 @@ document.body.classList.add('reel-on');
     for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
     return { ctx, out, echo, noise };
   }
-  /* three building blocks: a pitched note that dies away (it can glide from one pitch to another), a burst of
-     filtered noise (it can sweep), and a note whose brightness is set rather than its pitch */
+  /* two building blocks: a pitched note that dies away (it can glide from one pitch to another), and a burst
+     of filtered noise (it can sweep) */
   function tone(bus, t, f0, f1, dur, gain, type, echo) {
     const o = bus.ctx.createOscillator(), g = bus.ctx.createGain();
     o.type = type || 'sine';
@@ -1611,17 +1617,6 @@ document.body.classList.add('reel-on');
     g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
     src.connect(flt); flt.connect(g); g.connect(bus.out);
     src.start(t, (t * 7.3) % 0.3); src.stop(t + dur + 0.02);
-  }
-  function glint(bus, t, v) {
-    const k = Math.max(0, Math.min(1, v || 0));
-    const o = bus.ctx.createOscillator(), flt = bus.ctx.createBiquadFilter(), g = bus.ctx.createGain();
-    o.type = 'sawtooth'; o.frequency.value = 330;                       // the pitch never moves
-    flt.type = 'lowpass'; flt.Q.value = 0.7; flt.frequency.value = 340 * Math.pow(2, k * 4.5);   // dull at 0, glassy at 1
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.2 - 0.08 * k, t + 0.006);          // and it does not get louder as it brightens
-    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.09);
-    o.connect(flt); flt.connect(g); g.connect(bus.out);
-    o.start(t); o.stop(t + 0.11);
   }
   const click = (bus, t, gain) => hiss(bus, t, 'highpass', 3000, 3000, 0.7, 0.007, gain);
   const PAINT = [523.25, 587.33, 659.25, 783.99];
@@ -1660,7 +1655,7 @@ document.body.classList.add('reel-on');
     set(bus, t) { tone(bus, t, 310, 230, 0.08, 0.11); click(bus, t + 0.02, 0.12); },                                           // set down where it now is
     putBack(bus, t) { tone(bus, t, 330, 200, 0.15, 0.1); },                                                                    // put back where it was: a slide
     notch(bus, t) { hiss(bus, t, 'bandpass', 2000, 2000, 1.6, 0.01, 0.4); tone(bus, t, 320, 320, 0.025, 0.14, 'triangle'); },  // a stop on a stepped slider: the same firm click each time
-    bright(bus, t, v) { glint(bus, t, v); },                                                                                   // brightness: the tone itself gets brighter, not higher or louder
+    level(bus, t) { tone(bus, t, 660, 660, 0.1, 0.2, 'sine'); },                                                                // volume: the same note each step, so only its loudness tells you where you are
     /* list */
     drillIn(bus, t) { hiss(bus, t, 'bandpass', 500, 2600, 1, 0.16, 0.3); tone(bus, t, 196, 262, 0.12, 0.06); },                // going a level deeper
     drillOut(bus, t) { hiss(bus, t, 'bandpass', 2600, 500, 1, 0.16, 0.26); tone(bus, t, 262, 196, 0.12, 0.06); },              // and coming back up
@@ -1701,7 +1696,7 @@ document.body.classList.add('reel-on');
   };
   /*</sound-synth>*/
 
-  const GAP = { roll: 0.02, move: 0.02, notch: 0.02, bright: 0.03, key: 0.02, bump: 0.08, press: 0.02, tip: 0.05 };
+  const GAP = { roll: 0.02, move: 0.02, notch: 0.02, level: 0.03, key: 0.02, bump: 0.08, press: 0.02, tip: 0.05 };
   let ctx = null, bus = null, pending = null, tried = 0;
   const last = {};
   const live = () => !!ctx && ctx.state === 'running';
@@ -1728,6 +1723,10 @@ document.body.classList.add('reel-on');
     last[kind] = t;
     if (SOUNDS[kind]) SOUNDS[kind](bus, t, v);
   }
+  loud = v => {
+    level = clamp(v, 0, 1);
+    if (bus) bus.out.gain.setTargetAtTime(gainAt(level), ctx.currentTime, 0.012);
+  };
   sfx = (kind, v, el) => {
     if (!want) return;
     if (live()) play(kind, v, el);
