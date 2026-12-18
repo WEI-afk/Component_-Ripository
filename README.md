@@ -14,6 +14,7 @@ Every piece is designed for a controller first: four directions and two buttons.
 2. **The ring is the signal.** Steady means focused. A running light means working. A filling ring means holding. White means done or chosen.
 3. **Two buttons.** A acts and B backs out. A press is A held down.
 4. **Staged, not decorated.** What is not in focus steps back, and every commit lands like a cut.
+5. **An icon moves only when it has something to say.** How far (the bin's lid follows the hold, Wi-Fi comes up an arc at a time), which way (undo winds back, redo winds on, the send arrow leaves with the note), what the control will do next (the plus becomes the cross that closes its menu), or that something arrived (the bell swings when its badge lands). A control whose own mark already moves, a row that only takes you somewhere, an icon that is a label, and a button whose icon turns into a check are left still.
 
 Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), white for done and chosen, system sans with monospace for small labels, 2 px ring set 4 px outside the element.
 
@@ -56,7 +57,7 @@ For a room that is watching and not holding the pad, a drawing of the controller
 ## Tools and technical plan
 
 - Starts in Figma Design, then built in plain HTML, CSS and JavaScript. No build step and no libraries. One web font, Big Shoulders Display, is used for the name only and comes from Google Fonts; everything else is in the visitor's system font.
-- `index.html` holds both pages (the ten components, and a one-screen page that shows the shared language and the tools), `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
+- `index.html` holds the three pages (the ten components; a one-screen page that shows the shared language and the tools; and a one-screen design system page that says why the page answers through focus, motion, sound and vibration, with rows you can press to try each one), `styles.css` the shared language, `app.js` the controller engine (focus, spatial navigation, A and B, gamepad) and each component's behaviour.
 - Publish as a static site, for example GitHub Pages from the `main` branch root.
 
 ## Run it

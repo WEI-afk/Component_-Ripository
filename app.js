@@ -236,9 +236,12 @@ const Pad = (() => {
       else if (old && old.pulse) { const p = old.pulse(force, ms); if (p && p.catch) p.catch(() => {}); }   // browsers with the older, one-motor way
     } catch (_) {}
   }
-  const tick = () => buzz(0, 0.45, 30, 40);
-  const notch = () => buzz(0.35, 0.4, 50);
-  const bump = () => { buzz(0.7, 0.2, 80, 80); sfx('bump'); };
+  /* how each moment feels: the heavy motor, the light motor (each 0 to 1), and how long in milliseconds. The
+     design system page reads this same table, so what it shows is what the hand gets. */
+  const FEEL = { move: [0, 0.45, 30], notch: [0.35, 0.4, 50], press: [0.4, 0.4, 45], back: [0.15, 0.45, 40], page: [0.4, 0.6, 90], hold: [0.45, 0.4, 160], done: [0.7, 0.6, 110], choice: [0.75, 0.65, 120], edge: [0.7, 0.2, 80] };
+  const tick = () => buzz(...FEEL.move, 40);
+  const notch = () => buzz(...FEEL.notch);
+  const bump = () => { buzz(...FEEL.edge, 80); sfx('bump'); };
   const stepped = (kind, v) => { tick(); sfx(kind, v); };   // one notch of a slider or a row of choices, in that element's own sound; v is how far along, 0 to 1
 
   /* ── the one focus outline ──────────────────────────────────
@@ -392,7 +395,7 @@ const Pad = (() => {
     }
     next = next || search(cur, dx, dy, pool);
     if (next) focus(next, { dom: true, scroll: true });
-    else if (!card && isCard(cur) && dx > 0) enter(cur);   // at the wheel, right steps into the card the arrow points at
+    else if (!card && isCard(cur) && dx > 0 && !cur.closest('.page--boards')) enter(cur);   // at the wheel, right steps into the card the arrow points at; cards laid side by side have an edge instead
     else bump();
   }
 
@@ -400,7 +403,7 @@ const Pad = (() => {
     if (!cur || pressed || !usable(cur)) return;
     pressed = cur;
     cur.classList.add('is-pressed');
-    buzz(0.4, 0.4, 45);
+    buzz(...FEEL.press);
     if (cur.dataset.press !== 'none') sfx(cur.dataset.press || 'press');
     emit(cur, 'pad:down', { src });
   }
@@ -412,8 +415,8 @@ const Pad = (() => {
     emit(el, 'pad:up', { src });
     if (click && el === cur && usable(el)) el.click();
   }
-  const back = () => { if (!cur) return; buzz(0.15, 0.45, 40); emit(cur, 'pad:back', null, true); };   // whatever B closes makes its own sound
-  const turnPage = dir => { buzz(0.4, 0.6, 90); document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } })); };   // L and R
+  const back = () => { if (!cur) return; buzz(...FEEL.back); emit(cur, 'pad:back', null, true); };   // whatever B closes makes its own sound
+  const turnPage = dir => { buzz(...FEEL.page); document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } })); };   // L and R
   const turnTopic = dir => document.dispatchEvent(new CustomEvent('pad:topic', { detail: { dir } }));   // the right stick rolls the wheel
   const face = k => cur && emit(cur, 'pad:key', { key: k });
 
@@ -424,7 +427,7 @@ const Pad = (() => {
     on ? working.add(el) : working.delete(el);
     $$('.card').forEach(s => s.classList.toggle('is-working', [...working].some(x => s.contains(x))));
   }
-  function busy(el, on) { if (on && !el.classList.contains('is-busy')) { buzz(0.45, 0.4, 160); sfx('busy'); } el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
+  function busy(el, on) { if (on && !el.classList.contains('is-busy')) { buzz(...FEEL.hold); sfx('busy'); } el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
   function fill(el, f) {
     const on = f != null;
     const r = el.querySelector(':scope > .ring .ring__fill');
@@ -436,9 +439,9 @@ const Pad = (() => {
     if (r) r.style.strokeDasharray = on ? `${(f * 100).toFixed(2)} ${(100 - f * 100).toFixed(2)}` : '';
     track(el);
   }
-  function done(el, on, sound) { if (on && !el.classList.contains('is-done')) { buzz(0.7, 0.6, 110); if (sound !== null) sfx(sound || 'lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
+  function done(el, on, sound) { if (on && !el.classList.contains('is-done')) { buzz(...FEEL.done); if (sound !== null) sfx(sound || 'lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
   function flash(el, sound) {   // sound: what this element sounds like when its choice lands; null for none
-    buzz(0.75, 0.65, 120);
+    buzz(...FEEL.choice);
     if (sound !== null) sfx(sound || 'choose');
     fit(el);
     el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
@@ -552,7 +555,7 @@ const Pad = (() => {
   document.addEventListener('visibilitychange', wake);
   $$('[data-f]').forEach(adopt);
 
-  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, onFrame, buzz, step: stepped, bump, sound: (kind, v) => sfx(kind, v), cur: () => cur, typing, movedAt: () => movedAt };
+  return { focus, adopt, fit, refit, busy, fill, done, flash, hud, onFrame, buzz, step: stepped, bump, sound: (kind, v) => sfx(kind, v), cur: () => cur, typing, movedAt: () => movedAt, feel: FEEL };
 })();
 
 /* ── shared pieces ─────────────────────────────────────────── */
@@ -943,7 +946,8 @@ $$('.slider').forEach(el => {
 
 /* ── 09 navigation: the quick-access deck ──────────────────────
    Focus here is the same travelling outline as everywhere, drawn round a row's
-   icon rather than round the whole row. The place you are in keeps a filled box. Wi-Fi switches on and off,
+   icon rather than round the whole row. The place you are in keeps a filled box. Wi-Fi switches on and off
+   (its icon draws both: the arcs come up one at a time, or fall away as a line cuts them),
    Accent Color flies out beside its row and recolours the focus across the whole
    site, Y jumps to the Library, and the same places lie flat as a tab bar. */
 (() => {
@@ -951,7 +955,7 @@ $$('.slider').forEach(el => {
   if (!side) return;
   const card = side.closest('[data-card]');
   const toggle = $('[data-side-toggle]', side), dests = $$('[data-dest]', card), titles = $$('[data-app-title]', card);
-  const wifi = $('[data-wifi]', side), wifiIcon = $('[data-wifi-icon]', side);
+  const wifi = $('[data-wifi]', side);
   const accent = $('[data-accent]', side), sub = $('[data-accent-menu]', side), colors = $$('[data-color]', sub);
   function go(name) {
     dests.forEach(d => {
@@ -967,7 +971,6 @@ $$('.slider').forEach(el => {
     const on = wifi.getAttribute('aria-pressed') !== 'true';
     wifi.setAttribute('aria-pressed', String(on));
     wifi.dataset.a = on ? 'Turn off' : 'Turn on';
-    wifiIcon.innerHTML = icon(on ? 'wifi' : 'wifi-off');
     Pad.sound(on ? 'connect' : 'disconnect');
     Pad.hud();
   });
@@ -1240,6 +1243,65 @@ $$('.slider').forEach(el => {
   }
   sendBtn.addEventListener('click', send);
   refresh();
+})();
+
+/* ── design system: why the page answers in four ways ─────────
+   One card each for focus, motion, sound and vibration. Each says why in a line, and its rows are live: A
+   on a row plays that state of the ring, that motion, that voice or that vibration, so the page shows its
+   reasons by doing them. The vibration rows are drawn from the same table the pad plays from. */
+(() => {
+  const root = $('[data-page="design"]');
+  if (!root) return;
+  const on = (sel, fn) => $$(sel, root).forEach(b => b.addEventListener('click', () => fn(b)));
+  const flip = b => { const now = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(now)); return now; };
+
+  /* focus: what the ring says */
+  on('[data-ring="working"]', b => {
+    if (b.classList.contains('is-busy')) return;
+    Pad.busy(b, true);
+    setTimeout(() => { Pad.busy(b, false); Pad.flash(b, 'complete'); }, reduceMotion ? 400 : 1600);
+  });
+  $$('[data-ring="holding"],[data-move="far"]', root).forEach(b => {
+    const rest = b.dataset.a;
+    makeHold(b, { seconds: 1.4, sound: b.dataset.move ? 'delete' : 'complete', onChange: s => {
+      const a = s.done ? 'Reset' : rest;
+      if (b.dataset.a !== a) { b.dataset.a = a; Pad.hud(); }
+    } });
+  });
+  on('[data-ring="landing"]', b => Pad.flash(b));
+  on('[data-ring="chosen"]', b => { const now = flip(b); Pad.done(b, now, null); if (now) Pad.flash(b, 'toggleOn'); else Pad.sound('toggleOff'); });
+
+  /* motion: an icon that has something to say (the lid is the hold above) */
+  on('[data-move="way"]', b => Pad.flash(b, 'undo'));
+  on('[data-move="next"]', b => Pad.sound(flip(b) ? 'menuOpen' : 'menuClose'));
+  on('[data-move="arrived"]', b => Pad.flash(b, 'notify'));
+
+  /* sound: each kind of element in its own voice. The switch goes over and back; each colour is its own note */
+  const NOTES = ['#8EA2FF', '#1A9FFF', '#A06BFF', '#2FD6A6'];
+  let note = 0;
+  on('[data-voice]', b => {
+    const kind = b.dataset.voice;
+    if (kind === 'switch') Pad.flash(b, flip(b) ? 'switchOn' : 'switchOff');
+    else if (kind === 'paint') {
+      note = (note + 1) % NOTES.length;
+      $('.row__lead', b).style.color = NOTES[note];
+      Pad.sound('paint', note / (NOTES.length - 1));
+      Pad.flash(b, null);
+    } else Pad.flash(b, kind);
+  });
+
+  /* vibration: the pad's own table, drawn to scale and played as it is */
+  $$('[data-feel]', root).forEach(b => {
+    const [strong, weak, ms] = Pad.feel[b.dataset.feel];
+    const bars = $$('.pulse i', b), w = `${Math.round(clamp(ms / 9, 4, 14))}px`;
+    [strong, weak].forEach((m, k) => { bars[k].style.setProperty('--m', m); bars[k].style.setProperty('--w', w); });
+    $('.row__sub', b).textContent = `${ms} ms · ${Math.round(Math.max(strong, weak) * 100)}%`;
+    b.addEventListener('click', () => {
+      Pad.buzz(strong, weak, ms);
+      b.classList.add('is-playing');
+      setTimeout(() => b.classList.remove('is-playing'), Math.max(ms, 160));
+    });
+  });
 })();
 
 /* ── the reel: the page's navigation ───────────────────────────

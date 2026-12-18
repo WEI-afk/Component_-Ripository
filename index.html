@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;display=block">
-<link rel="stylesheet" href="styles.css?v=54">
-<script src="app.js?v=41" defer></script>
+<link rel="stylesheet" href="styles.css?v=55">
+<script src="app.js?v=42" defer></script>
 </head>
 <body>
 <div class="boot is-waiting" data-boot>
@@ -94,7 +94,7 @@
       <button type="button" class="nv" data-f data-a="Go" data-dest="Library"><span class="nv__box" data-icon="library"></span><span class="nv__t">Library</span><span class="nv__slot glyph" data-y>Y</span></button>
       <button type="button" class="nv" data-f data-a="Go" data-dest="Downloads" data-count="2"><span class="nv__box" data-icon="download"></span><span class="nv__t">Downloads</span><span class="nv__slot badge">2</span></button>
       <p class="side__head">System</p>
-      <button type="button" class="nv" data-f data-a="Turn off" data-wifi aria-pressed="true"><span class="nv__box" data-icon="globe"></span><span class="nv__t">Wi-Fi</span><span class="nv__slot ico" data-icon="wifi" data-wifi-icon></span></button>
+      <button type="button" class="nv" data-f data-a="Turn off" data-wifi aria-pressed="true"><span class="nv__box" data-icon="globe"></span><span class="nv__t">Wi-Fi</span><span class="nv__slot ico ico--wifi" data-wifi-icon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.8v.1"/><path class="wifi__arc" style="--k:1" d="M10.2 16.8a3 3 0 0 1 3.6 0"/><path class="wifi__arc" style="--k:2" d="M6.6 13.2a8.400 8.400 0 0 1 10.8 0"/><path class="wifi__arc" style="--k:3" d="M3 9.600a13.2 13.2 0 0 1 18 0"/><path class="wifi__cut" pathLength="1" d="M4 4l16 16"/></svg></span></button>
       <div class="side__subwrap">
         <button type="button" class="nv" data-f data-a="Open" data-accent aria-haspopup="menu" aria-expanded="false"><span class="nv__box" data-icon="drop"></span><span class="nv__t">Accent Color</span><span class="nv__slot ico" data-icon="chev-r"></span></button>
         <div class="side__sub" role="menu" aria-label="Accent color" data-accent-menu data-zone data-scope="trap" data-b="Back" hidden>
@@ -324,7 +324,7 @@
     <div class="composer" data-shell>
     <div class="composer__files" data-files hidden></div>
     <div class="composer__row">
-      <button type="button" class="cbtn" data-f data-a="Add" data-add aria-label="Add an image or a link" aria-haspopup="menu" aria-expanded="false"><span class="ico" data-icon="plus"></span></button>
+      <button type="button" class="cbtn" data-f data-a="Add" data-add aria-label="Add an image or a link" aria-haspopup="menu" aria-expanded="false"><span class="ico ico--turn" data-icon="plus"></span></button>
       <div class="field" data-f data-a="Type" data-field><textarea rows="1" placeholder="Leave a note" aria-label="Note"></textarea></div>
       <button type="button" class="cbtn" data-f data-a="Change" data-model aria-haspopup="menu" aria-expanded="false"><span data-model-label>Balanced</span><span class="ico" data-icon="chev-d" style="width:16px;height:16px"></span></button>
       <button type="button" class="cbtn cbtn--send" data-f data-a="Send" data-send aria-label="Send" disabled><span class="ico" data-icon="send"></span></button>
@@ -399,7 +399,7 @@
 </div>
 
 <!-- PAGE 2: the shared language and the tools -->
-<div class="page" data-page="system" data-name="Language and tools" hidden>
+<div class="page page--boards" data-page="system" data-name="Language and tools" hidden>
 <nav class="reel" aria-label="Sections" data-reel></nav>
 <div class="flat" aria-hidden="true" data-flat></div>
 
@@ -431,6 +431,60 @@
     <div><dt>How it is published</dt><dd class="flow"><span class="appicon appicon--mark" role="img" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span><span class="flow__to" data-icon="arrow-r" aria-hidden="true"></span><span class="pill"><span class="ico" data-icon="branch"></span>main</span><span class="flow__to" data-icon="arrow-r" aria-hidden="true"></span><span class="pill"><span class="ico" data-icon="globe"></span>Pages</span></dd></div>
     <div><dt>What it depends on</dt><dd class="flow"><span class="pill"><b>0</b>Libraries</span><span class="pill"><b>1</b>Web font</span><span class="pill"><span class="ico" data-icon="gamepad"></span>Gamepad API</span><span class="pill"><span class="ico" data-icon="sound"></span>Web Audio</span><span class="pill"><span class="ico" data-icon="frame"></span>Container queries</span></dd></div>
   </dl>
+</section>
+</div>
+</div>
+</div>
+
+<!-- PAGE 3: why the page answers in these four ways -->
+<div class="page page--boards" data-page="design" data-name="Design system" hidden>
+<nav class="reel" aria-label="Sections" data-reel></nav>
+<div class="flat" aria-hidden="true" data-flat></div>
+
+<div class="drum">
+<header class="top">
+  <h2 class="top__title">Design system</h2>
+</header>
+
+<div class="cards">
+<section class="card board why" id="why-focus" data-f data-card data-a="Enter" tabindex="0" aria-label="Focus">
+  <div><h3>Focus</h3><p class="why__lede">A controller has no pointer, so one outline is the cursor. Everything else steps back.</p></div>
+  <div class="list why__rows">
+    <button type="button" class="row" data-f data-a="Run" data-ring="working"><span class="row__lead"><span class="ico" data-icon="clock"></span></span><span class="row__text"><span class="row__title">Working</span><span class="row__sub">The ring runs</span></span></button>
+    <button type="button" class="row" data-f data-a="Hold" data-b="Reset" data-ring="holding"><span class="row__lead"><span class="glyph" aria-hidden="true">A</span></span><span class="row__text"><span class="row__title">Holding</span><span class="row__sub">The ring fills</span></span></button>
+    <button type="button" class="row" data-f data-a="Press" data-ring="landing"><span class="row__lead"><span class="ico" data-icon="play"></span></span><span class="row__text"><span class="row__title">Landing</span><span class="row__sub">The ring blooms</span></span></button>
+    <button type="button" class="row" data-f data-a="Choose" data-ring="chosen" aria-pressed="false"><span class="row__lead"><span class="ico" data-icon="check"></span></span><span class="row__text"><span class="row__title">Chosen</span><span class="row__sub">The ring stays white</span></span></button>
+  </div>
+</section>
+
+<section class="card board why" id="why-motion" data-f data-card data-a="Enter" tabindex="0" aria-label="Motion">
+  <div><h3>Motion</h3><p class="why__lede">Things move so you can follow them. An icon moves only when it has something to say.</p></div>
+  <div class="list why__rows">
+    <button type="button" class="row" data-f data-a="Hold" data-b="Reset" data-move="far"><span class="row__lead"><span class="ico ico--trash"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="trash__lid"><path d="M4 7h16M9 7V4h6v3"/></g><g class="trash__can"><path d="M6 7l1 13h10l1-13M10 11v6M14 11v6"/></g></svg></span></span><span class="row__text"><span class="row__title">How far</span><span class="row__sub">The lid follows the hold</span></span></button>
+    <button type="button" class="row" data-f data-a="Play" data-move="way"><span class="row__lead"><span class="ico" data-icon="undo"></span></span><span class="row__text"><span class="row__title">Which way</span><span class="row__sub">Undo winds back</span></span></button>
+    <button type="button" class="row" data-f data-a="Play" data-move="next" aria-pressed="false"><span class="row__lead"><span class="ico ico--turn" data-icon="plus"></span></span><span class="row__text"><span class="row__title">What next</span><span class="row__sub">The plus becomes a cross</span></span></button>
+    <button type="button" class="row" data-f data-a="Play" data-move="arrived"><span class="row__lead"><span class="ico" data-icon="bell"></span></span><span class="row__text"><span class="row__title">It arrived</span><span class="row__sub">The bell swings</span></span></button>
+  </div>
+</section>
+
+<section class="card board why" id="why-sound" data-f data-card data-a="Enter" tabindex="0" aria-label="Sound">
+  <div><h3>Sound</h3><p class="why__lede">You know what happened without looking. Each kind of element has its own voice.</p></div>
+  <div class="list why__rows">
+    <button type="button" class="row" data-f data-a="Play" data-voice="switch" aria-pressed="false"><span class="row__lead"><span class="ico" data-icon="sliders"></span></span><span class="row__text"><span class="row__title">Switch</span><span class="row__sub">Clacks over</span></span></button>
+    <button type="button" class="row" data-f data-a="Play" data-voice="checkOn"><span class="row__lead"><span class="ico" data-icon="check"></span></span><span class="row__text"><span class="row__title">Checkbox</span><span class="row__sub">A tick of the pen</span></span></button>
+    <button type="button" class="row" data-f data-a="Play" data-voice="notify"><span class="row__lead"><span class="ico" data-icon="bell"></span></span><span class="row__text"><span class="row__title">Notification</span><span class="row__sub">Rings</span></span></button>
+    <button type="button" class="row" data-f data-a="Play" data-voice="paint"><span class="row__lead"><span class="ico" data-icon="drop"></span></span><span class="row__text"><span class="row__title">Colour</span><span class="row__sub">A note for each</span></span></button>
+  </div>
+</section>
+
+<section class="card board why" id="why-vibration" data-f data-card data-a="Enter" tabindex="0" aria-label="Vibration">
+  <div><h3>Vibration</h3><p class="why__lede">The hand confirms what the eye might miss. Heavier means more is at stake.</p></div>
+  <div class="list why__rows">
+    <button type="button" class="row" data-f data-a="Feel" data-feel="move"><span class="row__lead"><span class="pulse" aria-hidden="true"><i></i><i></i></span></span><span class="row__text"><span class="row__title">Move</span><span class="row__sub"></span></span></button>
+    <button type="button" class="row" data-f data-a="Feel" data-feel="press"><span class="row__lead"><span class="pulse" aria-hidden="true"><i></i><i></i></span></span><span class="row__text"><span class="row__title">Press</span><span class="row__sub"></span></span></button>
+    <button type="button" class="row" data-f data-a="Feel" data-feel="choice"><span class="row__lead"><span class="pulse" aria-hidden="true"><i></i><i></i></span></span><span class="row__text"><span class="row__title">Choice</span><span class="row__sub"></span></span></button>
+    <button type="button" class="row" data-f data-a="Feel" data-feel="edge"><span class="row__lead"><span class="pulse" aria-hidden="true"><i></i><i></i></span></span><span class="row__text"><span class="row__title">Edge</span><span class="row__sub"></span></span></button>
+  </div>
 </section>
 </div>
 </div>
