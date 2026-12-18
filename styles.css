@@ -204,7 +204,7 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
 /* ── icons that take part ──────────────────────────────────────
    An icon moves only when it has something to say that the ring cannot: how far (the bin's lid, Wi-Fi coming
    up), which way (undo and redo, the note leaving), what the control will do next (the plus that becomes a
-   cross), or that something has arrived (the bell). Everything else keeps still: a control whose own mark
+   cross), or that something has arrived (the bell, a save landing in its tray). Everything else keeps still: a control whose own mark
    already moves (a switch, a tick, a slider), a row that only takes you somewhere, an icon that is a label,
    and a button whose icon is replaced by a check when it is pressed. */
 /* how far: the bin's lid lifts as the ring fills and the can trembles harder the further it goes; let go early
@@ -263,6 +263,22 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
   48%{transform:rotate(10deg)}
   64%{transform:rotate(-6deg)}
   80%{transform:rotate(3deg)}
+}
+/* it arrived: when a save finishes, the arrow drops into its tray from above and the tray gives a little under it */
+.ico--save svg{overflow:visible}
+.is-flash .save__arrow{animation:save-drop .7s cubic-bezier(.3,0,.3,1)}
+.is-flash .save__tray{animation:save-catch .7s cubic-bezier(.3,0,.3,1)}
+@keyframes save-drop{
+  0%{transform:translateY(-11px);opacity:0}
+  18%{opacity:1}
+  46%{transform:translateY(1.6px);opacity:1}
+  70%{transform:translateY(-.9px)}
+  100%{transform:none}
+}
+@keyframes save-catch{
+  0%,40%{transform:none}
+  52%{transform:translateY(1.6px)}
+  100%{transform:none}
 }
 }
 .btn--s{height:38px;padding:0 14px;border-radius:11px;font-size:14px}

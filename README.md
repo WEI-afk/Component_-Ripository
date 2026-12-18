@@ -14,7 +14,7 @@ Every piece is designed for a controller first: four directions and two buttons.
 2. **The ring is the signal.** Steady means focused. A running light means working. A filling ring means holding. White means done or chosen.
 3. **Two buttons.** A acts and B backs out. A press is A held down.
 4. **Staged, not decorated.** What is not in focus steps back, and every commit lands like a cut.
-5. **An icon moves only when it has something to say.** How far (the bin's lid follows the hold, Wi-Fi comes up an arc at a time), which way (undo winds back, redo winds on, the send arrow leaves with the note), what the control will do next (the plus becomes the cross that closes its menu), or that something arrived (the bell swings when its badge lands). A control whose own mark already moves, a row that only takes you somewhere, an icon that is a label, and a button whose icon turns into a check are left still.
+5. **An icon moves only when it has something to say.** How far (the bin's lid follows the hold, Wi-Fi comes up an arc at a time), which way (undo winds back, redo winds on, the send arrow leaves with the note), what the control will do next (the plus becomes the cross that closes its menu), or that something arrived (the bell swings when its badge lands, and a finished save drops its arrow into the tray). A control whose own mark already moves, a row that only takes you somewhere, an icon that is a label, and a button whose icon turns into a check are left still.
 
 Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), white for done and chosen, system sans with monospace for small labels, 2 px ring set 4 px outside the element.
 
