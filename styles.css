@@ -194,6 +194,34 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
 .btn--tertiary.is-focus{background:rgba(255,255,255,.06)}
 .btn--danger{background:var(--lit);color:var(--danger);box-shadow:inset 0 0 0 1px var(--edge)}
 .btn--danger.is-filling{transform:scale(calc(1 - var(--v) * .04));transition:transform .12s linear}
+/* the bin itself takes part in the hold: its lid lifts as the ring fills and the can trembles harder the further
+   it goes; let go early and the lid settles back as the ring drains; held to the end, the lid drops shut with a
+   small bounce and the can takes the knock */
+.ico--trash svg{overflow:visible}
+.trash__lid{transform-origin:4px 7px;transform:translateY(calc(var(--v,0) * -1.5px)) rotate(calc(var(--v,0) * -34deg))}
+.trash__can{transform-origin:12px 20px}
+.btn--danger.is-filling .trash__can{animation:trash-shake .16s linear infinite}
+.btn--danger.is-done .trash__lid{animation:trash-shut .52s cubic-bezier(.3,0,.2,1)}
+.btn--danger.is-done .trash__can{animation:trash-knock .52s cubic-bezier(.3,0,.2,1)}
+@keyframes trash-shake{
+  0%,100%{transform:none}
+  25%{transform:translateX(calc(var(--v,0) * -.9px)) rotate(calc(var(--v,0) * -4deg))}
+  75%{transform:translateX(calc(var(--v,0) * .9px)) rotate(calc(var(--v,0) * 4deg))}
+}
+@keyframes trash-shut{
+  0%{transform:translateY(-1.5px) rotate(-34deg)}
+  38%{transform:none}
+  58%{transform:translateY(-.6px) rotate(-9deg)}
+  78%{transform:none}
+  88%{transform:rotate(-3deg)}
+  100%{transform:none}
+}
+@keyframes trash-knock{
+  0%,30%{transform:none}
+  42%{transform:scale(1.08,.88)}
+  66%{transform:scale(.97,1.04)}
+  100%{transform:none}
+}
 .btn--s{height:38px;padding:0 14px;border-radius:11px;font-size:14px}
 /* a clicked button stays marked: a check (or its own "on" icon), a lit surface and a white ring, until it is pressed again */
 .btn[aria-pressed="true"].btn--secondary,.btn[aria-pressed="true"].btn--tertiary{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px var(--white)}
@@ -652,6 +680,7 @@ body:has([data-page="system"]:not([hidden])) .ctl{height:62px}
   *,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}
   .is-busy>.ring .ring__run{animation:none;opacity:1}
   .ctl.is-buzz .ctl__body{animation:none!important}
+  .btn--danger.is-filling .trash__can{animation:none!important}
   .is-busy{animation:rm-pulse 2s ease-in-out infinite!important}
 }
 @keyframes rm-pulse{50%{opacity:.6}}

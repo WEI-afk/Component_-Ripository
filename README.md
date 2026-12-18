@@ -30,7 +30,7 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 | 06 | List | Week 5 | Leading icon, avatar, thumbnail or none; one or two lines; trailing text, icon or both; go deeper; expand; rows with a choice of values, stepped with left and right |
 | 07 | Menu | Week 6 | Leading icon, trailing icon, shortcut, badge, sections, submenu |
 | 08 | Toolbar | Week 7 | Left, center and right groups; icon, text, and icon with text buttons |
-| 09 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete |
+| 09 | Buttons | Week 8 | Three levels of emphasis; icon and text, text, icon; disabled; a lasting pressed state; button group; hold to delete, where the bin's lid lifts as the ring fills and drops shut when it lands |
 | 10 | Text input | Week 10 | Hint text; add image or link; attachments shown in the field; one to six lines; model selector; an on-screen keyboard when the field is opened with a controller |
 
 The page itself is driven by the controller. On a wide screen it does not scroll: a wheel at the left edge, a curved ruler with one tick per component, is the knob the page turns on. One component at a time takes the space beside it, scaled to fill it, and every card is mounted on the wheel, so rolling it swings the next one up into the middle while the one before swings on up and off the screen. A card is never faded: it is in view for the whole of its swing and leaves by going off the edge. Up and down, the right stick, or a mouse wheel roll it; A (or right) steps into the card and B steps back out. Being in the middle is all that marks a card as selected. On a narrow screen the same list lies flat across the top and the cards scroll.
