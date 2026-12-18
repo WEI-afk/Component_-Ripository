@@ -128,7 +128,7 @@ const ctl = (() => {
     if (!(most > 0)) return;
     root.style.setProperty('--l', strong.toFixed(2));
     root.style.setProperty('--r', weak.toFixed(2));
-    root.style.setProperty('--amp', (1 + most * 4.5).toFixed(2));
+    root.style.setProperty('--amp', (0.6 + most * 3.4).toFixed(2));
     root.style.setProperty('--beat', strong >= weak ? '.11s' : '.07s');
     root.classList.add('is-buzz');
     clearTimeout(calm);
@@ -207,25 +207,37 @@ const Pad = (() => {
   const source = text => { byPad = text.startsWith('Gamepad'); if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
 
   /* ── vibration ───────────────────────────────────────────────
-     The controller answers through the hands as well: a tick when the focus moves, a soft thud under A, a
-     kick when a choice lands, a rumble that grows while a hold fills, a firm beat when something is done or
-     taken hold of, and a dull bump at an edge the focus cannot pass. The pad itself shakes only while it is
-     the thing in use, and only where the browser and the pad can do it; the drawing of it in the corner shows
-     every one, so a room watching a keyboard or a mouse still sees what the hands would feel. */
-  let byPad = false, lastBuzz = 0;
+     The controller answers through the hands as well: a tick when the focus moves, a notch as the wheel turns
+     a topic, a thud under A, a kick when a choice lands, a rumble that grows while a hold fills, a firm beat
+     when something is done or taken hold of, and a heavy bump at an edge the focus cannot pass.
+     Each has to be plain in the hand, not only measurable: a motor needs a few hundredths of a second to get
+     going, so none is shorter than that, and the lightest still runs its motor at well over half. And a
+     lighter one never cuts short a heavier one that is still playing: a pad plays one effect at a time, so the
+     tick of the focus landing would otherwise swallow the kick of the choice that moved it.
+     The pad itself shakes only while it is the thing in use, and only where the browser and the pad can do
+     it; the drawing of it in the corner shows every one, so a room watching a keyboard or a mouse still sees
+     what the hands would feel. */
+  let byPad = false, lastBuzz = 0, playing = { until: 0, force: 0 };
   function buzz(strong, weak, ms, gap) {
     const t = performance.now();
     if (gap && t - lastBuzz < gap) return;
+    const force = Math.max(strong, weak);
+    if (t < playing.until && force < playing.force) return;
     lastBuzz = t;
+    playing = { until: t + ms, force };
     ctl.rumble(strong, weak, ms);   // the drawing in the corner shows every one, whatever is driving the page
     if (!byPad) return;
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
-    const act = gp && gp.vibrationActuator;
-    if (!act || !act.playEffect) return;
-    try { const p = act.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak }); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+    if (!gp) return;
+    const act = gp.vibrationActuator, old = gp.hapticActuators && gp.hapticActuators[0];
+    try {
+      if (act && act.playEffect) { const p = act.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak }); if (p && p.catch) p.catch(() => {}); }
+      else if (old && old.pulse) { const p = old.pulse(force, ms); if (p && p.catch) p.catch(() => {}); }   // browsers with the older, one-motor way
+    } catch (_) {}
   }
-  const tick = () => buzz(0, 0.26, 14, 30);
-  const bump = () => { buzz(0.38, 0, 28, 60); sfx('bump'); };
+  const tick = () => buzz(0.2, 0.7, 45, 40);
+  const notch = () => buzz(0.6, 0.6, 75);
+  const bump = () => { buzz(1, 0.25, 110, 80); sfx('bump'); };
   const stepped = (kind, v) => { tick(); sfx(kind, v); };   // one notch of a slider or a row of choices, in that element's own sound; v is how far along, 0 to 1
 
   /* ── the one focus outline ──────────────────────────────────
@@ -315,10 +327,11 @@ const Pad = (() => {
       if (watch) { watch.disconnect(); watch.observe(el); }
       hud();
       emit(el, 'pad:focus', { from: prev });
-      if (prev) tick();   // the focus a page opens with is not a move
       /* the wheel clicks round a notch when the topic changes; stepping into a card opens it; inside, the focus only ticks */
       const from = prev ? (isCard(prev) ? prev : cardOf(prev)) : null;
-      if (isCard(el)) { if (from && from !== el && from.closest('.page') === el.closest('.page')) sfx('roll'); }
+      const turned = isCard(el) && from && from !== el && from.closest('.page') === el.closest('.page');
+      if (prev) (turned ? notch : tick)();   // the focus a page opens with is not a move
+      if (isCard(el)) { if (turned) sfx('roll'); }
       else sfx(prev && isCard(prev) ? 'enter' : 'move');
     }
     if (opt.dom && document.activeElement !== el) el.focus({ preventScroll: true });
@@ -386,7 +399,7 @@ const Pad = (() => {
     if (!cur || pressed || !usable(cur)) return;
     pressed = cur;
     cur.classList.add('is-pressed');
-    buzz(0.3, 0.34, 34);
+    buzz(0.65, 0.55, 65);
     if (cur.dataset.press !== 'none') sfx(cur.dataset.press || 'press');
     emit(cur, 'pad:down', { src });
   }
@@ -398,8 +411,8 @@ const Pad = (() => {
     emit(el, 'pad:up', { src });
     if (click && el === cur && usable(el)) el.click();
   }
-  const back = () => { if (!cur) return; buzz(0, 0.3, 20); emit(cur, 'pad:back', null, true); };   // whatever B closes makes its own sound
-  const turnPage = dir => { buzz(0.2, 0.5, 60); document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } })); };   // L and R
+  const back = () => { if (!cur) return; buzz(0.25, 0.65, 55); emit(cur, 'pad:back', null, true); };   // whatever B closes makes its own sound
+  const turnPage = dir => { buzz(0.6, 0.85, 130); document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } })); };   // L and R
   const turnTopic = dir => document.dispatchEvent(new CustomEvent('pad:topic', { detail: { dir } }));   // the right stick rolls the wheel
   const face = k => cur && emit(cur, 'pad:key', { key: k });
 
@@ -410,21 +423,21 @@ const Pad = (() => {
     on ? working.add(el) : working.delete(el);
     $$('.card').forEach(s => s.classList.toggle('is-working', [...working].some(x => s.contains(x))));
   }
-  function busy(el, on) { if (on && !el.classList.contains('is-busy')) { buzz(0.22, 0.16, 180); sfx('busy'); } el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
+  function busy(el, on) { if (on && !el.classList.contains('is-busy')) { buzz(0.7, 0.5, 240); sfx('busy'); } el.classList.toggle('is-busy', !!on); if (on) fit(el); track(el); }
   function fill(el, f) {
     const on = f != null;
     const r = el.querySelector(':scope > .ring .ring__fill');
     if (on && !el.classList.contains('is-filling')) fit(el);
     el.classList.toggle('is-filling', on);
-    if (on) buzz(0.12 + f * 0.6, 0.2 + f * 0.5, 120, 80);
+    if (on) buzz(0.3 + f * 0.7, 0.3 + f * 0.7, 150, 80);
     sfx('fill', on ? f : null, el);
     el.style.setProperty('--v', on ? f.toFixed(3) : '0');
     if (r) r.style.strokeDasharray = on ? `${(f * 100).toFixed(2)} ${(100 - f * 100).toFixed(2)}` : '';
     track(el);
   }
-  function done(el, on, sound) { if (on && !el.classList.contains('is-done')) { buzz(0.55, 0.45, 60); if (sound !== null) sfx(sound || 'lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
+  function done(el, on, sound) { if (on && !el.classList.contains('is-done')) { buzz(1, 0.85, 160); if (sound !== null) sfx(sound || 'lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
   function flash(el, sound) {   // sound: what this element sounds like when its choice lands; null for none
-    buzz(0.75, 0.55, 70);
+    buzz(1, 1, 180);
     if (sound !== null) sfx(sound || 'choose');
     fit(el);
     el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
