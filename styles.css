@@ -404,6 +404,16 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
 .row__meta{font-size:14px;white-space:nowrap}
 .row__trail{flex:none;width:18px;height:18px;transition:transform .45s var(--ease)}
 .row[aria-expanded="true"] .row__trail{transform:rotate(180deg)}
+/* rows that act where they stand, each with a result you can see: a player who is away has a hollow avatar and
+   a hollow dot, a favourite keeps a filled star, and the save that is loaded keeps a filled box, the same mark
+   the place you are in has in the navigation */
+.row__lead{transition:background .3s,color .3s,box-shadow .3s}
+.row[aria-pressed="false"] .row__lead--avatar{background:none;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line)}
+[data-presence-text]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--white);vertical-align:1px;transition:background .3s,box-shadow .3s}
+.row[aria-pressed="false"] [data-presence-text]::before{background:none;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.row[aria-pressed="true"] .row__trail[data-icon="star"]{color:var(--white)}
+.row[aria-pressed="true"] .row__trail[data-icon="star"] svg{fill:currentColor}
+.row[aria-current="true"] .row__lead{background:var(--fg);color:var(--ink)}
 .sub{display:grid;gap:2px;padding-left:18px;animation:sub-in .45s var(--ease)}
 .sub .row{min-height:48px}
 @keyframes sub-in{from{opacity:0;transform:translateY(-8px);filter:blur(4px)}}

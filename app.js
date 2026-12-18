@@ -349,12 +349,31 @@ const Pad = (() => {
   }
 
   /* spatial navigation: nearest usable thing in that direction, aligned ones first */
+  /* While a card is still swinging onto the stage it is turned, and so is everything in it, so a row's box on the
+     screen says little about what is above or below it: for the first half second a move inside the card went
+     nowhere, or skipped a row. The search is made in the card's own upright space instead. Each box is put back
+     through the card's transform as it is at this moment: its middle is turned back, and its size is the size
+     it is laid out at. A card at rest is not turned, and its boxes are used as they are. */
+  function upright(card) {
+    const m = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+    if (Math.abs(m.b) < 0.02 && Math.abs(m.c) < 0.02) return null;
+    const inv = m.inverse(), ox = card.offsetLeft + card.offsetWidth / 2, oy = card.offsetTop + card.offsetHeight / 2;
+    return el => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return r;
+      const p = inv.transformPoint(new DOMPoint(r.left + r.width / 2 - ox, r.top + r.height / 2 - oy));
+      const x = p.x + ox, y = p.y + oy, w = el.offsetWidth, h = el.offsetHeight;
+      return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2, width: w, height: h };
+    };
+  }
   function search(from, dx, dy, pool) {
-    const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    const card = isCard(from) ? null : cardOf(from);
+    const box = (card && upright(card)) || (el => el.getBoundingClientRect());
+    const a = box(from), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     let best = null, bestScore = Infinity;
     for (const el of pool) {
       if (el === from) continue;
-      const b = el.getBoundingClientRect();
+      const b = box(el);
       if (!b.width || !b.height) continue;
       const bx = b.left + b.width / 2, by = b.top + b.height / 2;
       let main, cross;
@@ -672,6 +691,16 @@ document.addEventListener('pad:focus', e => $$('.tip').forEach(w => {
   if (on && !w.classList.contains('is-open')) Pad.sound('tip');
   w.classList.toggle('is-open', on);
 }));
+/* the two buttons the tooltips belong to are buttons in their own right: a press turns each on or off, and it
+   stays marked, as every pressed button does */
+$$('.tip > [data-f]').forEach(b => b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', String(on));
+  b.dataset.a = on ? 'Turn off' : 'Turn on';
+  Pad.done(b, on, null);
+  Pad.flash(b, on ? 'toggleOn' : 'toggleOff');
+  Pad.hud();
+}));
 $$('.tip').forEach(w => w.addEventListener('pad:back', e => {
   const anchor = $('[data-f]', w);
   if (Pad.cur() !== anchor) { e.preventDefault(); Pad.focus(anchor, { dom: true }); }
@@ -828,6 +857,35 @@ $$('.slider').forEach(el => {
     row.addEventListener('pad:blur', () => pick(false));
     paint();
   });
+  /* rows that act where they stand. A press always leaves something to see: the player goes away or comes
+     back, the gallery becomes a favourite, About checks for an update with the ring running and says what it
+     found, and a save file is loaded and keeps the mark until another one is */
+  const flip = b => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); return on; };
+  $$('[data-presence]', list).forEach(b => b.addEventListener('click', () => {
+    const on = flip(b);
+    $('[data-presence-text]', b).textContent = on ? 'Online' : 'Away';
+    b.dataset.a = on ? 'Set away' : 'Set online';
+    Pad.flash(b, on ? 'toggleOn' : 'toggleOff');
+    Pad.hud();
+  }));
+  $$('[data-fav-row]', list).forEach(b => b.addEventListener('click', () => {
+    const on = flip(b);
+    b.dataset.a = on ? 'Unfavorite' : 'Favorite';
+    Pad.flash(b, on ? 'star' : 'unstar');
+    Pad.hud();
+  }));
+  $$('[data-about]', list).forEach(b => b.addEventListener('click', () => {
+    if (b.classList.contains('is-busy')) return;
+    const text = $('[data-about-text]', b);
+    text.textContent = 'Checking';
+    Pad.busy(b, true);
+    setTimeout(() => { Pad.busy(b, false); text.textContent = 'Up to date'; Pad.flash(b, 'complete'); }, reduceMotion ? 400 : 1500);
+  }));
+  const saves = $$('[data-save]', list);
+  saves.forEach(b => b.addEventListener('click', () => {
+    saves.forEach(x => { if (x === b) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+    Pad.flash(b, 'load');
+  }));
   $$('[data-expand]', list).forEach(b => {
     const sub = document.getElementById(b.getAttribute('aria-controls'));
     const toggle = on => { Pad.sound(on ? 'unfold' : 'fold'); b.setAttribute('aria-expanded', String(on)); sub.hidden = !on; b.dataset.a = on ? 'Collapse' : 'Expand'; Pad.hud(); };
@@ -966,7 +1024,11 @@ $$('.slider').forEach(el => {
     });
     titles.forEach(t => { t.textContent = name; });
   }
-  dests.forEach(d => d.addEventListener('click', () => { go(d.dataset.dest); Pad.sound('go'); }));
+  dests.forEach(d => d.addEventListener('click', () => {
+    const here = d.getAttribute('aria-current') === 'page' || d.getAttribute('aria-selected') === 'true';
+    go(d.dataset.dest);
+    if (here) Pad.flash(d, 'go'); else Pad.sound('go');   // already there: nothing moves, so the row itself answers
+  }));
 
   wifi.addEventListener('click', () => {
     const on = wifi.getAttribute('aria-pressed') !== 'true';
@@ -997,9 +1059,11 @@ $$('.slider').forEach(el => {
     if (!sub.hidden && !inline() && !sub.contains(e.target) && e.target !== accent) { sub.hidden = true; accent.setAttribute('aria-expanded', 'false'); accent.dataset.a = 'Open'; }
   });
   colors.forEach(o => o.addEventListener('click', () => {
+    const same = o.getAttribute('aria-checked') === 'true';
     document.documentElement.style.setProperty('--glow', o.dataset.color);   // the focus colour, everywhere
     colors.forEach(x => x.setAttribute('aria-checked', String(x === o)));
     Pad.sound('paint', colors.indexOf(o) / (colors.length - 1));   // each colour has its own note
+    if (same) Pad.flash(o, null);   // the colour already in use: nothing changes, so the row itself answers
   }));
 
   /* Y is the Library's shortcut while you are in this card */
@@ -1186,7 +1250,7 @@ $$('.slider').forEach(el => {
   $('[data-add-link]', c).addEventListener('click', () => { linkRow.hidden = false; Pad.focus($('[data-f]', linkRow), { dom: true }); linkInput.focus(); });
   function addLink() {
     let v = linkInput.value.trim();
-    if (!v) { linkInput.focus(); return; }
+    if (!v) { Pad.bump(); linkInput.focus(); return; }   // nothing to add: say so
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = `https://${v}`;
     let host;
     try { host = new URL(v).hostname.replace(/^www\./, ''); } catch (_) { linkInput.select(); return; }

@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;display=block">
-<link rel="stylesheet" href="styles.css?v=58">
-<script src="app.js?v=44" defer></script>
+<link rel="stylesheet" href="styles.css?v=59">
+<script src="app.js?v=45" defer></script>
 </head>
 <body>
 <div class="boot is-waiting" data-boot>
@@ -146,11 +146,11 @@
     <div>
       <div class="tips">
         <div class="tip">
-          <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Select" aria-label="Brightness" aria-describedby="tip-plain"><span class="ico" data-icon="sun"></span></button>
+          <button type="button" class="btn btn--secondary btn--icon" data-f data-a="Turn on" aria-pressed="false" aria-label="Brightness" aria-describedby="tip-plain"><span class="ico" data-icon="sun"></span></button>
           <div class="tooltip tooltip--plain" role="tooltip" id="tip-plain">Brightness</div>
         </div>
         <div class="tip" data-b="Back">
-          <button type="button" class="btn btn--secondary" data-f data-a="Select" aria-describedby="tip-rich" data-tip-anchor><span class="ico" data-icon="dpad"></span>Focus mode</button>
+          <button type="button" class="btn btn--secondary" data-f data-a="Turn on" aria-pressed="false" aria-describedby="tip-rich" data-tip-anchor><span class="ico" data-icon="dpad"></span>Focus mode</button>
           <div class="tooltip tooltip--rich" role="tooltip" id="tip-rich">
             <p class="tooltip__t">Focus mode</p>
             <p>One thing is lit at a time. Move the light with the D-pad and act with A.</p>
@@ -213,21 +213,21 @@
   <div class="list" data-list>
     <div class="list__level" data-level="root">
       <button type="button" class="row" data-f data-a="Open" data-nav="saves"><span class="row__lead" data-icon="folder"></span><span class="row__text"><span class="row__title">Save data</span></span><span class="row__meta">3 files</span><span class="row__trail ico" data-icon="chev-r"></span></button>
-      <button type="button" class="row" data-f data-a="Select"><span class="row__lead row__lead--avatar">P1</span><span class="row__text"><span class="row__title">Player one</span><span class="row__sub">Signed in on this console</span></span><span class="row__meta">Online</span></button>
-      <button type="button" class="row" data-f data-a="Select"><span class="row__lead row__lead--thumb"></span><span class="row__text"><span class="row__title">Gallery</span><span class="row__sub">12 screenshots, 2 clips</span></span><span class="row__trail ico" data-icon="star"></span></button>
+      <button type="button" class="row" data-f data-a="Set away" data-presence aria-pressed="true"><span class="row__lead row__lead--avatar">P1</span><span class="row__text"><span class="row__title">Player one</span><span class="row__sub">Signed in on this console</span></span><span class="row__meta" data-presence-text>Online</span></button>
+      <button type="button" class="row" data-f data-a="Favorite" data-fav-row aria-pressed="false"><span class="row__lead row__lead--thumb"></span><span class="row__text"><span class="row__title">Gallery</span><span class="row__sub">12 screenshots, 2 clips</span></span><span class="row__trail ico" data-icon="star"></span></button>
       <button type="button" class="row" data-f data-a="Expand" data-expand aria-expanded="false" aria-controls="sub-display"><span class="row__text"><span class="row__title">Display</span></span><span class="row__trail ico" data-icon="chev-d"></span></button>
       <div class="sub" id="sub-display" data-b="Collapse" hidden>
         <button type="button" class="row row--pick" data-f data-a="Change" data-pick="Low|Standard|High"><span class="row__text"><span class="row__title">Contrast</span></span><span class="pick"><span class="pick__arrow ico" data-icon="chev-l" data-step="-1"></span><span class="row__meta pick__value" data-pick-value>Standard</span><span class="pick__arrow ico" data-icon="chev-r" data-step="1"></span></span></button>
         <button type="button" class="row row--pick" data-f data-a="Change" data-pick="Small|Medium|Large"><span class="row__text"><span class="row__title">Text size</span></span><span class="pick"><span class="pick__arrow ico" data-icon="chev-l" data-step="-1"></span><span class="row__meta pick__value" data-pick-value>Medium</span><span class="pick__arrow ico" data-icon="chev-r" data-step="1"></span></span></button>
         <button type="button" class="row row--pick" data-f data-a="Change" data-pick="90%|95%|100%"><span class="row__text"><span class="row__title">Safe area</span></span><span class="pick"><span class="pick__arrow ico" data-icon="chev-l" data-step="-1"></span><span class="row__meta pick__value" data-pick-value>100%</span><span class="pick__arrow ico" data-icon="chev-r" data-step="1"></span></span></button>
       </div>
-      <button type="button" class="row" data-f data-a="Select"><span class="row__text"><span class="row__title">About</span></span><span class="row__meta">Version 1.0</span></button>
+      <button type="button" class="row" data-f data-a="Check" data-about><span class="row__text"><span class="row__title">About</span></span><span class="row__meta" data-about-text>Version 1.0</span></button>
     </div>
     <div class="list__level" data-level="saves" data-b="Back" hidden>
       <button type="button" class="row row--up" data-f data-a="Back" data-up><span class="row__trail ico" data-icon="chev-l"></span><span class="row__text">Save data</span></button>
-      <button type="button" class="row" data-f data-a="Select"><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 01</span><span class="row__sub">Autosave, 2 minutes ago</span></span><span class="row__meta">12 MB</span></button>
-      <button type="button" class="row" data-f data-a="Select"><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 02</span><span class="row__sub">Saved yesterday</span></span><span class="row__meta">9 MB</span></button>
-      <button type="button" class="row" data-f data-a="Select"><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 03</span><span class="row__sub">Saved last week</span></span><span class="row__meta">14 MB</span></button>
+      <button type="button" class="row" data-f data-a="Load" data-save><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 01</span><span class="row__sub">Autosave, 2 minutes ago</span></span><span class="row__meta">12 MB</span></button>
+      <button type="button" class="row" data-f data-a="Load" data-save><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 02</span><span class="row__sub">Saved yesterday</span></span><span class="row__meta">9 MB</span></button>
+      <button type="button" class="row" data-f data-a="Load" data-save><span class="row__lead" data-icon="file"></span><span class="row__text"><span class="row__title">File 03</span><span class="row__sub">Saved last week</span></span><span class="row__meta">14 MB</span></button>
     </div>
   </div>
 
