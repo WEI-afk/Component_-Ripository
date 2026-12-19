@@ -1421,6 +1421,17 @@ $$('.slider').forEach(el => {
   });
 })();
 
+/* make a change to the layout with nothing moving: transitions are off while it is made and until the page
+   has taken it in, and then they are back. Used when the page is first set out, and whenever it goes onto the
+   stage or comes off it, so the cards are never all in view at once, swinging to their places. */
+const still = fn => {
+  const b = document.body, was = b.classList.contains('is-setting');
+  b.classList.add('is-setting');
+  fn();
+  void b.offsetWidth;
+  if (!was) b.classList.remove('is-setting');
+};
+
 /* ── the reel: the page's navigation ───────────────────────────
    Every card gets a place on a curved ruler at the left edge. Whichever card is
    in focus (or stepped into) sits on the middle line, and the wheel turns to
@@ -1498,7 +1509,14 @@ function makeReel(page) {
   const wide = matchMedia('(min-width:1001px)');
   const staged = () => stageable && wide.matches;
   cards.forEach((c, k) => c.style.setProperty('--i', k));
+  /* going onto the stage, or coming off it, or coming back to a page that was put away, every card takes its
+     place at once; a window that is only changing size lets them ease */
+  let stale = true;
   function layout() {
+    if (page.hidden) { stale = true; return; }   // a page that is put away has no sizes to measure
+    if (stale || staged() !== page.classList.contains('is-staged')) { stale = false; still(place); } else place();
+  }
+  function place() {
     const on = staged();
     page.classList.toggle('is-staged', on);
     if (!on) { reel.style.removeProperty('--R'); reel.style.removeProperty('--cx'); reel.style.removeProperty('width'); document.documentElement.style.removeProperty('--ctl-h'); return; }
@@ -1591,7 +1609,7 @@ function makeReel(page) {
   }, { passive: true });
 
   setCurrent(cards[0]);
-  return { page, layFlat, current: () => cards[Math.max(0, at)] };
+  return { page, layFlat, current: () => cards[Math.max(0, at)], settle: () => { if (stageable) { stale = true; layout(); } } };
 }
 const reels = $$('.page').map(makeReel);
 document.body.classList.add('reel-on');
@@ -1629,6 +1647,7 @@ document.body.classList.add('reel-on');
     }
     scrollTo({ top: scrolls[i], behavior: 'instant' });
     Pad.refit();
+    reels[i].settle();   // set out before it is seen, with nothing moving
     reels[i].layFlat();
     Pad.focus(reels[i].current(), { dom: true, scroll: true });
     history.replaceState(null, '', i ? `#${page.dataset.page}` : location.pathname + location.search);
@@ -1903,4 +1922,8 @@ document.body.classList.add('reel-on');
 
 /* something is always in focus: the first card of the page that is showing */
 if (!Pad.cur()) Pad.focus($('.page:not([hidden]) [data-card]') || $('[data-card]'));
+
+/* the page is set out: from here on things may move */
+void document.body.offsetWidth;
+document.body.classList.remove('is-setting');
 })();
