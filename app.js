@@ -1509,10 +1509,12 @@ function makeReel(page) {
     /* each card is scaled to take the space: up to half as big again, or down until all of it fits */
     const fits = cards.map(c => Math.max(0.5, Math.min(1.5, w * 0.94 / W, room / Math.max(1, c.offsetHeight))));
     cards.forEach((c, k) => c.style.setProperty('--fit', fits[k].toFixed(3)));
-    /* stepped into, a card is pushed to the middle of the window and may use its whole width: how far it has
-       to travel to get there, and how large it can then be */
-    page.style.setProperty('--mid', `${(vw / 2 - (left + w / 2)).toFixed(1)}px`);
-    cards.forEach((c, k) => c.style.setProperty('--fit-in', Math.max(fits[k], Math.min(1.5, (vw - 112) * 0.94 / W, room / Math.max(1, c.offsetHeight))).toFixed(3)));
+    /* stepped into, the wheel shrinks towards the left edge and the card pushes in by the room that leaves:
+       the wheel reaches as far as the tip of its arrow, 0.6R + 84 from the edge, and gives up the rest */
+    const REEL_IN = 0.7;
+    page.style.setProperty('--reel-in', String(REEL_IN));
+    page.style.setProperty('--push', `${(-(1 - REEL_IN) * (0.6 * R + 84)).toFixed(1)}px`);
+    cards.forEach(c => c.style.removeProperty('--fit-in'));
     /* how far one topic turns the cards: far enough that the card before and the card after are wholly off the
        window. A card then leaves by swinging out of sight, in view the whole way, and never has to be faded */
     const D = left + w / 2 - cx;

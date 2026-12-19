@@ -733,15 +733,15 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   .is-staged .card{position:absolute;left:calc(var(--sx) - var(--card-w) / 2);top:50%;width:var(--card-w);visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(0px) translateX(calc(var(--dx) * -1)) rotate(calc(max(-2, min(2, var(--i) - var(--at,0))) * var(--turn,60deg))) translateX(var(--dx)) scale(var(--fit,1));transition:transform .8s var(--heavy),visibility 0s linear .8s,scale .4s var(--ease),border-color .4s}
   .is-staged .card.is-current{visibility:visible;pointer-events:auto;transition:transform .8s var(--heavy),visibility 0s,scale .4s var(--ease),border-color .4s}
   .is-staged .card.is-focus{background:rgba(255,255,255,.025);border-color:var(--edge)}
-  /* stepping into a card pushes it into the middle of the window. Beside the wheel it sat to the right, and the
-     wheel was no longer in use; now the wheel slides out to the left and the card takes its place in the
-     middle, as large as the window's full width allows (--mid and --fit-in, worked out with the rest of the
-     stage). Stepping back out returns both. A pointer does not do this: hovering is not a decision to go in,
-     and the card must not slide out from under it. */
-  body:not(.is-pointing) .is-staged .card.is-entered{transform:translateY(-50%) translateX(var(--mid,0px)) translateX(calc(var(--dx) * -1)) rotate(calc(max(-2, min(2, var(--i) - var(--at,0))) * var(--turn,60deg))) translateX(var(--dx)) scale(var(--fit-in,var(--fit,1)));transition:transform .62s var(--ease),visibility 0s,scale .4s var(--ease),border-color .4s}
-  .is-staged .reel{transition:transform .62s var(--ease),opacity .4s}
-  body.has-entered:not(.is-pointing) .is-staged .reel{transform:translateX(-46%);opacity:0}
-  body.has-entered:not(.is-pointing) .is-staged .reel__label{pointer-events:none}
+  /* stepping into a card changes who leads. The wheel stays on the page but steps back: it shrinks towards
+     the left edge, its ticks and the other names already dimmed, the topic you are in still ringed in white.
+     The card keeps its size and pushes in beside it by exactly the room the wheel gave up, so the arrow
+     still points at it from the same distance (--reel-in and --push, worked out with the rest of the stage).
+     Stepping back out returns both. A pointer does not do this: hovering is not a decision to go in, and the
+     card must not slide out from under it. */
+  body:not(.is-pointing) .is-staged .card.is-entered{transform:translateY(-50%) translateX(var(--push,0px)) translateX(calc(var(--dx) * -1)) rotate(calc(max(-2, min(2, var(--i) - var(--at,0))) * var(--turn,60deg))) translateX(var(--dx)) scale(var(--fit,1));transition:transform .62s var(--ease),visibility 0s,scale .4s var(--ease),border-color .4s}
+  .is-staged .reel{transform-origin:0 50%;transition:transform .62s var(--ease)}
+  body.has-entered:not(.is-pointing) .is-staged .reel{transform:scale(var(--reel-in,.7))}
 }
 /* ── the opening section ──────────────────────────────────────
    Focus Mode's own section and the first stop on the wheel: its name, what it is in a few lines, and a hint
