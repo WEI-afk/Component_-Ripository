@@ -279,8 +279,8 @@ const Pad = (() => {
   /* ── the one focus outline ──────────────────────────────────
      Focus is a single outline that travels. It eases from the control it was on to the control it is
      on, changing size and corner radius on the way, instead of one outline fading out while another
-     fades in. Each frame it reads where its control is now, so it also follows a control that moves:
-     a tile lifting, a row sinking under A, a pop-up flying in, the sidebar folding.
+     fades in. Each frame it reads where its control is now, and rides with a control that moves: a tile
+     lifting, a row sinking under A, a pop-up flying in, the sidebar folding, a whole card pushing in.
      A navigation row is outlined round its icon, in white with the accent as a glow.
      The rings on the controls themselves are kept for what belongs to the control rather than to the
      focus: the running light, the filling ring, the white of done, the flash of a commit. */
@@ -288,7 +288,7 @@ const Pad = (() => {
   glider.className = 'glide';
   glider.setAttribute('aria-hidden', 'true');
   document.body.appendChild(glider);
-  let aimAt = null, at = null, jump = true, shown = false, loop = 0, lastFrame = 0, lastWall = 0, drawn = '';
+  let aimAt = null, at = null, jump = true, shown = false, loop = 0, lastFrame = 0, lastWall = 0, drawn = '', rode = null, fadeEnd = 0;
   function aim(el, prev) {
     const box = el.matches('.nv,.tab') ? el.querySelector('.nv__box') : null;
     const node = box || el;
@@ -299,30 +299,47 @@ const Pad = (() => {
     glider.classList.toggle('is-box', !!box);
     wake();
   }
+  /* where the outline sits round the thing it is aimed at, as that thing is now */
+  function boxOf(a) {
+    const r = a.node.getBoundingClientRect();
+    if (!r.width && !r.height) return null;
+    const k = a.node.offsetWidth ? r.width / a.node.offsetWidth : 1, ro = a.ro * k;   // a card on the stage is scaled; the outline's gap and corners scale with it
+    const w = r.width + ro * 2, h = r.height + ro * 2;
+    return { x: r.left + scrollX - ro, y: r.top + scrollY - ro, w, h, r: Math.min(a.pct ? Math.min(w, h) * a.pct + ro : a.rad * k + ro, Math.min(w, h) / 2) };
+  }
+  function draw() {
+    const next = `${at.x.toFixed(2)}|${at.y.toFixed(2)}|${at.w.toFixed(2)}|${at.h.toFixed(2)}|${at.r.toFixed(2)}`;
+    if (next === drawn) return;
+    drawn = next;
+    glider.style.translate = `${at.x.toFixed(2)}px ${at.y.toFixed(2)}px`;
+    glider.style.width = `${at.w.toFixed(2)}px`;
+    glider.style.height = `${at.h.toFixed(2)}px`;
+    glider.style.borderRadius = `${at.r.toFixed(2)}px`;
+  }
+  /* A control that is itself moving carries the outline with it. Whatever the control has moved or grown since
+     the last frame, the outline does too, at once: only the journey from the control before is eased. Without
+     this the outline eased after a moving control and trailed it, by some thirty pixels when a card pushes in
+     beside the wheel. It holds while the outline fades as well, so stepping back out of a card does not leave
+     a fading outline behind as the card moves off. */
+  const ride = to => { if (rode && at) for (const p in to) at[p] += to[p] - rode.to[p]; };
   function frame(t) {
     const dt = clamp(t - lastFrame, 1, 48);
     lastFrame = t; lastWall = performance.now();
     const a = aimAt, el = a && a.el;
     const quiet = el && isCard(el) && el.closest('.is-staged');   // on the stage the wheel says which card it is; the card needs no outline as well
-    const r = el && el === cur && !quiet && a.node.isConnected && !el.classList.contains('is-busy') && !el.classList.contains('is-filling') ? a.node.getBoundingClientRect() : null;
-    if (!r || (!r.width && !r.height)) {   // nothing to outline: working controls show their own light instead
-      if (shown) { glider.classList.remove('on'); shown = false; }
+    const to = el && el === cur && !quiet && a.node.isConnected && !el.classList.contains('is-busy') && !el.classList.contains('is-filling') ? boxOf(a) : null;
+    if (!to) {   // nothing to outline: working controls show their own light instead
+      if (shown) { glider.classList.remove('on'); shown = false; fadeEnd = t + 220; }
+      const was = rode && t < fadeEnd && rode.aim.node.isConnected ? boxOf(rode.aim) : null;
+      if (was) { ride(was); rode.to = was; draw(); } else rode = null;
       jump = true;
       return;
     }
-    const k = a.node.offsetWidth ? r.width / a.node.offsetWidth : 1, ro = a.ro * k;   // a card on the stage is scaled; the outline's gap and corners scale with it
-    const w = r.width + ro * 2, h = r.height + ro * 2;
-    const to = { x: r.left + scrollX - ro, y: r.top + scrollY - ro, w, h, r: Math.min(a.pct ? Math.min(w, h) * a.pct + ro : a.rad * k + ro, Math.min(w, h) / 2) };
-    if (jump || !at || reduceMotion) { at = to; jump = false; }
+    if (rode && rode.aim === a && !jump) ride(to);
+    rode = { aim: a, to: { ...to } };
+    if (jump || !at || reduceMotion) { at = { ...to }; jump = false; }
     else { const k = 1 - Math.exp(-dt / 58); for (const p in to) at[p] = Math.abs(to[p] - at[p]) < 0.05 ? to[p] : at[p] + (to[p] - at[p]) * k; }
-    const next = `${at.x.toFixed(2)}|${at.y.toFixed(2)}|${at.w.toFixed(2)}|${at.h.toFixed(2)}|${at.r.toFixed(2)}`;
-    if (next !== drawn) {
-      drawn = next;
-      glider.style.translate = `${at.x.toFixed(2)}px ${at.y.toFixed(2)}px`;
-      glider.style.width = `${at.w.toFixed(2)}px`;
-      glider.style.height = `${at.h.toFixed(2)}px`;
-      glider.style.borderRadius = `${at.r.toFixed(2)}px`;
-    }
+    draw();
     glider.classList.toggle('is-done', !a.box && el.classList.contains('is-done'));
     glider.classList.toggle('is-held', el.classList.contains('is-pressed'));
     if (!shown) { glider.classList.add('on'); shown = true; }
