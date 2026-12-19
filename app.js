@@ -242,13 +242,13 @@ const Pad = (() => {
 
   /* ── vibration ───────────────────────────────────────────────
      The controller answers through the hands as well: a tick when the focus moves, a notch as the wheel turns
-     a topic, a thud under A, a kick when a choice lands (a lighter tap for an everyday button), a rumble that grows while a hold fills, a firm beat
-     when something is done or taken hold of, and a heavy bump at an edge the focus cannot pass.
+     a topic, a thud under A, a rumble that grows while a hold fills, a firm beat when something that took
+     time is done, and a heavy bump at an edge the focus cannot pass.
      Each has to be plain in the hand without being a jolt. A motor needs a few hundredths of a second to get
      going, so none is shorter than that; the tick that comes with every move is the lightest, at under half,
-     and only a choice landing, something done and an edge reach three quarters. And a lighter one never cuts
-     short a heavier one that is still playing: a pad plays one effect at a time, so the tick of the focus
-     landing would otherwise swallow the kick of the choice that moved it.
+     and only something done and an edge reach three quarters. And a lighter one never cuts short a heavier
+     one that is still playing: a pad plays one effect at a time, so the tick of the focus landing would
+     otherwise swallow the beat of the thing that moved it.
      The pad itself shakes only while it is the thing in use, and only where the browser and the pad can do
      it; the drawing of it in the corner shows every one, so a room watching a keyboard or a mouse still sees
      what the hands would feel. */
@@ -272,7 +272,7 @@ const Pad = (() => {
   }
   /* how each moment feels: the heavy motor, the light motor (each 0 to 1), and how long in milliseconds. The
      design system page reads this same table, so what it shows is what the hand gets. */
-  const FEEL = { move: [0, 0.45, 30], notch: [0.35, 0.4, 50], press: [0.4, 0.4, 45], back: [0.15, 0.45, 40], page: [0.4, 0.6, 90], hold: [0.45, 0.4, 160], done: [0.7, 0.6, 110], choice: [0.75, 0.65, 120], tap: [0.25, 0.5, 60], touch: [0, 0.4, 45], edge: [0.7, 0.2, 80] };
+  const FEEL = { move: [0, 0.45, 30], notch: [0.35, 0.4, 50], press: [0.4, 0.4, 45], back: [0.15, 0.45, 40], page: [0.4, 0.6, 90], hold: [0.45, 0.4, 160], done: [0.7, 0.6, 110], edge: [0.7, 0.2, 80] };
   const tick = () => buzz(...FEEL.move, 40);
   const notch = () => buzz(...FEEL.notch);
   const bump = () => { buzz(...FEEL.edge, 80); sfx('bump'); };
@@ -481,10 +481,12 @@ const Pad = (() => {
     if (cur.dataset.press !== 'none') sfx(cur.dataset.press || 'press');
     emit(cur, 'pad:down', { src });
   }
+  let releasedAt = -1e9;
   function release(src, click) {
     if (!pressed) return;
     const el = pressed;
     pressed = null;
+    releasedAt = performance.now();
     el.classList.remove('is-pressed');
     emit(el, 'pad:up', { src });
     if (click && el === cur && usable(el)) el.click();
@@ -492,7 +494,8 @@ const Pad = (() => {
   const back = () => { if (!cur) return; buzz(...FEEL.back); emit(cur, 'pad:back', null, true); };   // whatever B closes makes its own sound
   const turnPage = dir => { buzz(...FEEL.page); document.dispatchEvent(new CustomEvent('pad:page', { detail: { dir } })); };   // L and R
   const turnTopic = dir => document.dispatchEvent(new CustomEvent('pad:topic', { detail: { dir } }));   // the right stick rolls the wheel
-  const face = k => cur && emit(cur, 'pad:key', { key: k });
+  let facedAt = -1e9;
+  const face = k => { if (!cur) return; facedAt = performance.now(); emit(cur, 'pad:key', { key: k }); };   // a shortcut has no thud of its own until it does something: see landed()
 
   /* the working set drives the "everything else in the card steps back" look */
   function track(el) {
@@ -513,15 +516,21 @@ const Pad = (() => {
     if (r) r.style.strokeDasharray = on ? `${(f * 100).toFixed(2)} ${(100 - f * 100).toFixed(2)}` : '';
     track(el);
   }
-  /* How hard a press lands follows how much the control asks for, the same way its looks do. A decision (a
-     switch, a choice in a menu, a hold reaching its end) and the page's main button get the full kick. An
-     everyday button (a secondary one, a toolbar button, the composer's side buttons) answers with a crisp tap,
-     about a third of that and half as long, and a quiet tertiary button with barely a touch. Without this
-     Share, Undo and the like kicked as hard as deleting a file. */
-  const weigh = (el, full) => el.matches('.btn--tertiary') ? FEEL.touch : el.matches('.btn--secondary,.tb,.cbtn:not(.cbtn--send)') ? FEEL.tap : full;
-  function done(el, on, sound) { if (on && !el.classList.contains('is-done')) { buzz(...weigh(el, FEEL.done)); if (sound !== null) sfx(sound || 'lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
+  /* One press, one pulse. The thud under A is the hand's answer to a press. What the press then does (a switch
+     going over, a row chosen, a button marked) used to get a second pulse of its own straight after it, and
+     in the hand the two were the same thing said twice, so that second one is gone. What is left is the beat
+     for something that finishes later than the press that began it: a hold reaching its end, a file that has
+     loaded, a note that has gone. So a landing within a moment of A being let go is silent in the hand, and
+     any other gets the beat of something done. A shortcut on Square or Triangle is a press as well, so when
+     one lands it gets the thud, once. */
+  const landed = () => {
+    const t = performance.now();
+    if (t - facedAt < 150) buzz(...FEEL.press);   // Square or Triangle as a shortcut: its one pulse is the thud, and only if it did something
+    else if (t - releasedAt > 150) buzz(...FEEL.done);
+  };
+  function done(el, on, sound) { if (on && !el.classList.contains('is-done')) { landed(); if (sound !== null) sfx(sound || 'lock'); } el.classList.toggle('is-done', !!on); if (on) fit(el); }
   function flash(el, sound) {   // sound: what this element sounds like when its choice lands; null for none
-    buzz(...weigh(el, FEEL.choice));
+    landed();
     if (sound !== null) sfx(sound || 'choose');
     fit(el);
     el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
