@@ -1660,20 +1660,33 @@ document.body.classList.add('reel-on');
 
 /* ── loading: the first thing on landing ───────────────────────
    What the visitor waits on before the content shows. Loading is the whole page's doing, so the page carries
-   the ring: a frame just inside the edges of the screen, in the same language as every control. It runs
-   (indeterminate), fills round the screen with a percentage (determinate), turns white (completed), and then
-   the frame opens on the page. The
-   wait is used to show the controller and what each button does, so it is unhurried: the pace is
-   staged, about five seconds with one stall, and the bar holds at its stall
-   until the name's typeface has arrived (for at most four seconds), so the page never opens in the
-   wrong type. Add ?noload to the address to skip it while working. */
+   the ring: a frame just inside the edges of the screen, in the same language as every control. There are
+   two kinds, and they take turns, one each time the page is opened or refreshed:
+     run    the ring only runs (indeterminate): the page says it is working, not how far along it is
+     fill   the ring fills round the screen with a percentage (determinate)
+   Either way it turns white (completed), and then the frame opens on the page. The wait is used to show the
+   controller and what each button does, so it is unhurried: about four seconds, and the filling kind is
+   staged, with one stall. The clock stops there until the name's typeface has arrived (for at most four
+   seconds), so the page never opens in the wrong type. Add ?noload to the address to skip it while working,
+   or ?load=run or ?load=fill to ask for one kind. */
 (() => {
   const boot = $('[data-boot]');
   if (!boot) { booting = false; return; }
   if (/[?&]noload\b/.test(location.search)) { boot.remove(); booting = false; return; }
   const bar = $('[data-boot-bar]', boot), pct = $('[data-boot-pct]', boot), label = $('[data-boot-label]', boot), ring = $('.ring__fill', bar);
   Pad.fit(bar);   // the ring is drawn to the frame's size, as it is for anything that takes the focus
-  const WAIT = reduceMotion ? 0 : 600, FILL = reduceMotion ? 1600 : 3300, HOLD = 500, OUT = 520;
+
+  /* whose turn it is: the other kind from last time. The browser keeps count; where it will not, either may come. */
+  const KEY = 'focus-mode:loading';
+  let kind = (location.search.match(/[?&]load=(run|fill)\b/) || [])[1];
+  try {
+    if (!kind) kind = localStorage.getItem(KEY) === 'run' ? 'fill' : 'run';
+    localStorage.setItem(KEY, kind);
+  } catch (err) { if (!kind) kind = Math.random() < 0.5 ? 'run' : 'fill'; }
+  const running = kind === 'run';
+  boot.dataset.kind = kind;
+
+  const LEN = reduceMotion ? 1600 : 3900, HOLD = 500, OUT = 520;
   const pace = [[0, 0], [0.22, 0.31], [0.38, 0.36], [0.66, 0.82], [0.8, 0.86], [1, 1]];
   const at = u => { for (let i = 1; i < pace.length; i++) if (u <= pace[i][0]) { const [u0, p0] = pace[i - 1], [u1, p1] = pace[i]; return p0 + (p1 - p0) * ((u - u0) / (u1 - u0)); } return 1; };
   const set = p => {
@@ -1683,25 +1696,31 @@ document.body.classList.add('reel-on');
     pct.textContent = n;
     bar.setAttribute('aria-valuenow', String(n));
   };
-  let t0 = 0, stage = 0, off = null;   // 0 searching or filling · 1 done, held a moment · 2 opening · 3 gone
+  /* the page arrives with the ring running and no figure. The filling kind takes over from nought at once;
+     the running kind leaves it exactly as it is */
+  if (!running) { boot.classList.remove('is-waiting'); bar.classList.remove('is-busy'); bar.classList.add('is-filling'); set(0); }
+  let t0 = 0, stage = 0, off = null;   // 0 running or filling · 1 done, held a moment · 2 opening · 3 gone
   let type = !(document.fonts && document.fonts.ready), held = 0, last = 0;
   if (!type) { document.fonts.ready.then(() => { type = true; }); setTimeout(() => { type = true; }, 4000); }
   const gone = () => { if (stage === 3) return; stage = 3; booting = false; boot.remove(); if (off) off(); };
   off = Pad.onFrame(t => {
     if (!t0) t0 = last = t;
     /* at the stall, the clock stops for as long as the typeface is still on its way */
-    if (stage === 0 && !type && t - t0 - held >= WAIT + FILL * 0.38) held += t - last;
+    if (stage === 0 && !type && t - t0 - held >= LEN * 0.38) held += t - last;
     last = t;
     const e = t - t0 - held;
-    if (stage === 0 && e >= WAIT) {
-      if (!bar.classList.contains('is-filling') && stage === 0) { boot.classList.remove('is-waiting'); bar.classList.remove('is-busy'); bar.classList.add('is-filling'); }
-      const u = Math.min(1, (e - WAIT) / FILL);
-      set(at(u));
-      if (u >= 1) { boot.classList.add('is-done'); bar.classList.remove('is-filling'); bar.classList.add('is-done', 'is-flash'); label.textContent = 'Ready'; stage = 1; }
-    } else if (stage === 1 && e >= WAIT + FILL + HOLD) { boot.classList.add('is-out'); booting = false; stage = 2; }
-    else if (stage === 2 && e >= WAIT + FILL + HOLD + OUT) gone();
+    if (stage === 0) {
+      const u = Math.min(1, e / LEN);
+      if (!running) set(at(u));
+      if (u >= 1) {
+        boot.classList.add('is-done'); bar.classList.remove('is-busy', 'is-filling'); bar.classList.add('is-done', 'is-flash');
+        bar.style.setProperty('--v', '1'); bar.setAttribute('aria-valuenow', '100');
+        label.textContent = 'Ready'; stage = 1;
+      }
+    } else if (stage === 1 && e >= LEN + HOLD) { boot.classList.add('is-out'); booting = false; stage = 2; }
+    else if (stage === 2 && e >= LEN + HOLD + OUT) gone();
   });
-  setTimeout(gone, WAIT + FILL + HOLD + OUT + 3000);   // never leave the page covered if frames stop coming
+  setTimeout(gone, LEN + HOLD + OUT + 3000);   // never leave the page covered if frames stop coming
 })();
 
 /* ── sound ─────────────────────────────────────────────────────
