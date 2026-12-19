@@ -730,9 +730,18 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
      and the card after are wholly out of sight; cards further round wait a second turn away. Only once a card
      has finished leaving is it switched off, so nothing off screen can take the focus. The swing takes as long
      as the wheel's own turn, so the names and the cards move as one piece. */
-  .is-staged .card{position:absolute;left:calc(var(--sx) - var(--card-w) / 2);top:50%;width:var(--card-w);visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(calc(var(--dx) * -1)) rotate(calc(max(-2, min(2, var(--i) - var(--at,0))) * var(--turn,60deg))) translateX(var(--dx)) scale(var(--fit,1));transition:transform .8s var(--heavy),visibility 0s linear .8s,scale .4s var(--ease),border-color .4s}
+  .is-staged .card{position:absolute;left:calc(var(--sx) - var(--card-w) / 2);top:50%;width:var(--card-w);visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(0px) translateX(calc(var(--dx) * -1)) rotate(calc(max(-2, min(2, var(--i) - var(--at,0))) * var(--turn,60deg))) translateX(var(--dx)) scale(var(--fit,1));transition:transform .8s var(--heavy),visibility 0s linear .8s,scale .4s var(--ease),border-color .4s}
   .is-staged .card.is-current{visibility:visible;pointer-events:auto;transition:transform .8s var(--heavy),visibility 0s,scale .4s var(--ease),border-color .4s}
   .is-staged .card.is-focus{background:rgba(255,255,255,.025);border-color:var(--edge)}
+  /* stepping into a card pushes it into the middle of the window. Beside the wheel it sat to the right, and the
+     wheel was no longer in use; now the wheel slides out to the left and the card takes its place in the
+     middle, as large as the window's full width allows (--mid and --fit-in, worked out with the rest of the
+     stage). Stepping back out returns both. A pointer does not do this: hovering is not a decision to go in,
+     and the card must not slide out from under it. */
+  body:not(.is-pointing) .is-staged .card.is-entered{transform:translateY(-50%) translateX(var(--mid,0px)) translateX(calc(var(--dx) * -1)) rotate(calc(max(-2, min(2, var(--i) - var(--at,0))) * var(--turn,60deg))) translateX(var(--dx)) scale(var(--fit-in,var(--fit,1)));transition:transform .62s var(--ease),visibility 0s,scale .4s var(--ease),border-color .4s}
+  .is-staged .reel{transition:transform .62s var(--ease),opacity .4s}
+  body.has-entered:not(.is-pointing) .is-staged .reel{transform:translateX(-46%);opacity:0}
+  body.has-entered:not(.is-pointing) .is-staged .reel__label{pointer-events:none}
 }
 /* ── the opening section ──────────────────────────────────────
    Focus Mode's own section and the first stop on the wheel: its name, what it is in a few lines, and a hint

@@ -232,7 +232,11 @@ const Pad = (() => {
     if (label) hudB.textContent = label;
   }
   const PAD_SOURCE = 'Controller: D-pad, sticks, \u2715, \u25CB, L1, R1';
-  const source = text => { byPad = text === PAD_SOURCE; if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text; };
+  const source = text => {
+    byPad = text === PAD_SOURCE;
+    document.body.classList.toggle('is-pointing', text.startsWith('Pointer'));   // a pointer hovers; it has not stepped in
+    if (hudSrc && hudSrc.textContent !== text) hudSrc.textContent = text;
+  };
 
   /* ── vibration ───────────────────────────────────────────────
      The controller answers through the hands as well: a tick when the focus moves, a notch as the wheel turns
@@ -1505,6 +1509,10 @@ function makeReel(page) {
     /* each card is scaled to take the space: up to half as big again, or down until all of it fits */
     const fits = cards.map(c => Math.max(0.5, Math.min(1.5, w * 0.94 / W, room / Math.max(1, c.offsetHeight))));
     cards.forEach((c, k) => c.style.setProperty('--fit', fits[k].toFixed(3)));
+    /* stepped into, a card is pushed to the middle of the window and may use its whole width: how far it has
+       to travel to get there, and how large it can then be */
+    page.style.setProperty('--mid', `${(vw / 2 - (left + w / 2)).toFixed(1)}px`);
+    cards.forEach((c, k) => c.style.setProperty('--fit-in', Math.max(fits[k], Math.min(1.5, (vw - 112) * 0.94 / W, room / Math.max(1, c.offsetHeight))).toFixed(3)));
     /* how far one topic turns the cards: far enough that the card before and the card after are wholly off the
        window. A card then leaves by swinging out of sight, in view the whole way, and never has to be faded */
     const D = left + w / 2 - cx;
