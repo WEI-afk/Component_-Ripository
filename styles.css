@@ -92,10 +92,13 @@ body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages,body:has(.
 }
 
 /* ── frame: controller hints ────────────────────────────────── */
-.hud{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:11px 20px;border-radius:999px;background:rgba(18,20,28,.9);border:1px solid var(--edge);font-size:13px;color:var(--mute);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:border-color .4s}
+/* the hints are the one thing on the page that is always there to be read, so they are the one light surface on
+   it: the same white as a primary button, with dark words. Inside the bar the page's own colours are turned
+   round, so its glyphs, keys and words all follow without a rule each */
+.hud{--fg:#0B0C12;--mute:rgba(11,12,18,.66);--line:rgba(11,12,18,.36);position:fixed;left:12px;right:12px;bottom:18px;width:fit-content;margin:0 auto;z-index:20;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;justify-content:center;padding:11px 20px;border-radius:999px;background:#E9EBF3;font-size:13px;color:var(--mute);transition:box-shadow .4s}
 .hud>span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.hud b{color:var(--fg);font-weight:500}
-.hud.is-pulse{border-color:var(--white)}
+.hud b{color:var(--fg);font-weight:600}
+.hud.is-pulse{box-shadow:0 0 0 3px var(--glow)}
 .glyph{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;font:600 11px/1 var(--mono);color:var(--fg)}
 .glyph--s{width:18px;height:18px;font-size:10px}
 /* a button named in a sentence sits on the line of the words */
@@ -601,6 +604,75 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   body:has(.page--boards:not([hidden])) .ctl{height:108px}
   .page--boards .drum{padding-bottom:134px}
 }
+/* ── the scenario: every component on one screen ───────────────
+   One screen of a console's save data, made only of the components from the first page, each doing its own
+   job on the same list of files. It is one screen, not a set of cards: the focus walks straight from one part
+   to the next, and the right stick jumps a whole part at a time. It keeps to the space between the page tabs
+   and the hints, so nothing on it is ever under either. */
+body:has(.page--scene:not([hidden])){padding-bottom:0}
+body:has(.page--scene:not([hidden])) .ctl{height:62px}
+.page--scene{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:100vh;padding:72px 28px 80px}
+.scene{position:relative;display:grid;grid-template-columns:272px minmax(0,1fr);width:min(1280px,100%);min-height:548px;border-radius:26px;border:1px solid var(--edge);background:rgba(255,255,255,.025)}
+.page.is-arriving .scene{animation:page-in .65s var(--ease)}
+/* the same parts, a size down: this is a working screen, where the first page shows each part on its own */
+.scene__side{width:auto;padding:20px 22px;border-right:1px solid var(--edge)}
+.scene .side__head{height:24px}
+.scene .side__head~.side__head{margin-top:12px}
+.scene .nv{height:44px;font-size:16px}
+.scene .nv__box{width:36px;height:36px}
+.scene .nv .badge{background:rgba(255,255,255,.12);color:var(--fg)}
+.scene .nv[aria-current="page"] .badge{background:var(--white);color:var(--ink)}
+.scene .sel{height:40px;padding:0 14px;font-size:15px}
+.scene .slider{gap:10px;margin:2px -14px 0;padding:8px 14px 10px}
+.scene__main{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:14px;min-width:0;padding:20px 24px 22px}
+.scene__head{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
+.scene__title{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:34px}
+.scene__status{font:500 12px/18px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:right}
+.scene .tb.is-off{opacity:.4}
+.scene__cols{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:22px;min-height:0;align-items:start}
+.scene__files{display:grid;gap:10px;min-width:0}
+.scene__field{flex:none;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .3s}
+.scene__field.is-editing{box-shadow:inset 0 0 0 1.5px var(--white)}
+.scene__list{margin:0;gap:2px;align-content:start}
+.scene__list .row{text-align:left;transition:background .2s,color .2s}
+.scene__list .row[hidden]{display:none}
+.scene__list .row .badge{font-size:11px}
+.scene__list .row__trail{color:var(--white)}
+.scene__list .row__trail svg{fill:currentColor}
+/* the same rows as tiles, three across: the picture and its marks on top, the words under them */
+.scene .scene__list.is-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.scene__list.is-grid .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:10px 8px;min-height:0;padding:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);border-radius:16px}
+.scene__list.is-grid .row.is-focus{background:var(--lit)}
+.scene__list.is-grid .row__lead{grid-column:1}
+.scene__list.is-grid .row .badge{grid-column:3}
+.scene__list.is-grid .row__trail{grid-column:4}
+.scene__list.is-grid .row__meta{grid-column:5;grid-row:1}
+.scene__list.is-grid .row__text{grid-column:1 / -1;grid-row:2}
+.scene__none{padding:18px 14px;color:var(--mute)}
+/* the panel for the chosen file is a third column of the same window, ruled off like the first, not a box inside it */
+.scene__detail{display:grid;align-content:start;align-self:stretch;gap:14px;padding:4px 0 0 22px;border-left:1px solid var(--edge);transition:opacity .3s}
+.scene__detail[inert]{opacity:.4}
+.scene__name{margin:-4px -6px 0;padding:6px 12px;background:transparent;box-shadow:none}
+.scene .scene__name input{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.02em}
+.scene__meta{margin-top:-10px;padding:0 6px;font-size:14px;line-height:20px;color:var(--mute)}
+.scene__acts{display:flex;gap:8px}
+.scene__acts .btn--primary{flex:1;min-width:0}
+.scene__more{position:relative}
+.scene__more .btn .ico{width:16px;height:16px;transition:transform .45s var(--ease)}
+.scene__more .btn[aria-expanded="true"] .ico{transform:rotate(180deg)}
+.scene__menu{position:absolute;right:0;top:calc(100% + 8px);z-index:7;width:232px;animation:menu-in .4s var(--ease)}
+.scene__detail .btn--danger{width:100%}
+.scene__detail .btn--danger.is-locked{color:var(--mute)}
+/* the keyboard stands over the foot of the screen while a field is using it */
+.scene__kbd{position:absolute;left:50%;bottom:14px;z-index:8;width:min(720px,calc(100% - 28px));transform:translateX(-50%)}
+.scene__kbd:empty,.scene__kbd:has(.osk[hidden]){display:none}
+.scene__kbd .osk{margin:0;padding:12px;border-radius:20px;background:#12141C;box-shadow:inset 0 0 0 1px var(--edge),0 30px 60px -20px rgba(0,0,0,.8)}
+.scene__kbd .osk__key{height:40px}   /* a little lower than on its own card, so more of the list shows above it */
+@media (max-width:1180px){
+  .scene{grid-template-columns:236px minmax(0,1fr)}
+  .scene__side{padding:20px 18px}
+  .scene__cols{grid-template-columns:minmax(0,1fr) 304px;gap:16px}
+}
 .board{grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:20px;padding:26px 28px}
 .board h3{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
 /* design system: four cards side by side, one for each way the page answers. Each says why in a line and
@@ -827,6 +899,15 @@ body:has(.page--boards:not([hidden])) .ctl{height:62px}
   .intro h1{font-size:72px}
   .top__title{font-size:min(54px,11.6cqi)}
   .page--boards .drum{display:block;height:auto;min-height:0;padding:0 16px 150px}
+  /* the scenario on a narrow screen: its parts stack and the page scrolls, as the first page does */
+  .page--scene{display:block;min-height:0;padding:16px 12px 190px}
+  .scene{display:block;width:auto;min-height:0}
+  .scene__side{border-right:0;border-bottom:1px solid var(--edge)}
+  .scene__main{padding:18px 16px 20px}
+  .scene__head{display:grid;gap:4px}
+  .scene__status{text-align:left}
+  .scene__cols{grid-template-columns:minmax(0,1fr)}
+  .scene__kbd{position:fixed;bottom:calc(var(--hud-top,84px) + 8px);width:calc(100vw - 16px)}
   .page--boards .cards{max-height:none}
   .page--boards .top{padding-top:40px}
   .page--boards .top__title{font-size:min(54px,11.6cqi)}

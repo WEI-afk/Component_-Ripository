@@ -420,6 +420,10 @@ const Pad = (() => {
     const card = isCard(from) ? null : cardOf(from);
     const box = (card && upright(card)) || (el => el.getBoundingClientRect());
     const a = box(from), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    /* On a page of cards, up and down may land on anything above or below. A screen laid out in columns sets
+       how far to the side they may reach, so that the foot of one column is an edge and not a jump to the
+       foot of another column across the screen. */
+    const asked = from.closest('[data-reach]'), reach = asked ? +asked.dataset.reach : Infinity;
     let best = null, bestScore = Infinity;
     for (const el of pool) {
       if (el === from) continue;
@@ -436,7 +440,7 @@ const Pad = (() => {
         if ((by - ay) * dy <= 2) continue;
         main = dy > 0 ? b.top - a.bottom : a.top - b.bottom;
         cross = Math.max(0, b.left - a.right, a.left - b.right);
-        if (main < -8) continue;
+        if (main < -8 || cross > reach) continue;
       }
       const score = Math.max(0, main) + cross * 3 + (cross > 0 ? 24 : 0) + Math.hypot(bx - ax, by - ay) * 0.02;
       if (score < bestScore) { bestScore = score; best = el; }
@@ -743,7 +747,7 @@ document.addEventListener('pad:focus', e => $$('.tip').forEach(w => {
 }));
 /* the two buttons the tooltips belong to are buttons in their own right: a press turns each on or off, and it
    stays marked, as every pressed button does */
-$$('.tip > [data-f]').forEach(b => b.addEventListener('click', () => {
+$$('#badges .tip > [data-f]').forEach(b => b.addEventListener('click', () => {
   const on = b.getAttribute('aria-pressed') !== 'true';
   b.setAttribute('aria-pressed', String(on));
   b.dataset.a = on ? 'Turn off' : 'Turn on';
@@ -1150,6 +1154,9 @@ $$('.slider').forEach(el => {
   });
 })();
 
+/* a field anywhere on the site can be given the on-screen keyboard: the text input card sets this up */
+let fieldKit = null;
+
 /* ── 10 text input ─────────────────────────────────────────── */
 (() => {
   const c = $('[data-composer]');
@@ -1241,16 +1248,25 @@ $$('.slider').forEach(el => {
   /* focus going anywhere else puts the keyboard away */
   document.addEventListener('pad:focus', e => { if (!osk.hidden && !osk.contains(e.target)) closeOsk(false); });
 
-  $$('[data-field]', c).forEach(f => {
-    const input = $('textarea,input', f);
+  /* There is one keyboard on the site. A field outside this card borrows it: it is moved to stand where that
+     field's screen wants it, and comes back here when one of this card's own fields asks. */
+  const oskHome = osk.parentNode, oskNext = osk.nextSibling;
+  const bindField = (f, host) => {
+    const input = $('textarea,input', f), frame = f.closest('[data-shell]') || f;
     f.addEventListener('pad:down', e => { how = e.detail.src; });
-    f.addEventListener('click', () => { if (how === 'pad') openOsk(input, f); else input.focus(); how = ''; });
-    input.addEventListener('focus', () => { shell.classList.add('is-editing'); f.dataset.a = 'Typing'; f.dataset.b = 'Done'; Pad.hud(); });
+    f.addEventListener('click', () => {
+      if (how === 'pad') { const to = host || oskHome; if (osk.parentNode !== to) to.insertBefore(osk, host ? null : oskNext); openOsk(input, f); }
+      else input.focus();
+      how = '';
+    });
+    input.addEventListener('focus', () => { frame.classList.add('is-editing'); f.dataset.a = 'Typing'; f.dataset.b = 'Done'; Pad.hud(); });
     input.addEventListener('blur', () => {
-      shell.classList.remove('is-editing'); f.dataset.a = 'Type'; delete f.dataset.b; Pad.hud();
+      frame.classList.remove('is-editing'); f.dataset.a = 'Type'; delete f.dataset.b; Pad.hud();
       if (!osk.hidden && target === input) { const back = home; closeOsk(false); Pad.focus(back, { scroll: true }); }   // Esc on a real keyboard, or the window losing focus
     });
-  });
+  };
+  $$('[data-field]', c).forEach(f => bindField(f));
+  fieldKit = bindField;
 
   function pop(which, on) {
     const p = which === 'add' ? addPop : modelPop, b = which === 'add' ? addBtn : modelBtn;
@@ -1364,6 +1380,263 @@ $$('.slider').forEach(el => {
   refresh();
 })();
 
+/* ── the scenario: every component at work on one list ─────────
+   A console's save data. Nothing here is a new component: the places are the navigation rows, the bar is the
+   toolbar with its tooltips, the files are list rows, the counts and NEW are badges, and so on. What is new is
+   that they act on each other. Choosing a place, typing in the search field or changing the sort re-orders
+   the same rows; a row chosen in the list is what the name field, the buttons, the menu, the checkbox and the
+   hold-to-delete all work on; and Undo takes back whatever any of them did. The selectors, the slider and the
+   tooltips are driven by the same code as on the first page, since that code goes by class. */
+(() => {
+  const root = $('[data-scene]');
+  if (!root) return;
+  const page = root.closest('.page');
+  const list = $('[data-files]', root), none = $('[data-none]', root), status = $('[data-status]', root), title = $('[data-place-title]', root);
+  const find = $('[data-find]', root), nameIn = $('[data-name]', root), nameField = nameIn.closest('[data-field]'), meta = $('[data-meta]', root), detail = $('[data-detail]', root);
+  const loadBtn = $('[data-load]', root), shareBtn = $('[data-share]', root), moreBtn = $('[data-more]', root), menu = $('[data-options]', root), favItem = $('[data-do="fav"]', menu);
+  const lock = $('[data-lock]', root), del = $('[data-del]', root), delLabel = $('[data-del-label]', root), loadLabel = $('[data-load-label]', root);
+  const undoBtn = $('[data-undo]', root), redoBtn = $('[data-redo]', root), newBtn = $('[data-new]', root);
+  const places = $$('[data-place]', root), PLACE = { all: 'All files', auto: 'Autosaves', fav: 'Favorites' }, MAX = 6;
+  let files = [
+    { id: 1, name: 'File 01', when: 'Autosave, 2 minutes ago', age: 1, mb: 12, auto: true },
+    { id: 2, name: 'File 02', when: 'Saved yesterday', age: 2, mb: 9 },
+    { id: 3, name: 'File 03', when: 'Saved last week', age: 3, mb: 14, fav: true },
+    { id: 4, name: 'File 04', when: 'Saved in March', age: 4, mb: 21 },
+  ];
+  let sel = 2, place = 'all', sort = 'new', query = '', made = 4, loading = 0, shared = 0;
+  const past = [], future = [], rows = new Map();
+  const say = t => { status.textContent = t; };
+  const file = () => files.find(f => f.id === sel);
+  const inPlace = (f, p) => p === 'all' || (p === 'auto' ? !!f.auto : !!f.fav);
+  const plural = n => `${n} ${n === 1 ? 'file' : 'files'}`;
+  /* everything that changes the files can be taken back: the list and the choice are kept as they were */
+  const snap = () => JSON.stringify({ files, sel });
+  const keep = () => { past.push(snap()); if (past.length > 24) past.shift(); future.length = 0; };
+  const restore = s => { const o = JSON.parse(s); files = o.files; sel = o.sel; paint(); };
+
+  function rowFor(f) {
+    let r = rows.get(f.id);
+    if (r) return r;
+    r = document.createElement('button');
+    r.type = 'button'; r.className = 'row'; r.dataset.f = ''; r.dataset.a = 'Select'; r.dataset.id = f.id; r.dataset.press = 'none';
+    r.innerHTML = `<span class="row__lead">${icon('file')}</span><span class="row__text"><span class="row__title"></span><span class="row__sub"></span></span><i class="badge" hidden>NEW</i><span class="row__trail ico" hidden>${icon('star')}</span><span class="row__meta"></span>`;
+    r.addEventListener('click', () => { sel = +r.dataset.id; paint(); Pad.flash(r, 'load'); say(`${file().name} selected`); });
+    Pad.adopt(r);
+    rows.set(f.id, r);
+    return r;
+  }
+  const shown = () => {
+    const q = query.trim().toLowerCase();
+    return files.filter(f => inPlace(f, place) && (!q || f.name.toLowerCase().includes(q)))
+      .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name, undefined, { numeric: true }) : sort === 'size' ? b.mb - a.mb : a.age - b.age);
+  };
+  function paint() {
+    const now = shown(), ids = now.map(f => f.id);
+    rows.forEach((r, id) => { if (!files.some(f => f.id === id)) { r.remove(); rows.delete(id); } });
+    files.forEach(f => {
+      const r = rowFor(f);
+      r.hidden = !ids.includes(f.id);
+      $('.row__title', r).textContent = f.name || 'Untitled';
+      $('.row__sub', r).textContent = [f.when, f.loaded && 'Loaded', f.locked && 'Locked'].filter(Boolean).join(' · ');
+      $('.row__meta', r).textContent = `${f.mb} MB`;
+      $('.badge', r).hidden = !f.fresh;
+      $('.row__trail', r).hidden = !f.fav;
+      if (f.id === sel) { r.setAttribute('aria-current', 'true'); r.dataset.start = ''; } else { r.removeAttribute('aria-current'); delete r.dataset.start; }
+    });
+    /* rows are only moved when their order has changed, so the one in focus is not lifted out from under it */
+    const have = [...list.children].filter(r => !r.hidden).map(r => +r.dataset.id);
+    if (have.join() !== ids.join()) now.forEach(f => list.appendChild(rows.get(f.id)));
+    none.hidden = now.length > 0;
+    Object.keys(PLACE).forEach(k => { $(`[data-count="${k}"]`, root).textContent = files.filter(f => inPlace(f, k)).length; });
+    const f = file();
+    detail.inert = !f;
+    if (document.activeElement !== nameIn) nameIn.value = f ? f.name : '';
+    meta.textContent = f ? `${f.when} · ${f.mb} MB` : 'No file selected';
+    lock.setAttribute('aria-checked', String(!!(f && f.locked)));
+    lock.dataset.a = f && f.locked ? 'Uncheck' : 'Check';
+    favItem.setAttribute('aria-checked', String(!!(f && f.fav)));
+    del.classList.toggle('is-locked', !!(f && f.locked));
+    delText();
+    undoBtn.classList.toggle('is-off', !past.length);
+    redoBtn.classList.toggle('is-off', !future.length);
+    Pad.hud();
+  }
+
+  /* the list and the panel are one thing in two halves: right from any row goes to the panel's first button,
+     and B anywhere in the panel comes back to the row it is about */
+  list.addEventListener('pad:dir', e => { if (e.detail.dx > 0 && !list.classList.contains('is-grid') && file()) { e.preventDefault(); Pad.focus(loadBtn, { dom: true, scroll: true }); } });
+  detail.addEventListener('pad:back', e => { const r = rows.get(sel); if (e.defaultPrevented || !r || r.hidden) return; e.preventDefault(); Pad.sound('back'); Pad.focus(r, { dom: true, scroll: true }); });
+
+  /* navigation: a place is a way of looking at the same files, and its badge counts them */
+  places.forEach(p => p.addEventListener('click', () => {
+    const same = place === p.dataset.place;
+    place = p.dataset.place;
+    places.forEach(x => { if (x === p) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    title.textContent = PLACE[place];
+    paint();
+    say(plural(shown().length));
+    if (same) Pad.flash(p, 'go'); else Pad.sound('go');
+  }));
+  /* selectors: the radios sort, the switch syncs (its ring runs while it does), the checkbox locks */
+  $$('[role="radio"]', $('[data-sort]', root)).forEach(r => r.addEventListener('click', () => { sort = r.dataset.val; paint(); say(`Sorted by ${r.textContent.trim().toLowerCase()}`); }));
+  const sync = $('[data-sync]', root);
+  let syncing = 0;
+  sync.addEventListener('click', () => {
+    clearTimeout(syncing);
+    Pad.busy(sync, false);
+    if (sync.getAttribute('aria-checked') !== 'true') { say('Cloud sync is off'); return; }
+    say('Syncing'); Pad.busy(sync, true);
+    syncing = setTimeout(() => { Pad.busy(sync, false); say(`${plural(files.length)} synced`); }, reduceMotion ? 400 : 1500);
+  });
+  lock.addEventListener('click', () => {
+    const f = file();
+    if (!f) return;
+    keep();
+    f.locked = lock.getAttribute('aria-checked') === 'true';
+    paint();
+    say(f.locked ? `${f.name} is locked` : `${f.name} is unlocked`);
+  });
+  /* slider: it has no event of its own, so its spoken value is watched */
+  const auto = $('[data-autosave]', root);
+  new MutationObserver(() => { const v = auto.getAttribute('aria-valuetext'); say(v === 'Never' ? 'Auto-save is off' : `Auto-saves every ${v}`); }).observe(auto, { attributes: true, attributeFilter: ['aria-valuetext'] });
+
+  /* toolbar: undo and redo, the two views, and New */
+  undoBtn.addEventListener('click', () => { if (!past.length) { Pad.bump(); return; } future.push(snap()); restore(past.pop()); Pad.flash(undoBtn, 'undo'); say('Undone'); });
+  redoBtn.addEventListener('click', () => { if (!future.length) { Pad.bump(); return; } past.push(snap()); restore(future.pop()); Pad.flash(redoBtn, 'redo'); say('Redone'); });
+  const views = $$('[data-view]', root);
+  views.forEach(b => b.addEventListener('click', () => {
+    views.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    list.classList.toggle('is-grid', b.dataset.view === 'grid');
+    Pad.flash(b, 'seg');
+    say(b.getAttribute('aria-label'));
+  }));
+  function add(f, from) {
+    if (files.length >= MAX) { Pad.bump(); say(`${MAX} files is the most`); return false; }
+    keep();
+    files.forEach(x => { delete x.fresh; });
+    files.push(Object.assign(f, { id: Date.now() + files.length, age: -(++made), fresh: true }));
+    sel = f.id;
+    paint();
+    Pad.flash(from, 'create');
+    say(`${f.name} made`);
+    return true;
+  }
+  newBtn.addEventListener('click', () => add({ name: `File ${String(made + 1).padStart(2, '0')}`, when: 'Made just now', mb: 1 }, newBtn));
+
+  /* text input: the search field narrows the list as it is typed in, and the name field renames the file */
+  find.addEventListener('input', () => { query = find.value; paint(); say(query.trim() ? `${plural(shown().length)} found` : plural(shown().length)); });
+  let renaming = false;
+  nameIn.addEventListener('focus', () => { renaming = false; });
+  nameIn.addEventListener('input', () => { const f = file(); if (!f) return; if (!renaming) { keep(); renaming = true; } f.name = nameIn.value; paint(); say('Renaming'); });
+  nameIn.addEventListener('blur', () => { const f = file(); if (f && !f.name.trim()) { f.name = 'Untitled'; } if (renaming && f) say(`Renamed to ${f.name}`); paint(); });
+  if (fieldKit) $$('[data-field]', root).forEach(f => fieldKit(f, $('[data-kbd]', root)));
+
+  /* buttons and progress: Load runs the ring on the button and on the file it is loading; Share marks itself
+     with a check for a moment */
+  loadBtn.addEventListener('click', () => {
+    const f = file();
+    if (!f || loading) return;
+    loading = f.id;
+    Pad.busy(loadBtn, true);
+    Pad.busy(rowFor(f), true);
+    loadBtn.dataset.a = 'Loading'; loadLabel.textContent = 'Loading';
+    say(`Loading ${f.name}`);
+    Pad.hud();
+    setTimeout(() => {
+      loading = 0;
+      Pad.busy(loadBtn, false);
+      rows.forEach(r => Pad.busy(r, false));
+      files.forEach(x => { if (x.id === f.id) x.loaded = true; else delete x.loaded; });
+      loadBtn.dataset.a = 'Load'; loadLabel.textContent = 'Load';
+      paint();
+      Pad.flash(loadBtn, 'complete');
+      say(`${f.name} is loaded`);
+    }, reduceMotion ? 500 : 1900);
+  });
+  $('.ico', shareBtn).innerHTML = morph('share', 'check');
+  shareBtn.addEventListener('click', () => {
+    const f = file();
+    if (!f) return;
+    clearTimeout(shared);
+    shareBtn.setAttribute('aria-pressed', 'true');
+    Pad.flash(shareBtn, 'send');
+    say(`${f.name} shared`);
+    shared = setTimeout(() => shareBtn.setAttribute('aria-pressed', 'false'), 1700);
+  });
+
+  /* menu: the same file's other actions. Each one hands on to the part that does it: Rename to the name
+     field, Delete to the hold, since deleting takes a hold and a menu row cannot be held */
+  function openMenu(on) {
+    if (menu.hidden === !on) return;
+    Pad.sound(on ? 'menuOpen' : 'menuClose');
+    menu.hidden = !on;
+    moreBtn.setAttribute('aria-expanded', String(on));
+    moreBtn.dataset.a = on ? 'Close' : 'Open';
+    if (on) Pad.focus($('[data-f]', menu), { dom: true });
+    Pad.hud();
+  }
+  moreBtn.addEventListener('click', () => openMenu(menu.hidden));
+  menu.addEventListener('pad:back', e => { e.preventDefault(); openMenu(false); Pad.focus(moreBtn, { dom: true }); });
+  document.addEventListener('pad:focus', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== moreBtn) openMenu(false); });
+  $$('[data-do]', menu).forEach(i => i.addEventListener('click', () => {
+    const f = file(), what = i.dataset.do;
+    if (!f) return;
+    if (what === 'fav') {   // a checkbox in a menu: it changes where it stands and the menu stays
+      keep();
+      f.fav = !f.fav;
+      paint();
+      if (f.fav) Pad.flash(i, 'star'); else Pad.sound('unstar');
+      say(f.fav ? `${f.name} is a favorite` : `${f.name} is no longer a favorite`);
+      return;
+    }
+    Pad.flash(i, what === 'delete' ? 'danger' : 'choose');
+    setTimeout(() => {
+      openMenu(false);
+      if (what === 'rename') { Pad.focus(nameField, { dom: true }); say('Type a new name'); }
+      else if (what === 'duplicate') { Pad.focus(moreBtn, { dom: true }); add({ name: `${f.name} copy`.slice(0, 22), when: 'Copied just now', mb: f.mb, fav: f.fav }, moreBtn); }
+      else { Pad.focus(del, { dom: true }); say(f.locked ? `${f.name} is locked` : 'Hold to delete'); }
+    }, reduceMotion ? 0 : 380);
+  }));
+
+  /* progress, the other kind: deleting is a hold. A locked file will not start one */
+  const delText = () => { const f = file(); delLabel.textContent = hold && hold.state.done ? 'Deleted' : f && f.locked ? 'Locked' : 'Hold to delete'; };
+  let hold = null;
+  del.addEventListener('pad:down', e => { const f = file(); if (f && f.locked) { e.stopImmediatePropagation(); Pad.bump(); say(`${f.name} is locked`); } }, true);
+  hold = makeHold(del, {
+    seconds: 1.4, sound: 'delete',
+    onChange: s => { delText(); const a = s.done ? 'Deleted' : 'Hold'; if (del.dataset.a !== a) { del.dataset.a = a; Pad.hud(); } },
+    onDone: () => setTimeout(() => {
+      const f = file();
+      if (f) {
+        keep();
+        const order = shown().map(x => x.id), i = order.indexOf(f.id);
+        files = files.filter(x => x.id !== f.id);
+        sel = order[i + 1] || order[i - 1] || (files[0] ? files[0].id : 0);
+        say(`${f.name} deleted. Undo brings it back`);
+      }
+      hold.reset();
+      paint();
+      if (!files.length) Pad.focus(newBtn, { dom: true });
+    }, reduceMotion ? 200 : 620),
+  });
+
+  /* the right stick jumps a whole part of the screen at a time, back to where you last were in it */
+  const regions = $$('[data-region]', root);
+  const ok = el => el && el.isConnected && !el.disabled && !el.closest('[hidden],[inert]');
+  document.addEventListener('pad:focus', e => { const r = regions.find(x => x.contains(e.target)); if (r) r._last = e.target; });
+  document.addEventListener('pad:topic', e => {
+    if (page.hidden) return;
+    const cur = Pad.cur(), at = regions.findIndex(r => cur && r.contains(cur));
+    for (let i = at + e.detail.dir; i >= 0 && i < regions.length; i += e.detail.dir) {
+      const r = regions[i], t = ok(r._last) ? r._last : $$('[data-start],[data-f]', r).sort((a, b) => b.hasAttribute('data-start') - a.hasAttribute('data-start')).find(ok);
+      if (t) { Pad.focus(t, { dom: true, scroll: true }); return; }
+    }
+    Pad.bump();
+  });
+
+  paint();
+})();
+
 /* ── design system: why the page answers in four ways ─────────
    One card each for focus, motion, sound and vibration. Each says why in a line, and its rows are live: A
    on a row plays that state of the ring, that motion, that voice or that vibration, so the page shows its
@@ -1442,6 +1715,11 @@ const still = fn => {
 function makeReel(page) {
   const reel = $('[data-reel]', page), flat = $('[data-flat]', page);
   const cards = $$('[data-card]', page);
+  if (!cards.length) {   // a page that is one screen and not a set of cards has no wheel; it keeps the place you were at
+    let last = null;
+    document.addEventListener('pad:focus', e => { if (page.contains(e.target)) last = e.target; });
+    return { page, layFlat() {}, settle() {}, current: () => (last && last.isConnected && !last.closest('[hidden],[inert]') ? last : $('[data-start]', page) || $('[data-f]', page)) };
+  }
   const STEP = 12, MINOR = 3;
   const names = cards.map(c => c.getAttribute('aria-label'));
   /* the opening section is on the wheel but is not one of the numbered components */

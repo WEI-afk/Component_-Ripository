@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;display=block">
-<link rel="stylesheet" href="styles.css?v=69">
-<script src="app.js?v=55" defer></script>
+<link rel="stylesheet" href="styles.css?v=70">
+<script src="app.js?v=56" defer></script>
 </head>
 <body class="is-setting">
 <div class="boot is-waiting" data-boot>
@@ -409,7 +409,88 @@
 </div>
 </div>
 
-<!-- PAGE 2: the shared language and the tools -->
+<!-- ─────────── page 2: the components in use ─────────── -->
+<div class="page page--scene" data-page="scenario" data-name="Scenario" hidden>
+<main class="scene" data-scene data-reach="160" aria-label="Save data: every component at work on one list of files">
+  <nav class="side scene__side" aria-label="Places" data-region>
+    <p class="side__head">Save data</p>
+    <button type="button" class="nv" data-f data-a="Go" data-place="all" aria-current="page"><span class="nv__box" data-icon="folder"></span><span class="nv__t">All files</span><span class="nv__slot badge" data-count="all">4</span></button>
+    <button type="button" class="nv" data-f data-a="Go" data-place="auto"><span class="nv__box" data-icon="clock"></span><span class="nv__t">Autosaves</span><span class="nv__slot badge" data-count="auto">1</span></button>
+    <button type="button" class="nv" data-f data-a="Go" data-place="fav"><span class="nv__box" data-icon="star"></span><span class="nv__t">Favorites</span><span class="nv__slot badge" data-count="fav">1</span></button>
+    <p class="side__head">Sort by</p>
+    <div class="sheet" role="radiogroup" aria-label="Sort by" data-sort>
+      <button type="button" class="sel" role="radio" aria-checked="true" data-f data-a="Choose" data-val="new"><span class="dot"></span><span class="sel__label">Newest</span></button>
+      <button type="button" class="sel" role="radio" aria-checked="false" data-f data-a="Choose" data-val="name"><span class="dot"></span><span class="sel__label">Name</span></button>
+      <button type="button" class="sel" role="radio" aria-checked="false" data-f data-a="Choose" data-val="size"><span class="dot"></span><span class="sel__label">Size</span></button>
+    </div>
+    <p class="side__head">Saving</p>
+    <div class="sheet">
+      <button type="button" class="sel" role="switch" aria-checked="true" data-f data-a="Turn off" data-sync><span class="sel__label">Cloud sync</span><span class="switch"></span></button>
+    </div>
+    <div class="slider slider--stepped" data-f data-a="Grab" role="slider" tabindex="0" aria-label="Auto-save every" aria-valuemin="0" aria-valuemax="3" data-min="0" data-max="3" data-step="1" data-value="1" data-labels="5 min|15 min|30 min|Never" data-autosave>
+      <div class="slider__head"><span>Auto-save every</span><output class="slider__out"></output></div>
+      <div class="slider__track"><i class="slider__fill"></i><i class="slider__thumb"></i><b class="slider__bubble"></b></div>
+      <div class="slider__scale" aria-hidden="true"></div>
+    </div>
+  </nav>
+
+  <section class="scene__main">
+    <header class="scene__head">
+      <h2 class="scene__title" data-place-title>All files</h2>
+      <p class="scene__status" role="status" data-status>4 files</p>
+    </header>
+
+    <div class="toolbar" role="toolbar" aria-label="Files" data-region>
+      <div class="tb-group">
+        <span class="tip"><button data-press="none" type="button" class="tb tb--icon" data-f data-a="Undo" data-undo aria-label="Undo"><span class="ico" data-icon="undo"></span></button><span class="tooltip tooltip--plain" role="tooltip">Undo</span></span>
+        <span class="tip"><button data-press="none" type="button" class="tb tb--icon" data-f data-a="Redo" data-redo aria-label="Redo"><span class="ico" data-icon="redo"></span></button><span class="tooltip tooltip--plain" role="tooltip">Redo</span></span>
+      </div>
+      <div class="tb-group tb-group--center">
+        <span class="tip"><button type="button" class="tb tb--icon" data-f data-a="Choose" data-view="list" aria-pressed="true" aria-label="List view"><span class="ico" data-icon="rows"></span></button><span class="tooltip tooltip--plain" role="tooltip">List view</span></span>
+        <span class="tip"><button type="button" class="tb tb--icon" data-f data-a="Choose" data-view="grid" aria-pressed="false" aria-label="Grid view"><span class="ico" data-icon="grid"></span></button><span class="tooltip tooltip--plain" role="tooltip">Grid view</span></span>
+      </div>
+      <div class="tb-group tb-group--trail">
+        <button data-press="none" type="button" class="tb" data-f data-a="Make" data-new><span class="ico" data-icon="plus"></span>New</button>
+      </div>
+    </div>
+
+    <div class="scene__cols">
+      <div class="scene__files" data-region>
+        <div class="field scene__field" data-f data-a="Type" data-field><input type="text" placeholder="Find a file" aria-label="Find a file" autocomplete="off" spellcheck="false" data-find></div>
+        <div class="list scene__list" role="group" aria-label="Files" data-files></div>
+        <p class="scene__none" data-none hidden>No file here.</p>
+      </div>
+
+      <aside class="scene__detail" aria-label="The selected file" data-region data-detail data-b="Files">
+        <div class="field scene__field scene__name" data-f data-a="Type" data-field><input type="text" aria-label="File name" maxlength="22" autocomplete="off" spellcheck="false" data-name></div>
+        <p class="scene__meta" data-meta></p>
+        <div class="scene__acts">
+          <button data-press="none" type="button" class="btn btn--primary" data-f data-a="Load" data-load><span data-load-label>Load</span></button>
+          <button data-press="none" type="button" class="btn btn--secondary btn--icon" data-f data-a="Share" data-share aria-pressed="false" aria-label="Share"><span class="ico" data-icon="share"></span></button>
+          <div class="scene__more">
+            <button type="button" class="btn btn--secondary" data-f data-a="Open" data-more aria-haspopup="menu" aria-expanded="false">Options<span class="ico" data-icon="chev-d"></span></button>
+            <div class="menu scene__menu" role="menu" aria-label="File options" data-options data-scope="trap" data-b="Close" hidden>
+              <button data-press="none" type="button" class="mi" role="menuitem" data-f data-a="Choose" data-do="rename"><span class="mi__text">Rename</span></button>
+              <button data-press="none" type="button" class="mi" role="menuitem" data-f data-a="Choose" data-do="duplicate"><span class="mi__text">Duplicate</span></button>
+              <button data-press="none" type="button" class="mi" role="menuitemcheckbox" aria-checked="false" data-f data-a="Toggle" data-do="fav"><span class="mi__text">Favorite</span><span class="ico mi__star" data-icon="star"></span></button>
+              <hr>
+              <button data-press="none" type="button" class="mi mi--danger" role="menuitem" data-f data-a="Choose" data-do="delete"><span class="mi__text">Delete</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="sheet">
+          <button type="button" class="sel" role="checkbox" aria-checked="false" data-f data-a="Check" data-lock><span class="box"><svg viewBox="0 0 14 14"><path pathLength="1" d="M2.5 7.5l3 3 6-7"/></svg></span><span class="sel__label">Lock this file</span></button>
+        </div>
+        <button type="button" class="btn btn--danger" data-f data-a="Hold" data-b="Reset" data-del><span class="ico ico--trash"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="trash__lid"><path d="M4 7h16M9 7V4h6v3"/></g><g class="trash__can"><path d="M6 7l1 13h10l1-13M10 11v6M14 11v6"/></g></svg></span><span data-del-label>Hold to delete</span></button>
+      </aside>
+    </div>
+  </section>
+
+  <div class="scene__kbd" data-kbd></div>
+</main>
+</div>
+
+<!-- PAGE 3: the shared language and the tools -->
 <div class="page page--boards" data-page="system" data-name="Language and tools" hidden>
 <nav class="reel" aria-label="Sections" data-reel></nav>
 <div class="flat" aria-hidden="true" data-flat></div>
