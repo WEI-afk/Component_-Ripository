@@ -1659,8 +1659,9 @@ document.body.classList.add('reel-on');
 })();
 
 /* ── loading: the first thing on landing ───────────────────────
-   A bar the visitor waits on before the content shows, in the same language as every control on the page:
-   its ring runs (indeterminate), fills with a percentage (determinate), turns white (completed), and then
+   What the visitor waits on before the content shows. Loading is the whole page's doing, so the page carries
+   the ring: a frame just inside the edges of the screen, in the same language as every control. It runs
+   (indeterminate), fills round the screen with a percentage (determinate), turns white (completed), and then
    the frame opens on the page. The
    wait is used to show the controller and what each button does, so it is unhurried: the pace is
    staged, about five seconds with one stall, and the bar holds at its stall
@@ -1671,7 +1672,7 @@ document.body.classList.add('reel-on');
   if (!boot) { booting = false; return; }
   if (/[?&]noload\b/.test(location.search)) { boot.remove(); booting = false; return; }
   const bar = $('[data-boot-bar]', boot), pct = $('[data-boot-pct]', boot), label = $('[data-boot-label]', boot), ring = $('.ring__fill', bar);
-  Pad.fit(bar);   // the ring is drawn to the bar's size, as it is for anything that takes the focus
+  Pad.fit(bar);   // the ring is drawn to the frame's size, as it is for anything that takes the focus
   const WAIT = reduceMotion ? 0 : 600, FILL = reduceMotion ? 1600 : 3300, HOLD = 500, OUT = 520;
   const pace = [[0, 0], [0.22, 0.31], [0.38, 0.36], [0.66, 0.82], [0.8, 0.86], [1, 1]];
   const at = u => { for (let i = 1; i < pace.length; i++) if (u <= pace[i][0]) { const [u0, p0] = pace[i - 1], [u1, p1] = pace[i]; return p0 + (p1 - p0) * ((u - u0) / (u1 - u0)); } return 1; };

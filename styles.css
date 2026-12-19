@@ -67,16 +67,23 @@ a{color:inherit;text-decoration:none}
 .pad__sym{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.86}
 .pad .pad__view{font-size:11px;opacity:.7}
 .boot__keys{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;list-style:none;margin:0;padding:0}
-/* the loading bar is the page's own language before the page is there: a bar with a ring, the same one every
-   control has. The ring runs while it is finding its feet, fills with the percentage as the page loads, and
-   turns white when it is done. It is not being pressed, so it does not sink the way a held bar does. */
-.boot .boot__bar{position:relative;width:min(420px,82vw);height:auto;min-height:60px;margin-top:26px;padding:17px 20px;color:var(--fg)}
-.boot .boot__bar.is-filling{transform:none}
-.boot.is-waiting .hold__pct{opacity:0}
+/* loading is something the whole page is doing, so the page itself carries the ring: a frame just inside the
+   edges of the screen, the same ring every control has. It runs while the page finds its feet, fills round
+   the screen as the page loads, and turns white with a bloom when it is ready. It is not a control and does
+   not look like one: there is nothing here to press. One line under the drawing says how far, in the same
+   small capitals as the drawing's own labels. */
+.boot__frame{position:absolute;inset:28px;border-radius:26px;pointer-events:none}
+.boot__frame.is-flash{animation:none}
+.boot__status{display:flex;align-items:baseline;gap:14px;margin-top:18px;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.boot__pct{min-width:4ch;color:var(--fg);font-variant-numeric:tabular-nums}
+.boot.is-waiting .boot__pct{opacity:0}
+.boot.is-done .boot__status,.boot.is-done .boot__pct{color:var(--white)}
 body:has(.boot:not(.is-out)) .hud,body:has(.boot:not(.is-out)) .pages,body:has(.boot:not(.is-out)) .ctl{visibility:hidden}
 /* a narrow screen has no room for the labels round the drawing: the drawing fills the width and the same six
    meanings sit in a list under it */
 @media (max-width:700px){
+  .boot__frame{inset:12px;border-radius:18px}
+  .boot__pad{width:calc(100vw - 64px)}   /* the drawing keeps clear of the frame */
   .pad{width:212%;max-width:none;margin-left:-56%}
   .pad__lead,.pad .pad__label{display:none}
   .boot__keys{position:static;width:auto;height:auto;overflow:visible;clip-path:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;font-size:13px;color:var(--mute)}

@@ -22,7 +22,7 @@ Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), whit
 
 | # | Component | Brief | What it covers |
 |---|-----------|-------|----------------|
-| – | Loading | Week 1 | A loading page on first landing: a bar with the same ring every control has: the ring runs (indeterminate), fills with a percentage (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does |
+| – | Loading | Week 1 | A loading page on first landing: the page itself carries the ring every control has, as a frame just inside the edges of the screen: it runs (indeterminate), fills round the screen with a percentage (determinate) and turns white (completed) before the page shows, with the controller drawn in two views and what each button does |
 | 01 | Navigation | Week 9 | Quick-access deck that folds to a rail; tab bar; headers; badge, icon or shortcut slot; selected; accent color submenu |
 | 02 | Progress | Week 1 | Loading: a file tile opens with a running ring (indeterminate), finishes on its own and turns white, while the other files wait. Holding: hold Cross to fill the ring with a percentage (determinate); let go early and it drains, hold through and it confirms |
 | 03 | Badges and tooltips | Week 2 | Dot, number, text and icon badges; plain tooltip and rich tooltip with an action; the two buttons they belong to turn on and off and stay marked |
