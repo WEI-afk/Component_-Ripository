@@ -15,6 +15,7 @@ Every piece is designed for a controller first: four directions and two buttons.
 3. **Two buttons.** Cross acts and Circle backs out. A press is Cross held down.
 4. **Staged, not decorated.** What is not in focus steps back, and every commit lands like a cut.
 5. **An icon moves only when it has something to say.** How far (the bin's lid follows the hold, Wi-Fi comes up an arc at a time), which way (undo winds back, redo winds on, the send arrow leaves with the note), what the control will do next (the plus becomes the cross that closes its menu), or that something arrived (the bell swings when its badge lands, and a finished save drops its arrow into the tray). A control whose own mark already moves, a row that only takes you somewhere, and an icon that is a label are left still. A button whose icon becomes a check when pressed makes that change in one motion, and has no second one.
+6. **The hand follows the eye.** A press lands as hard as the control asks for. A decision (a switch, a choice in a menu, a hold reaching its end) and a primary button give the full kick; a secondary or toolbar button answers with a light tap, and a tertiary one with barely a touch.
 
 Visual language: near-black stage (`#090A10`), one focus color (`#8EA2FF`), white for done and chosen, system sans with monospace for small labels, 2 px ring set 4 px outside the element.
 
