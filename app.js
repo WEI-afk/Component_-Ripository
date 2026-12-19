@@ -68,12 +68,14 @@ const ICONS = {
   resize: 'M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7',
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
-/* an icon that has two states, drawn so that one becomes the other in a single motion and is never swapped.
-   A plus and a check are both two strokes, so the strokes themselves turn and slide from one to the other.
-   Any other pair is handed over as a line: the first runs out along its own path while the second runs in. An
-   icon with nothing to start from (a button that is only words) is just the second half. */
+/* an icon that has two states, drawn so that one becomes the other in a single motion: never swapped, and
+   never left in pieces on the way. A plus and a check are both two strokes, so the strokes themselves turn and
+   slide from one to the other. Play and pause are both three: the triangle's side, and the two strokes of its
+   point, which flatten into the second bar. Any other icon steps back whole while the second is drawn as a
+   line. An icon with nothing to start from (a button that is only words) is just the second half. */
 const morph = (off, on) => {
   if (off === 'plus' && on === 'check') return '<svg class="morph morph--strokes" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke stroke--a" d="M-7 0h14"/><path class="stroke stroke--b" d="M-7 0h14"/></svg>';
+  if (off === 'play' && on === 'pause') return '<svg class="morph morph--strokes" viewBox="0 0 24 24" aria-hidden="true"><path class="pp pp--side" d="M0 0v15"/><path class="pp pp--up" d="M0 0h14.15"/><path class="pp pp--down" d="M0 0h14.15"/></svg>';
   const line = (cls, name) => name ? `<path class="${cls}" pathLength="1" d="${ICONS[name] || ''}"/>` : '';
   return `<svg class="morph" viewBox="0 0 24 24" aria-hidden="true">${line('morph__off', off)}${line('morph__on', on)}</svg>`;
 };
@@ -1748,7 +1750,7 @@ document.body.classList.add('reel-on');
     btn.setAttribute('aria-pressed', String(want));
     btn.setAttribute('aria-label', want ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on');
   };
-  btn.innerHTML = '<span class="ico"><svg class="morph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4V5.5l-5 4z"/><path class="morph__on" pathLength="1" d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="morph__off" pathLength="1" d="M16.5 9.5l4.5 5M21 9.5l-4.5 5"/></svg></span>';
+  btn.innerHTML = '<span class="ico"><svg class="morph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4V5.5l-5 4z"/><path class="morph__on is-line" pathLength="1" d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="morph__off is-line" pathLength="1" d="M16.5 9.5l4.5 5M21 9.5l-4.5 5"/></svg></span>';
   paint();
   pagesBar.append(btn);
 

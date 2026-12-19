@@ -300,16 +300,24 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
 .btn[aria-pressed="true"].btn--secondary,.btn[aria-pressed="true"].btn--tertiary{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px var(--white)}
 .btn[aria-pressed="true"] [data-on="star"] svg{fill:currentColor}
 /* ── icons with two states ────────────────────────────────────
-   When a press changes what an icon is, the icon is not swapped: it becomes the other one in a single motion.
-   A plus and a check are both two strokes, so the two strokes turn and slide into place. Any other pair is a
-   hand-over along the line: the first runs out along its own path as the second runs in. Each state is drawn
-   with the button's aria-pressed, so the motion plays both ways. */
+   When a press changes what an icon is, the icon is not swapped, and it is never left in pieces on the way:
+   every frame between the two is a picture of its own.
+   · A plus and a check are both two strokes, so the two strokes turn and slide into place.
+   · Play and pause are both three: the triangle's upright side stays, and its point flattens into the second bar.
+   · Any other icon has nothing in common with a check, so it steps back whole while the check is drawn in one
+     stroke, the way a check is written. Going back, the check is taken up the way it came and the icon returns.
+   Each state is drawn with the button's aria-pressed, so the motion plays both ways. */
 .morph{overflow:visible}
-.morph__off,.morph__on{stroke-dasharray:1 1}
-.morph__off{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s var(--ease) .14s,opacity 0s .14s}
-.morph__on{stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .22s cubic-bezier(.5,0,.8,.4),opacity 0s .22s}
-[aria-pressed="true"]>.ico>.morph>.morph__off{stroke-dashoffset:-1;opacity:0;transition:stroke-dashoffset .22s cubic-bezier(.5,0,.8,.4),opacity 0s .22s}
-[aria-pressed="true"]>.ico>.morph>.morph__on{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s var(--ease) .14s,opacity 0s .14s}
+.morph__off{transform-origin:12px 12px;transition:opacity .2s .18s,transform .36s var(--ease) .18s}   /* it comes back once the check is up */
+.morph__on{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .18s cubic-bezier(.5,0,.8,.4),opacity 0s .18s}
+[aria-pressed="true"]>.ico>.morph>.morph__off{opacity:0;transform:scale(.6);transition:opacity .15s,transform .17s cubic-bezier(.5,0,.8,.4)}
+[aria-pressed="true"]>.ico>.morph>.morph__on{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s var(--ease) .13s,opacity 0s .13s}
+/* the speaker keeps its cone, and what changes beside it is a line both ways: the waves and the cross are each
+   drawn in, and each is taken up the way it came. The one coming waits until the one going is up, so the two
+   are never on top of each other */
+.morph__off.is-line{stroke-dasharray:1 1;stroke-dashoffset:0;transition:stroke-dashoffset .3s var(--ease) .18s,opacity 0s .18s}
+[aria-pressed="true"]>.ico>.morph>.morph__off.is-line{stroke-dashoffset:1;transform:none;transition:stroke-dashoffset .18s cubic-bezier(.5,0,.8,.4),opacity 0s .18s}
+[aria-pressed="true"]>.ico>.morph>.morph__on.is-line{transition-delay:.18s}
 /* plus to check: each stroke is one line, 14 long, laid on the origin. Where it sits, which way it points and
    how much of it shows are all that change */
 .stroke{stroke-dasharray:14 14;stroke-dashoffset:0;transition:transform .46s var(--ease),stroke-dasharray .46s var(--ease),stroke-dashoffset .46s var(--ease)}
@@ -317,6 +325,19 @@ body.reel-on [data-page="components"]:not(.is-staged) .card:not(.is-current){opa
 .stroke--b{transform:translate(12px,12px) rotate(0deg)}
 [aria-pressed="true"]>.ico>.morph>.stroke--a{transform:translate(7.25px,14.75px) rotate(45deg);stroke-dasharray:6.36 14;stroke-dashoffset:-3.82}
 [aria-pressed="true"]>.ico>.morph>.stroke--b{transform:translate(14.25px,12.25px) rotate(-45deg);stroke-dasharray:13.44 14;stroke-dashoffset:-.28}
+/* play to pause: the upright side is a line hung from its top end, and the point is two lines hung from its tip.
+   The side barely moves. The tip draws back while its two lines swing upright and shorten, until they stand end
+   to end as the second bar. A line that swings and shortens at one pace stands taller than the icon half-way,
+   so its length keeps its own pace, set so the shape stays the height of the icon all the way (within a tenth
+   of a unit), and set again for the way back */
+.pp{transition:transform .42s var(--ease),stroke-dasharray .42s var(--ease)}
+.pp--side{transform:translate(7px,4.5px);stroke-dasharray:15 16}
+.pp--up{transform:translate(19px,12px) rotate(-148deg);stroke-dasharray:14.15 16}
+.pp--down{transform:translate(19px,12px) rotate(148deg);stroke-dasharray:14.15 16}
+.pp--up,.pp--down{transition-timing-function:var(--ease),cubic-bezier(.2,.15,.2,1.15)}
+[aria-pressed="true"]>.ico>.morph>.pp--side{transform:translate(8px,5px);stroke-dasharray:14 16}
+[aria-pressed="true"]>.ico>.morph>.pp--up{transform:translate(16px,12px) rotate(-90deg);stroke-dasharray:7 16;transition-timing-function:var(--ease),cubic-bezier(.05,1.4,.3,.9)}
+[aria-pressed="true"]>.ico>.morph>.pp--down{transform:translate(16px,12px) rotate(90deg);stroke-dasharray:7 16;transition-timing-function:var(--ease),cubic-bezier(.05,1.4,.3,.9)}
 /* a button that is only words keeps its check folded away, and opens room for it as it is drawn */
 .btn .ico--state{width:0;margin-right:-10px;transition:width .34s var(--ease),margin-right .34s var(--ease)}
 .btn[aria-pressed="true"] .ico--state{width:20px;margin-right:0}
